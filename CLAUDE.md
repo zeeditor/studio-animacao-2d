@@ -15,6 +15,10 @@ Responda ao usuário em **português do Brasil**.
   e exporta `CHROMIUM_PATH` e `REMOTION_BROWSER` apontando para o Chromium do container.
 - **Não** rode `npx playwright install`, `npx remotion browser ensure` nem instale outro navegador.
   O Chromium certo já está em `/opt/pw-browsers` (Playwright 1.63.0 ↔ chromium-1243).
+- O hook roda **em primeiro plano (síncrono)**: a sessão só começa depois que as dependências terminam
+  de instalar. Mantenha assim; não converta para modo assíncrono.
+- O Whisper é **opcional** e não é instalado automaticamente (≈2 GB): instale só quando for preciso
+  transcrever uma narração fornecida (`bash scripts/instalar-whisper.sh`).
 - Se algo parecer quebrado: `npm run doctor`. Se faltar dependência: `npm install` e
   `python3 -m pip install -r requirements.txt`. Teste geral de todos os motores: `npm run testar`.
 - Nova dependência? Instale com versão exata (`npm install --save-exact pacote@x.y.z` ou fixe em
@@ -40,8 +44,15 @@ Responda ao usuário em **português do Brasil**.
 
 Escolha pela necessidade artística do roteiro, **não** por estar instalada. Combine quando fizer sentido.
 Antes de escrever código com uma API que você não tem certeza da versão atual, consulte a
-documentação via **Context7** (`resolve-library-id` → `query-docs`). Se o Context7 der erro de cota,
-siga sem ele e confira os tipos/arquivos dentro de `node_modules/<pacote>`.
+documentação via **Context7** (`resolve-library-id` → `query-docs`).
+**Se o Context7 estiver indisponível** (erro de cota, login ou falha), não insista: use a documentação
+local das bibliotecas instaladas, que corresponde exatamente às versões fixadas:
+- tipos e assinaturas: `node_modules/<pacote>/**/*.d.ts` (ex.: `node_modules/@remotion/cli/dist/config/index.d.ts`,
+  `node_modules/pixi.js/dist/pixi.js.d.ts`, `node_modules/paper/dist/paper.d.ts`, `node_modules/gsap/types/`);
+- READMEs e exemplos: `node_modules/<pacote>/README.md`, `node_modules/three/examples/jsm/`;
+- ajuda de CLI: `npx remotion render --help`, `npx remotion still --help`;
+- verificação rápida de exports: `node -e "console.log(Object.keys(require('remotion')))"`.
+Diga ao usuário o que não pôde ser conferido em documentação atualizada.
 
 | Necessidade | Ferramenta preferida | Por quê |
 |---|---|---|
@@ -108,7 +119,60 @@ Pré-visualização manual no navegador: `?play` (tempo real) ou `?t=3.2` (conge
 10. **Entrega** — MP4 final + SRT (+ projeto editável) em `producoes/<slug>/saida/`, enviado ao usuário
     com SendUserFile. Atualizar `PRODUCAO.md` e fazer commit das fontes (renders não vão para o git).
 
-## 6. Qualidade profissional (padrão mínimo, salvo instrução da skill)
+## 6. Qualidade profissional
+
+Os padrões **obrigatórios** abaixo valem para toda produção, com qualquer skill. A skill selecionada
+define estilo, identidade visual e formato; estes padrões definem o nível de acabamento. Nenhuma skill
+é principal: aplique-os à identidade da skill que o usuário indicar. Se uma skill ou o usuário pedir
+explicitamente algo diferente (ex.: outro formato), siga o pedido.
+
+### 6.1 Padrões obrigatórios
+
+**Personagens e identidade visual**
+- Desenhos 2D elaborados, com traços consistentes e acabamento profissional.
+- Anatomia proporcional, articulações conectadas e expressões naturais.
+- Roupas, cabelos, mãos, olhos e acessórios detalhados.
+- Consistência visual dos personagens durante todo o vídeo.
+- Fidelidade às referências da skill selecionada, sem limitar a criatividade.
+
+**Animações e movimentos**
+- Caminhadas naturais, com movimentação coordenada dos braços, pernas e tronco.
+- Antecipação, aceleração, desaceleração e continuidade dos movimentos.
+- Expressões faciais, piscadas, gestos e movimentos secundários.
+- Evitar movimentos robóticos, personagens rígidos e deslizamento dos pés.
+
+**Cenários e ambientação**
+- Cenários originais e detalhados, desenvolvidos conforme cada roteiro.
+- Perspectiva coerente, profundidade e composição visual.
+- Iluminação, sombras de contato, texturas e efeitos atmosféricos.
+- Evitar fundos vazios, construções genéricas e formas geométricas excessivamente simples.
+
+**Produção audiovisual**
+- Composição vertical 9:16, resolução padrão de 1080 × 1920 e 30 FPS.
+- Movimentos de câmera intencionais e transições fluidas.
+- Legendas profissionais, legíveis e sincronizadas com a narração.
+- Efeitos visuais e sonoros utilizados de maneira contextualizada, sem exageros.
+
+**Controle de qualidade**
+- Inspecionar visualmente frames representativos de todas as cenas.
+- Comparar os resultados com as referências artísticas da skill selecionada.
+- Corrigir problemas de anatomia, movimentos, iluminação, composição e continuidade.
+- Não confundir funcionamento técnico com qualidade artística: um render que passa no `lib/qa.py`
+  não está aprovado enquanto a análise visual não o aprovar.
+- Utilizar as bibliotecas instaladas conforme a necessidade, sem obrigatoriedade de utilizar todas simultaneamente.
+
+**Como aplicar na prática**
+- Caminhada: ciclo com contato → baixa → passagem → alta; pé de apoio fixo no chão durante o contato
+  (calcular a posição do pé no mundo e mover o quadril, não o pé); braços em oposição às pernas; tronco
+  com leve rotação e oscilação vertical. Conferir quadro a quadro se o pé desliza.
+- Personagem: folha de modelo (frente, ¾, perfil, mãos, bocas, expressões) aprovada antes das cenas;
+  cada parte em camada própria com pivô na articulação e sobreposição que esconde a junta em qualquer ângulo.
+- Cenário: no mínimo três planos de profundidade (fundo, meio, primeiro plano), luz com direção única e
+  coerente com as sombras, textura ou granulação sutil, elementos de ambientação específicos do roteiro.
+- Revisão: para cada cena, extrair quadros de início, meio, fim e dos pontos de contato/fala; colocar
+  lado a lado com as referências da skill; listar problemas encontrados e corrigi-los antes da entrega.
+
+### 6.2 Padrões técnicos complementares (salvo instrução da skill)
 
 **Técnico**
 - 1080×1920, 30 fps, H.264 `yuv420p`, CRF ≤ 18 no final, áudio AAC 48 kHz 192 kbps, `+faststart`.
