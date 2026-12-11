@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Template Paper.js</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:1080px;height:1920px}</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="/node_modules/paper/dist/paper-full.min.js"></script>
+<script type="module">
+// Paper.js: geometria vetorial — curvas, booleanas, morph de caminhos, traço "desenhando", formas orgânicas.
+import { registrarCena, pronto, prog } from '/lib/web/cena.js';
+paper.setup('c');
+paper.view.autoUpdate = false;           // renderização só quando pedimos (determinístico)
+const { Path, Point, Color, PointText } = paper;
+const W = 1080, H = 1920;
+new Path.Rectangle({ point: [0, 0], size: [W, H], fillColor: '#FDF6E3' });
+
+// curva desenhada progressivamente
+const onda = new Path({ strokeColor: '#264653', strokeWidth: 14, strokeCap: 'round' });
+for (let i = 0; i <= 12; i++) onda.add(new Point(90 + i * 75, 960 + Math.sin(i * 0.9) * 180));
+onda.smooth({ type: 'catmull-rom' });
+const comprimento = onda.length;
+
+// blob orgânico que respira
+const blob = new Path.Circle({ center: [540, 1450], radius: 200, fillColor: '#E76F51' });
+const base = blob.segments.map(s => s.point.clone());
+blob.insertBelow(onda);
+
+const txt = new PointText({ point: [540, 380], content: 'PAPER.JS', justification: 'center', fontFamily: 'Inter', fontWeight: 900, fontSize: 120, fillColor: '#264653' });
+
+function seek(t) {
+  const k = prog(t, 0.2, 2.2);
+  onda.dashArray = [comprimento * k, comprimento];
+  blob.segments.forEach((s, i) => { const b = base[i], c = new Point(540, 1450);
+    s.point = c.add(b.subtract(c).multiply(1 + 0.08 * Math.sin(t * 3 + i * 1.7))); });
+  blob.smooth();
+  txt.opacity = prog(t, 0.5, 1.2);
+  paper.view.update();
+}
+registrarCena({ width: W, height: H, fps: 30, duration: 4, seek });
+pronto();
+</script>
+</body></html>

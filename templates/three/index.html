@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Template Three.js</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+// Three.js: usar apenas quando a skill/roteiro pedir 3D (ex.: low-poly explicativo). Para 2D, prefira SVG/Pixi/Paper.
+import * as THREE from 'three';
+import { registrarCena, pronto, prog } from '/lib/web/cena.js';
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#BFE3FF');
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 100);
+const sol = new THREE.DirectionalLight('#ffffff', 2.2); sol.position.set(4, 8, 5); sol.castShadow = true; scene.add(sol);
+scene.add(new THREE.HemisphereLight('#ffffff', '#6a8f5a', 0.9));
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: '#8BC34A', flatShading: true }));
+chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; scene.add(chao);
+const casa = new THREE.Group(); scene.add(casa);
+const paredes = new THREE.Mesh(new THREE.BoxGeometry(2, 1.6, 2), new THREE.MeshStandardMaterial({ color: '#F4E1C1', flatShading: true }));
+paredes.position.y = 0.8; paredes.castShadow = true; casa.add(paredes);
+const telhado = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.1, 4), new THREE.MeshStandardMaterial({ color: '#C0392B', flatShading: true }));
+telhado.position.y = 2.15; telhado.rotation.y = Math.PI / 4; telhado.castShadow = true; casa.add(telhado);
+function seek(t) {
+  const a = 0.6 + t * 0.35;
+  cam.position.set(Math.sin(a) * 9, 4.5, Math.cos(a) * 9); cam.lookAt(0, 1.2, 0);
+  telhado.position.y = 2.15 + 3 * (1 - prog(t, 0.3, 1.2));
+  renderer.render(scene, cam);
+}
+registrarCena({ width: W, height: H, fps: 30, duration: 4, seek });
+pronto();
+</script>
+</body></html>

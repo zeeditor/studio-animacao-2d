@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Template PixiJS</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script type="module">
+// PixiJS: muitas partículas, filtros, sprites e texturas com WebGL. Render manual (sem ticker) = determinístico.
+import { Application, Graphics, Container, Text, BlurFilter } from '/node_modules/pixi.js/dist/pixi.min.mjs';
+import { registrarCena, pronto, rng, prog } from '/lib/web/cena.js';
+
+const W = 1080, H = 1920, FPS = 30, DUR = 4;
+const app = new Application();
+await app.init({ width: W, height: H, background: '#0B1026', antialias: true, autoStart: false,
+  preference: 'webgl', resolution: 1, preserveDrawingBuffer: true });
+app.ticker.stop();
+document.body.appendChild(app.canvas);
+
+const r = rng(42);
+const estrelas = new Container(); app.stage.addChild(estrelas);
+const dados = Array.from({ length: 400 }, () => ({ x: r() * W, y: r() * H, s: 1 + r() * 3, v: 40 + r() * 160, f: r() * 6.28 }));
+const gs = dados.map(d => { const g = new Graphics().circle(0, 0, d.s).fill('#ffffff'); estrelas.addChild(g); return g; });
+
+const brilho = new Graphics().circle(0, 0, 220).fill({ color: '#FFB703', alpha: .5 });
+brilho.filters = [new BlurFilter({ strength: 40 })];
+const sol = new Graphics().circle(0, 0, 160).fill('#FFB703').stroke({ width: 10, color: '#FB8500' });
+const grupo = new Container(); grupo.addChild(brilho, sol); grupo.position.set(W / 2, H / 2); app.stage.addChild(grupo);
+
+const titulo = new Text({ text: 'PIXIJS', style: { fontFamily: 'Inter', fontWeight: '900', fontSize: 120, fill: '#ffffff' } });
+titulo.anchor.set(0.5); titulo.position.set(W / 2, 360); app.stage.addChild(titulo);
+
+function seek(t) {
+  dados.forEach((d, i) => { const g = gs[i];
+    g.position.set(d.x, (d.y + d.v * t) % H); g.alpha = 0.4 + 0.6 * Math.abs(Math.sin(d.f + t * 2)); });
+  const k = prog(t, 0.2, 1.2), e = 1 - Math.pow(1 - k, 3);
+  grupo.scale.set(e * (1 + 0.04 * Math.sin(t * 4)));
+  grupo.rotation = t * 0.3;
+  titulo.alpha = prog(t, 1, 1.6); titulo.y = 360 + 60 * (1 - prog(t, 1, 1.6));
+  app.renderer.render(app.stage);
+}
+registrarCena({ width: W, height: H, fps: FPS, duration: DUR, seek });
+pronto();
+</script>
+</body></html>

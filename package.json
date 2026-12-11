@@ -1,0 +1,46 @@
+{
+  "name": "studio-animacao-2d",
+  "version": "1.0.0",
+  "description": "Infraestrutura reutilizável de produção de animações 2D (Remotion, GSAP, PixiJS, Paper.js, Playwright).",
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs --render",
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "capturar": "node lib/capture.mjs",
+    "tts": "python3 lib/tts.py",
+    "mix": "python3 lib/mix.py",
+    "qa": "python3 lib/qa.py",
+    "nova": "bash scripts/nova-producao.sh",
+    "typecheck": "tsc --noEmit",
+    "testar": "bash scripts/testar.sh"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "@remotion/noise": "4.0.549",
+    "@remotion/paths": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/shapes": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "gsap": "3.15.1",
+    "paper": "0.17.0",
+    "pixi.js": "8.23.0",
+    "playwright": "1.63.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "5.9.3"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

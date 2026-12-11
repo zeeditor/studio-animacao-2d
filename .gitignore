@@ -1,0 +1,8 @@
+node_modules/
+out/
+.cache/
+*.log
+# renders e intermediários das produções (fontes/projetos ficam versionados)
+producoes/*/saida/
+producoes/*/quadros/
+producoes/*/tmp/

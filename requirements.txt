@@ -1,0 +1,5 @@
+# Dependências Python do estúdio (instaladas automaticamente pelo hook de início de sessão)
+edge-tts==7.4.2
+pycairo==1.29.2
+pillow>=11
+numpy>=2

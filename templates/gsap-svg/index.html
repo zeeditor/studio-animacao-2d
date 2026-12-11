@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Template GSAP + SVG</title>
+<style>
+  html,body{margin:0;background:#000;overflow:hidden}
+  #palco{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif}
+  svg{position:absolute;inset:0}
+  #legenda{position:absolute;left:80px;right:80px;bottom:300px;text-align:center;color:#fff;font:800 72px/1.15 Inter;
+    text-shadow:0 6px 0 #111,0 0 18px rgba(0,0,0,.6);-webkit-text-stroke:3px #111;paint-order:stroke fill}
+</style>
+</head>
+<body>
+<div id="palco">
+<svg viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6EC6FF"/><stop offset="1" stop-color="#E8F6FF"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#ceu)"/>
+  <ellipse cx="540" cy="1650" rx="900" ry="260" fill="#7BC67E"/>
+  <!-- personagem com pivôs (transform-origin nas articulações) -->
+  <g id="pers" transform="translate(540 1180)">
+    <ellipse cx="0" cy="420" rx="150" ry="26" fill="#000" opacity=".18" id="sombra"/>
+    <g id="corpo">
+      <rect x="-95" y="40" width="190" height="300" rx="90" fill="#FF7A59" stroke="#2B2B2B" stroke-width="10"/>
+      <g id="braco"><rect x="-200" y="70" width="130" height="44" rx="22" fill="#FF7A59" stroke="#2B2B2B" stroke-width="10"/></g>
+      <g id="cabeca">
+        <circle cx="0" cy="-60" r="120" fill="#FFD9B8" stroke="#2B2B2B" stroke-width="10"/>
+        <g id="olhos"><ellipse cx="-42" cy="-70" rx="14" ry="20" fill="#2B2B2B"/><ellipse cx="42" cy="-70" rx="14" ry="20" fill="#2B2B2B"/></g>
+        <path id="boca" d="M-40 -10 Q0 25 40 -10" fill="none" stroke="#2B2B2B" stroke-width="9" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <text id="titulo" x="540" y="330" text-anchor="middle" font-family="Inter" font-weight="900" font-size="110" fill="#1D2B53">TÍTULO</text>
+</svg>
+<div id="legenda"></div>
+</div>
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script type="module">
+import { cenaGSAP, legendas, pronto } from '/lib/web/cena.js';
+
+// pivôs de articulação (em SVG use transformOrigin relativo à caixa do elemento)
+gsap.set('#braco', { transformOrigin: '100% 50%' });
+gsap.set('#cabeca', { transformOrigin: '50% 95%' });
+
+const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+// entrada com antecipação e overshoot
+tl.from('#pers', { y: 900, duration: 0.9, ease: 'back.out(1.6)' }, 0.2)
+  .from('#titulo', { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2)' }, 0.5)
+  .to('#corpo', { scaleY: 0.92, scaleX: 1.05, transformOrigin: '50% 100%', duration: 0.12, yoyo: true, repeat: 1 }, 1.05)
+  // aceno: rotação no pivô do ombro
+  .to('#braco', { rotation: -110, duration: 0.35, ease: 'power3.out' }, 1.4)
+  .to('#braco', { rotation: -80, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1.75)
+  .to('#braco', { rotation: 0, duration: 0.4 }, 2.8)
+  .to('#cabeca', { rotation: 8, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.6)
+  // piscadas
+  .to('#olhos', { scaleY: 0.1, transformOrigin: '50% 50%', duration: 0.06, yoyo: true, repeat: 1 }, 2.2)
+  .to('#olhos', { scaleY: 0.1, duration: 0.06, yoyo: true, repeat: 1 }, 3.6)
+  .to({}, { duration: 0.01 }, 4.0);
+
+const blocos = [
+  { inicio: 0.3, fim: 2.0, texto: 'Isto é um template', palavras: [
+    { inicio: 0.3, fim: 0.6, texto: 'Isto' }, { inicio: 0.6, fim: 0.8, texto: 'é' }, { inicio: 0.8, fim: 1.0, texto: 'um' }, { inicio: 1.0, fim: 2.0, texto: 'template' }] },
+  { inicio: 2.0, fim: 4.0, texto: 'GSAP + SVG' },
+];
+const leg = legendas(document.getElementById('legenda'), blocos);
+cenaGSAP(tl, { width: 1080, height: 1920, fps: 30, duration: 4, onSeek: leg });
+pronto();
+</script>
+</body>
+</html>
