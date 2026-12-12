@@ -1,0 +1,2 @@
+# intermediários de áudio regeneráveis (python3 audio/gerar_sfx.py + lib/mix.py)
+audio/*.wav

@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#cfe3ef}</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script type="module">
+import { personagem, poseBase, PROTAGONISTA, estilo } from './personagem.js';
+import { registrarCena, pronto } from '/lib/web/cena.js';
+import { P } from './util.js';
+const vo = estilo(PROTAGONISTA,{nome:'vo',pele:'#e9b48a',peleS:'#c98d63',cabelo:{tipo:'coque',cor:'#d9d9de',corS:'#a9a9b2'},olhos:{iris:'#6b4a2e',irisS:'#4a3020',irisL:'#a07a56',grande:.82,palpebra:.38},roupa:{tipo:'vestido',cor:'#c0577a',corS:'#93405c',estampa:'#f6d5e0'},oculos:'#7a3b2a',avental:null,sapato:'simples',tenis:{cor:'#6b3a2a',corS:'#4a2618',sola:'#2b1a12'}});
+const poses = [
+ [PROTAGONISTA, poseBase()],
+ [PROTAGONISTA, poseBase({head:{turn:.3,tilt:.05,face:{open:1.1,gx:.4,boca:'A',browL:.4,browR:.6}},armR:{alvo:P(120,-120),mao:'aponta',cotovelo:1},armL:{alvo:P(-40,120),mao:'aberta'}})],
+ [vo, poseBase({head:{turn:-.2,face:{open:.9,boca:'sorriso'}},armL:{alvo:P(-60,160),mao:'aberta'}})],
+ [PROTAGONISTA, poseBase({turn:.8,head:{turn:.6,face:{open:1,boca:'fechada'}},legs:{modo:'passos',N:{tornozelo:P(90,-22),ang:-.2},F:{tornozelo:P(-80,-22),ang:.3}},armL:{alvo:P(60,250)},armR:{alvo:P(-60,250)}})],
+];
+const s = document.getElementById('s');
+registrarCena({duration:1, seek:()=>{
+ let o='';
+ poses.forEach(([e,pz],i)=>{ const x=270+(i%2)*540, y=900+Math.floor(i/2)*940; o+=`<g transform="translate(${x} ${y}) scale(.8)">${personagem(e,pz)}</g>`;});
+ s.innerHTML=o;}});
+pronto();
+</script></body></html>
