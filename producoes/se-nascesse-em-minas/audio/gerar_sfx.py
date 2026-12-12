@@ -199,9 +199,12 @@ while True:
 for i, f in enumerate([1318.5, 1568.0, 2093.0]): add(sino(f), tM + i * 0.05, 0, 0.04)
 for i, at in enumerate([79.2, 79.5, 79.8, 80.1]): pop(at, 0.04, 600 - i * 60)
 # C15: corrida no píer (madeira), pulo e splash
-for at in [85.1, 85.45, 85.8]:
-    n = int(0.12 * SR); tt = np.arange(n) / SR
-    add(np.sin(2 * np.pi * 180 * tt) * np.exp(-tt / 0.04) + bandnoise(n, 300, 2500) * np.exp(-tt / 0.02) * .4, at, 0, 0.08)
+# v2: o protagonista antecipa parado no píer (sem corrida) → rangido da madeira no agachamento e no impulso
+n = int(0.45 * SR); tt = np.arange(n) / SR
+rang = np.sin(2 * np.pi * np.cumsum(220 + 90 * np.sin(2 * np.pi * 7 * tt)) / SR) * bandnoise(n, 300, 1800) * np.hanning(n)
+add(rang, 85.77, 0, 0.05)
+n = int(0.12 * SR); tt = np.arange(n) / SR
+add(np.sin(2 * np.pi * 150 * tt) * np.exp(-tt / 0.04) + bandnoise(n, 300, 2500) * np.exp(-tt / 0.02) * .4, 86.10, 0, 0.09)
 whoosh(86.12, 0.6, 0.05)
 n = int(1.4 * SR); tt = np.arange(n) / SR
 spl = bandnoise(n, 200, 6000) * np.exp(-tt / 0.25) + bandnoise(n, 60, 400) * np.exp(-tt / 0.12) * .8

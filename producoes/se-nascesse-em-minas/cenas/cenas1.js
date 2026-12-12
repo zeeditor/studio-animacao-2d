@@ -1,8 +1,9 @@
 // Cenas 1–4: gancho com mapa, cozinha mineira (uai/trem/sô), pão de queijo com café, Belo Horizonte.
-import { P, f, lerp, clamp, rng, closedPath, openPath } from './util.js';
+import { P, f, lerp, clamp, rng, closedPath, openPath, fs } from './util.js';
 import { MUNDO, PXM, K_RIG, W, H, kf, kfP, ease, prog, osc, tw, PAL, bocaFalando, piscar, ator, caminhada, poseBase } from './nucleo.js';
 import { PROTAGONISTA, estilo, setLuz, MAOS } from './personagem.js';
 import * as A from './arte.js';
+import * as D from './detalhes.js';
 const { sh, rc, rr, ln, pl, OL } = A;
 
 export const camada = (cam, d, html) => `<g transform="${MUNDO.camada(cam, MUNDO.p(d))}">${html}</g>`;
@@ -39,7 +40,7 @@ export function atorMundo(cam, e, pz, xm, d = 0, op = {}) {
 export function balao(x, y, texto, k = 1, cor = '#fff', tam = 86, cauda = -1) {
   if (k <= 0.01) return '';
   const w = texto.length * tam * 0.58 + 80, h = tam + 60;
-  return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)}) rotate(${f((1 - k) * -10)})">` +
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${fs(k)}) rotate(${f((1 - k) * -10)})">` +
     `<path d="M${-w / 2} ${-h / 2}Q0 ${-h / 2 - 16} ${w / 2} ${-h / 2}Q${w / 2 + 16} 0 ${w / 2} ${h / 2}L${cauda < 0 ? -w * .1 : w * .25} ${h / 2}L${cauda < 0 ? -w * .3 : w * .4} ${h / 2 + 50}L${cauda < 0 ? -w * .28 : w * .05} ${h / 2}L${-w / 2} ${h / 2}Q${-w / 2 - 16} 0 ${-w / 2} ${-h / 2}Z" fill="${cor}" stroke="${OL}" stroke-width="9" stroke-linejoin="round"/>` +
     `<text x="0" y="${f(tam * 0.36)}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${tam}" fill="${OL}">${texto}</text></g>`;
 }
@@ -66,12 +67,21 @@ function mapaBrasil(destaque, pinNo, tPin, pulso) {
   s += `<g transform="translate(${f(q.x)} ${f(q.y - Math.abs(Math.sin(tPin * 6)) * 20)})"><path d="M0 0C-30 -40 -44 -60 -44 -84A44 44 0 0 1 44 -84C44 -60 30 -40 0 0Z" fill="#e8403a" stroke="${OL}" stroke-width="8"/><circle cx="0" cy="-86" r="16" fill="#fff"/></g>`;
   return s;
 }
+/** piso de madeira, tapete e luz de janela do quarto (C1 e C17) */
+export function quarto(cam, t) {
+  let s = chao(cam, 2.6, -11.5, '#6b4630') + D.ladrilhos(cam, 2.6, -11.5, 2.2, .22, '#4e3222', 3, .55);
+  s += D.manchas(cam, -6000, 6000, 2.5, -3, 17, 40, ['#8a5c3e', '#5a3a26'], 60, .35);
+  s += D.elipseChao(cam, -.2 * PXM, .3, 1.5 * PXM, 1.0, '#c9483e', `stroke="${OL}" stroke-width="${f(6 * cam.z)}"`) + D.elipseChao(cam, -.2 * PXM, .3, 1.25 * PXM, .8, 'none', `stroke="#f2d16b" stroke-width="${f(8 * cam.z)}" opacity=".8"`);
+  s += D.raios(t, 1150, -80, 38, 5, 2100, '#fff3d0', .09) + D.particulas(t, 5, 26, { x0: 500, x1: 1080, y0: 100, y1: 1500, cor: '#fff6dc', r: 4, vy: -8, vx: -4, op: .45 });
+  return s;
+}
 export const C1 = {
   id: 'c1', ini: 0, fim: tw('desde'),
   estatico: () => {
     // parede do quarto com prateleira, telas e pôster (camada d = 2,6 m)
     let parede = rc(-3000, -3000, 6000, 3000, '#27407e', { ow: 0 }) + rr(-3000, -900, 6000, 30, '#1d3366');
     for (let i = 0; i < 9; i++) parede += rr(-3000 + i * 700, -3000, 6, 3000, '#22397a', .8);
+    parede += D.papelParede(-3000, -2950, 3000, -940, '#9fb6ff', .16, 150) + rc(-3000, -260, 6000, 260, '#1a2c5e', { ow: 8 }) + rr(-3000, -250, 6000, 18, '#fff', .12);
     parede += rc(-1350, -1500, 380, 260, '#1b2b55', { ow: 8, rx: 16 }) + rc(-1320, -1470, 320, 190, '#3aa6f0', { ow: 5, rx: 8 }) + `<circle cx="-1290" cy="-1310" r="10" fill="#3bd16f"/><circle cx="-1260" cy="-1310" r="10" fill="#e8403a"/>`;
     parede += rc(980, -1300, 320, 420, '#1b2b55', { ow: 8, rx: 14 }) + rc(1010, -1270, 260, 300, '#14204a', { ow: 4 });
     for (let i = 0; i < 14; i++) parede += `<circle cx="${1030 + (i * 37) % 230}" cy="${-1250 + (i * 53) % 270}" r="3" fill="#fff" opacity=".8"/>`;
@@ -88,7 +98,7 @@ export const C1 = {
     const tMG = tw('minas', 1), tSeu = tw('estado', 1), tVoce = tw('voce', 1);
     const cam = { x: kf(t, [[0, 10], [4.9, 0]]), y: kf(t, [[0, -350], [4.9, -372]]), z: kf(t, [[0, 2.15, 'none'], [4.9, 2.3, 'power1.inOut']]), rot: 0 };
     let s = `<rect width="${W}" height="${H}" fill="#203668"/>`;
-    s += camada(cam, 2.6, use('c1_parede'));
+    s += camada(cam, 2.6, use('c1_parede')) + quarto(cam, t);
     // mapa dentro do quadro (camada da parede)
     const pinA = P(560, 760), pinB = P(MGBOX.ox + 10, MGBOX.oy + 10);
     const voo = ease('power3.inOut')(prog(t, tMG - 0.55, tMG + 0.15));
@@ -96,10 +106,10 @@ export const C1 = {
     const destaque = prog(t, tMG, tMG + 0.25), pulso = 0.5 + 0.5 * Math.sin(t * 9);
     const pinShow = pop(t, tSeu - 0.3);
     let mapa = mapaBrasil(destaque, pin, t, pulso);
-    if (pinShow < 1) mapa = mapa.replace(/<g transform="translate\(([^ ]+) ([^)]+)\)"><path d="M0 0C/, (m, x, y) => `<g transform="translate(${x} ${y}) scale(${f(pinShow)})"><path d="M0 0C`);
+    if (pinShow < 1) mapa = mapa.replace(/<g transform="translate\(([^ ]+) ([^)]+)\)"><path d="M0 0C/, (m, x, y) => `<g transform="translate(${x} ${y}) scale(${fs(pinShow)})"><path d="M0 0C`);
     const mz = 1 + destaque * 0.04;
-    s += camada(cam, 2.6, `<g transform="translate(-250 -800) scale(${f(0.5 * mz)})">${mapa}</g>` +
-      (destaque > 0 ? `<g transform="translate(${f(-250 + 0.5 * (MGBOX.ox + 150))} ${f(-800 + 0.5 * (MGBOX.oy - 90))}) scale(${f(pop(t, tMG + 0.1) * 0.5)})"><rect x="-150" y="-52" width="300" height="80" rx="24" fill="#ffd23f" stroke="${OL}" stroke-width="7"/><text x="0" y="8" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="46" fill="${OL}">MG</text></g>` : ''));
+    s += camada(cam, 2.6, `<g transform="translate(-250 -800) scale(${fs(0.5 * mz)})">${mapa}</g>` +
+      (destaque > 0 ? `<g transform="translate(${f(-250 + 0.5 * (MGBOX.ox + 150))} ${f(-800 + 0.5 * (MGBOX.oy - 90))}) scale(${fs(pop(t, tMG + 0.1) * 0.5)})"><rect x="-150" y="-52" width="300" height="80" rx="24" fill="#ffd23f" stroke="${OL}" stroke-width="7"/><text x="0" y="8" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="46" fill="${OL}">MG</text></g>` : ''));
     // luz da tela (brilho frio) e da luminária (quente)
     s += `<ellipse cx="${f(200)}" cy="${f(700)}" rx="700" ry="600" fill="url(#luzQuente)" opacity=".35"/>`;
     // protagonista falando com o espectador (narração em primeira pessoa → lip-sync)
@@ -125,6 +135,11 @@ export const C1 = {
 // ======================================================================================================
 // CENA 2 — "Desde pequeno... ‘uai’, ‘trem’ e ‘sô’."  (4,98 – 12,16)  Cozinha mineira com fogão a lenha.
 // ======================================================================================================
+// pedestres (secundários originais) para dar vida às ruas
+export const PED1 = estilo(PROTAGONISTA, { nome: 'ped1', pele: '#8d5a3a', peleS: '#6a4128', blush: '#c9725a', altura: .97, cabelo: { tipo: 'cacheado', cor: '#1d1410', corS: '#0d0806', corL: '#3a2a20' },
+  olhos: { iris: '#4a3020', irisS: '#2a1a10', irisL: '#6a4a30', grande: .8, palpebra: .4 }, roupa: { tipo: 'vestido', cor: '#c94f7c', corS: '#9a3a5e', corL: '#c94f7c', estampa: '#f7c6d8' }, sapato: 'simples', tenis: { cor: '#3a2414', corS: '#2a1a10', sola: '#1a0e08' } });
+export const PED2 = estilo(PROTAGONISTA, { nome: 'ped2', pele: '#f0c39a', peleS: '#cf9c72', altura: 1.02, cabelo: { tipo: 'curto', cor: '#5a4636', corS: '#3a2c22', corL: '#7a6452' },
+  olhos: { iris: '#3a6a8a', irisS: '#244a66', irisL: '#6a9aba', grande: .78, palpebra: .48 }, roupa: { tipo: 'camisa', cor: '#f2f2ee', corS: '#cfcfc8', corL: '#ffffff' }, calca: { cor: '#3b3f4a', corS: '#262830' }, sapato: 'simples', tenis: { cor: '#2b1a12', corS: '#1a0e08', sola: '#0d0806' } });
 export const CRIANCA = estilo(PROTAGONISTA, { nome: 'crianca', altura: 0.72, cabeca: 1.3 });
 export const VO = estilo(PROTAGONISTA, { nome: 'vo', pele: '#e9b48a', peleS: '#c98d63', blush: '#ef8f80', altura: 0.92,
   cabelo: { tipo: 'coque', cor: '#e3e3e8', corS: '#a9a9b6', corL: '#ffffff' }, olhos: { iris: '#7a5230', irisS: '#4a3020', irisL: '#b98a5e', grande: 0.8, palpebra: 0.42 },
@@ -170,7 +185,15 @@ export const C2 = {
     const t0 = this.ini, tUai = tw('“uai”,'), tTrem = tw('“trem”'), tSo = tw('“sô”.');
     const cam = { x: kf(t, [[t0, -60], [t0 + 2.4, -20, 'power2.inOut'], [12.2, -10]]), y: kf(t, [[t0, -330], [t0 + 2.4, -290], [12.2, -280]]), z: kf(t, [[t0, 1.75], [t0 + 2.4, 2.05], [12.2, 2.15]]), rot: 0 };
     let s = `<rect width="${W}" height="${H}" fill="#f1dfb8"/>` + camada(cam, 3, use('c2_parede'));
-    s += chao(cam, 3, -4, 'url(#ladrilho)') + chao(cam, 3, -4, '#000', undefined, undefined, 'opacity=".08"');
+    s += chao(cam, 3, -11.5, 'url(#ladrilho)') + chao(cam, 3, -11.5, '#000', undefined, undefined, 'opacity=".08"');
+    // detalhes da parede no enquadramento: relógio de parede (ponteiro anda), prateleira com potes e réstia de alho
+    { const ang = (t - this.ini) * 30;
+      s += camada(cam, 3, `<g transform="translate(245 -770)"><circle r="56" fill="#fff8e6" stroke="${OL}" stroke-width="8"/><circle r="50" fill="none" stroke="#c9a46a" stroke-width="4"/>` +
+        Array.from({ length: 12 }, (_, i) => `<path d="M0 -44L0 -36" stroke="${OL}" stroke-width="4" transform="rotate(${i * 30})"/>`).join('') +
+        `<path d="M0 0L0 -34" stroke="${OL}" stroke-width="6" stroke-linecap="round" transform="rotate(${f(ang)})"/><path d="M0 0L22 0" stroke="${OL}" stroke-width="7" stroke-linecap="round" transform="rotate(${f(ang / 12 - 60)})"/><circle r="6" fill="${OL}"/></g>` +
+        rc(150, -560, 190, 16, '#7b4a2a', { ow: 5 }) + [['#e8c23a', 170], ['#d9734a', 215], ['#3f78c4', 262], ['#f4efe4', 305]].map(([c, x], i) => rc(x - 18, -560 - 56 + (i % 2) * 10, 36, 56 - (i % 2) * 10, c, { ow: 4, rx: 6 }) + rr(x - 18, -560 - 56 + (i % 2) * 10, 36, 12, '#7b4a2a', .9)).join('') +
+        `<g data-anim="vento" data-px="372" data-py="-900" data-a="1.2" data-ph="3"><path d="M372 -900L372 -760" stroke="#c9a46a" stroke-width="4"/>` + Array.from({ length: 5 }, (_, i) => `<ellipse cx="${372 + (i % 2 ? 10 : -10)}" cy="${-880 + i * 26}" rx="14" ry="16" fill="#f4efe4" stroke="${OL}" stroke-width="3"/>`).join('') + '</g>');
+    }
     s += juntas(cam, 3, -4, 0.4, '#8f4426', 3, .35);
     s += camada(cam, 2.2, use('c2_fogao'));
     // fumaça da chaminé e vapor das panelas
@@ -295,10 +318,10 @@ export const C3 = {
     s += vapor(qp.x, qp.y, t + .3, 1.2, 4, 8);
     // corações/estrelinhas de deleite
     if (delicia > 0) for (let i = 0; i < 3; i++) { const u = ((t - tCafe - .6) * 0.8 + i / 3) % 1, q = tela(cam, -40 + i * 50, -480 - u * 90, 0.4);
-      s += `<path transform="translate(${f(q.x)} ${f(q.y)}) scale(${f(1.2 * (1 - u) * delicia)})" d="M0 12C-30 -10 -18 -34 0 -18C18 -34 30 -10 0 12Z" fill="#ff6b6b" stroke="${OL}" stroke-width="4"/>`; }
+      s += `<path transform="translate(${f(q.x)} ${f(q.y)}) scale(${fs(1.2 * (1 - u) * delicia)})" d="M0 12C-30 -10 -18 -34 0 -18C18 -34 30 -10 0 12Z" fill="#ff6b6b" stroke="${OL}" stroke-width="4"/>`; }
     // rótulo "PÃO DE QUEIJO + CAFÉ"
     const k = pop(t, tPao) * (1 - prog(t, tRot + 0.3, tRot + .6));
-    if (k > 0) s += `<g transform="translate(540 330) scale(${f(k)})"><rect x="-380" y="-70" width="760" height="130" rx="40" fill="#ffd23f" stroke="${OL}" stroke-width="9"/><text x="0" y="22" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="66" fill="${OL}">pão de queijo + café</text></g>`;
+    if (k > 0) s += `<g transform="translate(540 330) scale(${fs(k)})"><rect x="-380" y="-70" width="760" height="130" rx="40" fill="#ffd23f" stroke="${OL}" stroke-width="9"/><text x="0" y="22" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="66" fill="${OL}">pão de queijo + café</text></g>`;
     return s;
   },
 };
@@ -331,6 +354,13 @@ export const C4 = {
     // postes (d = −0,8, primeiro plano) a cada 30 m
     let po = ''; for (let k = -6; k < 6; k++) { const px = k * 30 * PXM + 1400; po += rc(px - 30, -10 * PXM, 60, 10 * PXM, '#8a8f96', { ow: 6 }) + `<path d="M${px} ${-9.6 * PXM}q 300 -120 520 -40" stroke="${OL}" stroke-width="40" fill="none"/><path d="M${px} ${-9.6 * PXM}q 300 -120 520 -40" stroke="#8a8f96" stroke-width="26" fill="none"/>` + rc(px + 470, -9.55 * PXM, 160, 60, '#ffe7a3', { ow: 6, rx: 20 }); }
     o.c4_postes = po;
+    // mobiliário da calçada de trás (d = 13): vasos, lixeiras, hidrante, ponto de ônibus, postes de rede com fiação
+    let mob = ''; const xsP = [];
+    for (let k = -8; k < 8; k++) { const bx = k * 14 * PXM; xsP.push(bx + 2 * PXM); mob += D.posteRede(bx + 2 * PXM); if (k % 2) mob += D.vaso(bx + 6 * PXM, 170, '#b8643a', '#4f9a3c', 30 + k); else mob += D.lixeira(bx + 7 * PXM); if (k % 3 === 0) mob += D.hidrante(bx + 10 * PXM); }
+    mob += D.fios(xsP);
+    o.c4_mob = mob;
+    let fr = D.canteiro(-2600, 600, 81) + D.canteiro(180, 600, 83) + D.banco(-9000) + D.banco(7000);
+    o.c4_frente = fr;
     return o;
   },
   quadro(t) {
@@ -353,12 +383,19 @@ export const C4 = {
     s += camada(cam, 400, use('c4_dist'));
     s += chao(cam, 400, 110, '#9aa7b0', undefined, undefined, 'opacity=".85"');
     // névoa atmosférica sobre o fundo
+    s += D.passaros(t - t0, -100, 560, 5, .9, 60, 3);
     s += `<rect width="${W}" height="${H}" fill="#cfe6f5" opacity=".18"/>`;
     s += camada(cam, 110, use('c4_predios'));
     // calçada de trás, rua, faixa, calçada da frente
     s += chao(cam, 110, 14, '#b8b3a6') + chao(cam, 14, 12, '#cfc6b6') + juntas(cam, 14, 12, 2, '#a89f8f', 3, .5);
     s += chao(cam, 12, 2.4, '#4a4d55') + linhaChao(cam, 7.2, '#f2c94c', 26, -20000, 20000, .9, `${f(60 * cam.z)} ${f(50 * cam.z)}`);
     s += linhaChao(cam, 12, '#e9e2d4', 60) + linhaChao(cam, 2.4, '#e9e2d4', 60);
+    s += camada(cam, 13, use('c4_mob'));
+    // pedestres na calçada de trás (pés travados, módulo de locomoção)
+    const pa = this._pedA ||= caminhada({ x0: -9000, t0: t0, n: 28, frente: 1, periodo: .55, comprimento: 240 });
+    const pb = this._pedB ||= caminhada({ x0: 9000, t0: t0 + .4, n: 28, frente: -1, periodo: .5, comprimento: 230 });
+    for (const [pe, e, sem] of [[pa, PED1, 71], [pb, PED2, 72]]) { const sp = pe.estado(t);
+      s += atorMundo(cam, e, poseBase({ ...sp, head: { turn: sp.turn * .8, tilt: osc(t, 1.1, .02), face: { open: 1, blink: piscar(t, sem), gx: pe.frente * .4, boca: 'fechada' } } }), 0, 12.8); }
     s += camada(cam, 10.5, use('c4_arv'));
     // trânsito: carros nas duas mãos + ônibus lotado
     const R = rng(9); const faixa = { 9.2: '', 5.2: '' };
@@ -376,11 +413,16 @@ export const C4 = {
     const pz = poseBase({ ...st, head: { turn: lerp(0.45, -0.2, olhaOni), tilt: osc(t, 1, .02), dx: -st.hipDy * .1, dy: st.hipDy * .2,
       face: { open: 1 + olhaOni * .2, blink: piscar(t, 13), gx: lerp(.5, -.3, olhaOni), gy: lerp(0, -.3, olhaOni), browL: olhaOni * .6, browR: olhaOni * .6, boca: olhaOni > .5 ? 'susto' : 'fechada' } } });
     s += chao(cam, 2.4, -11.5, '#d6cfc2') + juntas(cam, 2.4, -6, 1.5, '#b2aa9b', 3, .6) + linhaChao(cam, 2.4, OL, 10, -20000, 20000, .5);
+    s += D.quadChao(cam, -20000, 20000, 2.4, 2.0, '#bdb5a6') + D.pisoTatil(cam, 1.25) + D.manchas(cam, -20000, 20000, 2.2, -3, 41, 90, ['#a39a8a', '#8f8676', '#c9c1b2'], 50, .35);
+    for (const bx of [-12, 6, 24]) s += D.bueiro(cam, bx * PXM, 2.15);
+    s += D.ladrilhos(cam, 2.0, -11, 1.2, .8, '#a99f8f', 3, .55);
+    s += D.manchas(cam, -20000, 20000, 1.8, -2, 42, 60, ['#7a9a3c', '#a8862f', '#6a7f2a'], 16, .8);   // folhas caídas
     s += atorMundo(cam, PROTAGONISTA, pz, 0, 0);
     s += camada(cam, -0.8, use('c4_postes'));
+    s += camada(cam, -2.6, use('c4_frente'));
     // títulos contextuais
     const kBH = pop(t, t0 + 0.6) * (1 - prog(t, tMont + 0.4, tMont + 0.8));
-    if (kBH > 0) s += `<g transform="translate(540 420) scale(${f(kBH)})"><rect x="-370" y="-86" width="740" height="150" rx="44" fill="#fff" stroke="${OL}" stroke-width="10"/><text x="0" y="22" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="80" fill="#1f5fa8">Belo Horizonte</text></g>`;
+    if (kBH > 0) s += `<g transform="translate(540 420) scale(${fs(kBH)})"><rect x="-370" y="-86" width="740" height="150" rx="44" fill="#fff" stroke="${OL}" stroke-width="10"/><text x="0" y="22" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="80" fill="#1f5fa8">Belo Horizonte</text></g>`;
     return s;
   },
 };

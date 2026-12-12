@@ -8,6 +8,8 @@ export const easeOut = k => 1 - Math.pow(1 - k, 3);
 export const easeInOut = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 export const deg = d => (d * Math.PI) / 180;
 export const f = n => (Math.round(n * 10) / 10).toString();
+/** escala/fator com 4 casas: evita saltos visíveis em zooms contínuos (f() arredonda a 0,1) */
+export const fs = n => (Math.round(n * 1e4) / 1e4).toString();
 export const P = (x, y) => ({ x, y });
 export const add = (a, b) => P(a.x + b.x, a.y + b.y);
 export const sub = (a, b) => P(a.x - b.x, a.y - b.y);

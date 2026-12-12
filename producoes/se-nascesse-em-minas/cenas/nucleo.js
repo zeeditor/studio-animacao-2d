@@ -1,5 +1,5 @@
 // Núcleo da produção: tempo, eases (GSAP), keyframes, câmera, mundo/escala, lip-sync, piscadas, caminhada e atores.
-import { P, f, lerp, clamp, rng } from './util.js';
+import { P, f, lerp, clamp, rng, fs } from './util.js';
 import { personagem, poseBase, RIG, JUNTAS, mixBoca, BOCAS } from './personagem.js';
 import { criarMundo, REF } from '/lib/web/escala.js';
 import { passosRegulares, criarPassos } from '/lib/web/locomocao.js';
@@ -62,9 +62,46 @@ export function piscar(t, seed = 1) {
 
 // ---------------- ator: personagem colocado no mundo (escala única) ----------------
 /** Desenha o personagem com pés em (x, y) de tela-local, escala `k` (px por unidade do rig) e sombra de contato */
+// ---------------- vida: animação secundária automática (determinística) ----------------
+// main.js avalia cada quadro também em t-3f e t-6f em modo 'registro' (sem desenhar); ator() guarda a posição do
+// quadril/cabeça de cada personagem (pela ordem de chamada) e, no quadro real, deriva velocidade e aceleração para:
+// cabelo atrasado (overlap/follow-through), cordões do capuz balançando, respiração e micro-sacadas do olhar.
+export const VIDA = { t: 0, modo: 'normal', reg: [], hist: [], idx: 0, DT: 3 / 30 };
+const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+function sacada(t, sem) {                       // olhar: pequenos saltos a cada 0,7–2,2 s, transição de 50 ms
+  let t0 = -3, i = 0, ant = 0, cur = 0;
+  while (true) { const d = .7 + hash(sem, i) * 1.5; if (t0 + d > t) break; t0 += d; ant = cur; cur = (hash(sem + 9, i) - .5) * 2; i++; }
+  const k = clamp((t - t0) / .05); return lerp(ant, cur, k);
+}
+function vida(e, pz, x, y, k) {
+  const i = VIDA.idx++, rec = { x: x + (pz.hipX || 0) * k, y: y + (pz.hipDy || 0) * k, tr: (pz.turn || 0) + (pz.head?.turn || 0), ti: (pz.head?.tilt || 0) + (pz.lean || 0), k };
+  if (VIDA.modo === 'registro') { VIDA.reg.push(rec); return null; }
+  const h1 = VIDA.hist[0]?.[i], h2 = VIDA.hist[1]?.[i], t = VIDA.t, sem = i * 3.7 + (e.cabelo?.cor || '').length;
+  let vx = 0, vy = 0, ax = 0, ay = 0, vtr = 0, vti = 0;
+  if (h1 && h2 && Math.abs(h1.k - k) < k * .2 && Math.abs(h2.k - k) < k * .2) {
+    const D = VIDA.DT;
+    vx = (rec.x - h1.x) / k / D; vy = (rec.y - h1.y) / k / D;
+    ax = ((rec.x - h1.x) - (h1.x - h2.x)) / k / (D * D); ay = ((rec.y - h1.y) - (h1.y - h2.y)) / k / (D * D);
+    vtr = (rec.tr - h1.tr) / D; vti = (rec.ti - h1.ti) / D;
+  }
+  const z = { ...pz, head: { ...(pz.head || {}), face: { ...(pz.head?.face || {}) } } };
+  const H = z.head;
+  // cabelo: atrasa em relação ao movimento (sentido oposto à velocidade) + leve resposta à aceleração
+  H.dx = (H.dx || 0) + clamp(-vx * .018 - ax * .0016 - vtr * 9 - vti * 20, -16, 16) + Math.sin(t * 1.7 + sem) * .8;
+  H.dy = (H.dy || 0) + clamp(-vy * .02 - ay * .0018, -9, 9);
+  // cordões do capuz: pêndulo amortecido aproximado
+  z.cordao = (z.cordao || 0) + clamp(-vx * .03 - ax * .003 - vti * 30, -22, 22) + Math.sin(t * 2.3 + sem) * 1.5;
+  // respiração (só quando a cena não controla squash)
+  if ((z.squash ?? 1) === 1) z.squash = 1 + .009 * Math.sin(t * 2 * Math.PI / 3.6 + sem);
+  // micro-sacadas do olhar (amplitude pequena para não mudar a intenção do olhar da cena)
+  if (!H.face.fixo) { H.face.gx = (H.face.gx || 0) + sacada(t, sem) * .14; H.face.gy = (H.face.gy || 0) + sacada(t, sem + 31) * .08; }
+  return z;
+}
+
 export function ator(e, pz, x, y, k, { sombra = true, espelho = 1 } = {}) {
+  const zz = vida(e, pz, x, y, k); if (!zz) return ''; pz = zz;
   const s = sombra ? `<ellipse cx="${f(x + (pz.hipX || 0) * k)}" cy="${f(y + 4)}" rx="${f(150 * k * (e.largura || 1))}" ry="${f(26 * k)}" fill="#1c1420" opacity=".28"/>` : '';
-  return s + `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k * espelho)} ${f(k)})">${personagem(e, pz)}</g>`;
+  return s + `<g transform="translate(${f(x)} ${f(y)}) scale(${fs(k * espelho)} ${fs(k)})">${personagem(e, pz)}</g>`;
 }
 
 // ---------------- caminhada com pés travados (lib/web/locomocao.js) ----------------

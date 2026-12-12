@@ -1,6 +1,6 @@
 // Biblioteca de arte de cenário (SVG) no estilo da skill: contorno escuro, cores chapadas, sombra cel desenhada,
 // texturas sutis. Coordenadas em px de mundo (300 px = 1 m no plano de referência) quando usadas com escala.js.
-import { P, f, rng, closedPath, openPath, lerp } from './util.js';
+import { P, f, rng, closedPath, openPath, lerp, fs } from './util.js';
 export const OL = '#16131c';
 
 export const sh = (d, fill, { ow = 6, op = 1, extra = '' } = {}) =>
@@ -65,10 +65,12 @@ export function arvore(x, h, seed = 1, { cor = '#4f9a3c', corS = '#36752b', corL
   const bolas = [];
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; bolas.push([x + Math.cos(a) * w * .32, -h * .68 + Math.sin(a) * h * .2, w * (.2 + R() * .08)]); }
   bolas.push([x, -h * .7, w * .32]);
+  s += `<g data-anim="vento" data-px="${f(x)}" data-py="${f(-h * .5)}" data-a="1.6" data-ph="${seed % 7}">`;
   s += bolas.map(([cx, cy, r]) => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r + h * .012)}" fill="${OL}"/>`).join('');
   s += bolas.map(([cx, cy, r]) => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${cor}"/>`).join('');
   s += bolas.map(([cx, cy, r]) => `<circle cx="${f(cx + r * .2)}" cy="${f(cy + r * .25)}" r="${f(r * .75)}" fill="${corS}" opacity=".55"/>`).join('');
   s += bolas.slice(0, 6).map(([cx, cy, r]) => `<circle cx="${f(cx - r * .25)}" cy="${f(cy - r * .3)}" r="${f(r * .38)}" fill="${corL}" opacity=".8"/>`).join('');
+  s += '</g>';
   return s;
 }
 
@@ -77,7 +79,7 @@ export function arbusto(x, w, h, seed = 2, cor = '#4c9440') {
   const R = rng(seed); let pts = [P(x - w / 2, 0)];
   for (let i = 0; i <= 6; i++) pts.push(P(x - w / 2 + w * i / 6, -h * (0.6 + R() * 0.4) * Math.sin(Math.PI * (0.1 + 0.8 * i / 6))));
   pts.push(P(x + w / 2, 0));
-  return sh(closedPath(pts, 1), cor, { ow: 5 }) + `<path d="${closedPath(pts, 1)}" fill="#2f6a2a" opacity=".3" transform="translate(${f(w * .06)} ${f(h * .12)}) scale(1)"/>`;
+  return `<g data-anim="vento" data-px="${f(x)}" data-py="0" data-a="1.2" data-ph="${seed % 5}">` + sh(closedPath(pts, 1), cor, { ow: 5 }) + `<path d="${closedPath(pts, 1)}" fill="#2f6a2a" opacity=".3" transform="translate(${f(w * .06)} ${f(h * .12)}) scale(1)"/></g>`;
 }
 
 /** Prédio alto residencial: x esquerda, base no chão 0, largura, andares (3 m cada), paleta */
@@ -186,7 +188,7 @@ export function igreja(cx, pxm, s0 = 1) {
 /** Vaca malhada (perfil, frente +x), base no chão; px por metro */
 export function vaca(x, pxm, seed = 1, face = 1, cabecaBaixa = 0) {
   const k = pxm / 300;
-  let s = `<g transform="translate(${f(x)} 0) scale(${f(face * k)} ${f(k)})">`;
+  let s = `<g transform="translate(${f(x)} 0) scale(${fs(face * k)} ${fs(k)})">`;
   s += ['-190', '-120', '120', '170'].map((lx, i) => rc(+lx - 18, -230, 36, 230, i % 2 ? '#e9e2d6' : '#f6f1e8', { ow: 6 }) + rc(+lx - 20, -30, 40, 30, '#3a2a22', { ow: 5 })).join('');
   s += sh('M-250 -420Q-260 -220 -200 -200L200 -200Q260 -210 250 -330Q240 -430 160 -440L-180 -450Q-245 -450 -250 -420Z', '#f7f2ea', { ow: 8 });
   const R = rng(seed);

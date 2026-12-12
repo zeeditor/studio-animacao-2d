@@ -2,7 +2,7 @@
 // cores chapadas com sombra cel desenhada (luz definida por cena), olhos grandes expressivos e mãos de luva.
 // Rig procedural em SVG. Unidades do rig: altura total ≈ 1000 (pés em y = 0, para cima = negativo).
 // Pernas: ikPerna (joelho sempre à frente) de /lib/web/locomocao.js. Braços: ik2Lado (cotovelo para fora/para trás).
-import { P, add, sub, mul, len, rot, mix, lerp, clamp, deg, f, closedPath, openPath, limb, capsule } from './util.js';
+import { P, add, sub, mul, len, rot, mix, lerp, clamp, deg, f, closedPath, openPath, limb, capsule, fs } from './util.js';
 import { ikPerna, ik2Lado } from '/lib/web/locomocao.js';
 
 export const OL = '#16131c';
@@ -436,7 +436,7 @@ export function personagem(e, pz) {
   const Hh = pz.head || {};
   const headC = add(neckB, rot(P(0, -160), lean + (Hh.tilt || 0) * 0.4));
   out += group([{ d: limb(add(neckB, rot(P(0, 6), lean)), 34, add(headC, P(0, 110)), 34, 0), fill: e.pele, shadow: e.peleS }]);
-  out += `<g transform="translate(${f(headC.x)} ${f(headC.y)}) rotate(${f((Hh.tilt || 0) * 57.3)}) scale(${f((Hh.escala || 1) * (e.cabeca || 1.14))})">${cabeca(e, Hh)}</g>`;
+  out += `<g transform="translate(${f(headC.x)} ${f(headC.y)}) rotate(${f((Hh.tilt || 0) * 57.3)}) scale(${fs((Hh.escala || 1) * (e.cabeca || 1.14))})">${cabeca(e, Hh)}</g>`;
   JUNTAS.cabeca = headC;
   // braços da frente
   if (perfil) out += desenhaBraco(ladoFrente, sg > 0 ? pz.armR : pz.armL, false);
