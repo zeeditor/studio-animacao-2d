@@ -375,7 +375,7 @@ export const C4 = {
     const olhaOni = prog(t, tOni - 0.4, tOni + .2);
     const pz = poseBase({ ...st, head: { turn: lerp(0.45, -0.2, olhaOni), tilt: osc(t, 1, .02), dx: -st.hipDy * .1, dy: st.hipDy * .2,
       face: { open: 1 + olhaOni * .2, blink: piscar(t, 13), gx: lerp(.5, -.3, olhaOni), gy: lerp(0, -.3, olhaOni), browL: olhaOni * .6, browR: olhaOni * .6, boca: olhaOni > .5 ? 'susto' : 'fechada' } } });
-    s += chao(cam, 2.4, -6, '#d6cfc2') + juntas(cam, 2.4, -6, 1.5, '#b2aa9b', 3, .6) + linhaChao(cam, 2.4, OL, 10, -20000, 20000, .5);
+    s += chao(cam, 2.4, -11.5, '#d6cfc2') + juntas(cam, 2.4, -6, 1.5, '#b2aa9b', 3, .6) + linhaChao(cam, 2.4, OL, 10, -20000, 20000, .5);
     s += atorMundo(cam, PROTAGONISTA, pz, 0, 0);
     s += camada(cam, -0.8, use('c4_postes'));
     // títulos contextuais

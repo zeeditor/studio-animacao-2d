@@ -52,7 +52,7 @@ const C5 = {
       y: kf(t, [[t0, -330], [this.fim + .4, -320]]), z: kf(t, [[t0, 1.5], [tAlu - .5, 1.6], [tAlu, 1.55], [tAss, 1.6], [this.fim + .4, 1.75]]), rot: kf(t, [[tAss - .1, 0], [tAss + .05, -1.2, 'power2.out'], [tAss + .4, 0, 'power2.inOut']]) };
     let s = `<rect width="${W}" height="${H}" fill="url(#ceuDia)"/>` + camada(cam, 110, use('c4_predios'));
     s += chao(cam, 110, 2, '#b8b3a6') + camada(cam, 2, use('c5_fach'));
-    s += chao(cam, 2, -6, '#d6cfc2') + juntas(cam, 2, -6, 1.5, '#b2aa9b', 3, .6);
+    s += chao(cam, 2, -11.5, '#d6cfc2') + juntas(cam, 2, -6, 1.5, '#b2aa9b', 3, .6);
     // placa VAGAS (cavalete, d = 0,9) e placa ALUGA-SE com preço subindo
     const kV = 1 - prog(t, tAlu, tAlu + .2);
     let pl1 = `<g transform="translate(800 0)">` + sh(`M-1400 0L-1250 ${-1.3 * M}L-1050 ${-1.3 * M}L-900 0`, 'none', { ow: 14 }) + rc(-1450, -2.0 * M, 600, 1.0 * M, '#fff8e0', { ow: 8, rx: 16 }) +
@@ -84,7 +84,7 @@ const C5 = {
     });
     s += atorMundo(cam, PROTAGONISTA, pz, 0, 0);
     if (t > tAss) { const q = tela(cam, pz.hipX * K_RIG + 150, -2.05 * M, 0); s += `<g transform="translate(${f(q.x)} ${f(q.y)}) scale(${f(pop(t, tAss) * 1.3)})"><path d="M-14 -90L14 -90L8 10L-8 10Z" fill="#e8403a" stroke="${OL}" stroke-width="7"/><circle cx="0" cy="40" r="14" fill="#e8403a" stroke="${OL}" stroke-width="7"/></g>`; }
-    s += rot(t, tEmp - .1, tAlu - .2, 'oportunidades', '#bdf0c9', 300) + rot(t, tAlu, tAss - .1, 'aluguéis caros', '#ffd0c9', 300) + rot(t, tAss, this.fim + .3, 'assaltos', '#ffd23f', 300);
+    // sem rótulos: as placas VAGAS/ALUGA-SE e o ladrão passando já dizem oportunidades/aluguéis/assaltos
     return s;
   },
 };
@@ -150,7 +150,7 @@ const C7 = {
     s += camada(cam, 30, use('c7_igreja')) + chao(cam, 30, 2.2, 'url(#paralelepipedo)');
     s += chao(cam, 30, 2.2, '#4a3a2a', undefined, undefined, 'opacity=".12"');
     s += camada(cam, 2.2, use('c7_casas'));
-    s += chao(cam, 2.2, -6, 'url(#paralelepipedo)') + juntas(cam, 2.2, -6, 1.2, '#6f675d', 2, .35);
+    s += chao(cam, 2.2, -11.5, 'url(#paralelepipedo)') + juntas(cam, 2.2, -6, 1.2, '#6f675d', 2, .35);
     s += passaros(t, 100, 360, 4, .9);
     const pz = poseBase({ ...st, head: { turn: lerp(.5, .2, prog(t, tHist - .8, tHist)), tilt: -prog(t, tHist - .8, tHist) * .1, dx: -st.hipDy * .1,
       face: { open: 1 + prog(t, tHist - .8, tHist) * .2, blink: piscar(t, 41), gx: .5, gy: -prog(t, tHist - .8, tHist) * .8, browL: .3, browR: .3, boca: t > tHist - .5 ? 'sorriso' : 'fechada' } } });
@@ -169,12 +169,12 @@ const C8 = {
   quadro(t) {
     setLuz(-12, -8);
     const t0 = this.ini;
-    const cam = { x: 0, y: kf(t, [[t0, -950], [this.fim + .4, -880]]), z: kf(t, [[t0, .6], [this.fim + .4, .66]]), rot: 0 };
+    const cam = { x: 0, y: kf(t, [[t0, -640], [this.fim + .4, -580]]), z: kf(t, [[t0, .6], [this.fim + .4, .66]]), rot: 0 };
     let s = `<rect width="${W}" height="${H}" fill="url(#ceuDia)"/>`;
     s += camada(cam, 60, B.cachoeira(t, 0, 7 * M, 34 * M) + A.arvore(-8000, 9 * M, 3) + A.arvore(8200, 10 * M, 6) + A.arvore(-5600, 7 * M, 7) + A.arvore(6000, 6 * M, 9));
     s += chao(cam, 60, 6, 'url(#agua)');
     for (let i = 0; i < 6; i++) s += linhaChao(cam, 8 + i * 8, '#bfeaff', 20, -3000 + osc(t + i, 2, 400), 3000 + osc(t + i, 2, 400), .5, '120 200');
-    s += chao(cam, 6, -6, '#9d9488') + chao(cam, 6, -6, 'url(#pedra)', undefined, undefined, 'opacity=".35"');
+    s += chao(cam, 6, -11.5, '#9d9488') + chao(cam, 6, -11.5, 'url(#pedra)', undefined, undefined, 'opacity=".35"');
     s += camada(cam, 6, A.arbusto(-2200, 2400, 1500, 3, '#4c9440') + A.arbusto(2600, 2600, 1300, 6, '#3f8a38') + sh('M-1500 0Q-1300 -500 -700 -380Q-300 -420 -200 0Z', '#a2978a'));
     // protagonista de costas? → de frente, mãos para o alto, comemorando a vista
     const pz = poseBase({ hipDy: osc(t, 1.2, 4), head: { turn: .1, tilt: osc(t, 1.5, .04), face: { open: 1.15, blink: piscar(t, 51), gy: -.3, browL: .6, browR: .6, boca: 'sorriso' } },
@@ -204,7 +204,7 @@ const C9 = {
     s += chao(cam, 300, 9, '#a6cc6a');
     s += camada(cam, 18, A.vaca(-2400 + Math.sin(t * .3) * 80, M, 2, 1, .6 + osc(t, 3, .3)) + A.vaca(1600, M, 5, -1, 0) + A.vaca(4200, M, 8, 1, .8) + A.arvore(-5200, 8 * M, 72));
     s += camada(cam, 9, use('c9_pasto'));
-    s += chao(cam, 9, 4, '#b9d47a') + camada(cam, 4, use('c9_casa')) + chao(cam, 4, -5, '#c9a46a');
+    s += chao(cam, 9, 4, '#b9d47a') + camada(cam, 4, use('c9_casa')) + chao(cam, 4, -11.5, '#c9a46a');
     // varanda: protagonista numa cadeira de balanço, olhos fechados, xícara de café na mão (balanço suave)
     const bal = osc(t, 2.2, 1), piv = tela(cam, -.6 * M, 0, .6), kk = K_RIG * cam.z * MUNDO.p(.6);
     const cadeira = (k) => `<g transform="translate(${f(piv.x)} ${f(piv.y)}) rotate(${f(bal * 4)}) scale(${f(k)})">` +
@@ -254,7 +254,7 @@ const C10 = {
     const xA = st.hipX * K_RIG;
     const cam = { x: xA + kf(t, [[t0, -150], [tMed, 150], [this.fim + .4, 220]]), y: kf(t, [[t0, -400], [this.fim + .4, -380]]), z: kf(t, [[t0, 1.05], [tMed, 1.1], [tDes, 1.25], [this.fim + .4, 1.3]]), rot: 0 };
     let s = `<rect width="${W}" height="${H}" fill="url(#ceuDia)"/>` + camada(cam, 300, use('c10_morro')) + chao(cam, 300, 1.8, '#c7b48a');
-    s += camada(cam, 1.8, use('c10_rua')) + chao(cam, 1.8, -6, '#d8cdb4') + juntas(cam, 1.8, -6, 1.5, '#b8ab90', 3, .5);
+    s += camada(cam, 1.8, use('c10_rua')) + chao(cam, 1.8, -11.5, '#d8cdb4') + juntas(cam, 1.8, -6, 1.5, '#b8ab90', 3, .5);
     // fila de pacientes esperando no banco (senhora, senhor, mãe com bebê)
     s += camada(cam, 1.2, rc(2.8 * M, -.48 * M, 4.6 * M, .14 * M, '#8a5a32', { ow: 6 }) + rc(2.9 * M, -.34 * M, .14 * M, .34 * M, '#5e3a22', { ow: 4 }) + rc(7.2 * M, -.34 * M, .14 * M, .34 * M, '#5e3a22', { ow: 4 }));
     const sentado = (e, xm, seed, olha) => atorMundo(cam, e, poseBase({ hipDy: 175 + osc(t + seed, 3, 3), head: { turn: olha, tilt: osc(t + seed, 2.5, .04), face: { open: .7, blink: piscar(t, seed), gx: olha, boca: 'triste', browAng: .4 } },
@@ -323,12 +323,12 @@ const C12 = {
   quadro(t) {
     setLuz(-10, -9);
     const t0 = this.ini, tMar = tw('mariana'), tBru = tw('brumadinho'), tMarc = tw('marcas');
-    const cam = { x: kf(t, [[t0, -1600], [this.fim + .4, 1200]]), y: kf(t, [[t0, -900], [this.fim + .4, -600]]), z: kf(t, [[t0, .75], [tMarc, 1.05], [this.fim + .4, 1.2]]), rot: 0 };
+    const cam = { x: kf(t, [[t0, -1600], [this.fim + .4, 1200]]), y: kf(t, [[t0, -560], [this.fim + .4, -380]]), z: kf(t, [[t0, .75], [tMarc, 1.05], [this.fim + .4, 1.2]]), rot: 0 };
     let s = `<rect width="${W}" height="${H}" fill="url(#ceuCinza)"/>`;
     s += camada(cam, 400, A.serra(-2e5, 2e5, 0, 40000, 8, ['#7d8a78', '#66725f', '#94a08a']));
     s += chao(cam, 400, 12, 'url(#lama)');
     s += camada(cam, 12, use('c12_ruinas'));
-    s += chao(cam, 12, 3, '#8a5232') + chao(cam, 3, -6, '#6e4a32');
+    s += chao(cam, 12, 3, '#8a5232') + chao(cam, 3, -11.5, '#6e4a32');
     for (let i = 0; i < 6; i++) s += linhaChao(cam, 4 + i * 1.4, '#a8683f', 30, -20000 + osc(t + i, 3, 600), 20000, .5, '400 260');
     // cartões de memória
     const card = (x, y, k, lugar, ano) => k <= 0 ? '' : `<g transform="translate(${x} ${y}) scale(${f(k)})"><rect x="-230" y="-95" width="460" height="190" rx="26" fill="#f4f1ea" stroke="${OL}" stroke-width="9"/><text x="0" y="-12" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="76" fill="${OL}">${lugar}</text><text x="0" y="62" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="58" fill="#8a5232">${ano}</text></g>`;
@@ -359,7 +359,7 @@ const C13 = {
     let s = `<rect width="${W}" height="${H}" fill="url(#ceuSeco)"/><circle cx="820" cy="420" r="170" fill="#fff6cf"/><circle cx="820" cy="420" r="${f(520 + osc(t, 1.4, 30))}" fill="url(#solG)"/>`;
     s += camada(cam, 300, A.serra(-1e5, 1e5, 0, 12000, 17, ['#c9a46a', '#a8834a', '#d9b98a']));
     s += chao(cam, 300, 10, '#d8b47a') + camada(cam, 10, use('c13_fundo'));
-    s += chao(cam, 10, -6, 'url(#rachado)');
+    s += chao(cam, 10, -11.5, 'url(#rachado)');
     // ondas de calor
     for (let i = 0; i < 5; i++) s += `<path d="M0 ${f(1100 + i * 60)}q135 ${f(osc(t + i, .8, 14))} 270 0t270 0t270 0t270 0" stroke="#fff" stroke-width="5" fill="none" opacity=".18"/>`;
     // mulher carregando a lata d'água na cabeça (caminhada com pés travados)
@@ -434,7 +434,7 @@ const C15 = {
     let s = `<rect width="${W}" height="${H}" fill="url(#ceuDia)"/><circle cx="880" cy="300" r="360" fill="url(#solG)"/>`;
     s += camada(cam, 400, A.serra(-2e5, 2e5, 0, 50000, 33, ['#5f9a62', '#447a4b', '#82b56f']));
     s += camada(cam, 80, B.cachoeira(t, 9000, 3 * M, 14 * M) + A.arvore(-6000, 8 * M, 81) + A.arvore(-2000, 7 * M, 82) + A.arvore(3500, 9 * M, 83));
-    s += chao(cam, 80, -6, 'url(#agua)');
+    s += chao(cam, 80, -11.5, 'url(#agua)');
     for (let i = 0; i < 8; i++) s += linhaChao(cam, 2 + i * 6, '#d9f4ff', 18, -6000 + osc(t + i, 2.5, 500), 6000 + osc(t + i, 2.5, 500), .55, '160 260');
     // barco com pescador ao fundo
     const xb = -3000 + (t - t0) * 160, yb = osc(t, 1.6, 14);

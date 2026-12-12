@@ -67,4 +67,6 @@
 - C11: cava reescrita (bancadas com borda irregular, rampa de acesso, névoa de poeira, sem céu entre bancadas),
   câmera mais próxima e personagem fora da faixa de legenda.
 - C7: câmera elevada para a legenda não cobrir os pés na caminhada.
+- Pós-render 1 (QA visual do MP4): C12 e C8 com o rosto sob a legenda → câmera reenquadrada; faixas sem chão na base
+  de várias cenas → chão estendido até d = −11,5 m; rótulos de C5 removidos (sobrepunham a placa ALUGA‑SE).
 - `__cena.validar()` passou a validar também a segunda caminhada de uma cena (`_andaL`); novo `__cena.pousos()`.
