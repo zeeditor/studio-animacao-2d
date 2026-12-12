@@ -70,3 +70,50 @@
 - Pós-render 1 (QA visual do MP4): C12 e C8 com o rosto sob a legenda → câmera reenquadrada; faixas sem chão na base
   de várias cenas → chão estendido até d = −11,5 m; rótulos de C5 removidos (sobrepunham a placa ALUGA‑SE).
 - `__cena.validar()` passou a validar também a segunda caminhada de uma cena (`_andaL`); novo `__cena.pousos()`.
+
+## v2 — refinamento profissional (a v1 fica intacta em `saida/v1/`)
+Narração, história, falas, legendas (texto e tempos), CTA e trilha preservados. A saída nova é `saida/se-nascesse-em-minas-v2.mp4`.
+
+### Bugs corrigidos na origem
+- **Saltos de 1 quadro da câmera** (10,73 / 14,53 / 90,43 / 93,63 / 98,27 s). A causa era `f()` arredondar `scale()` em 0,1.
+  Agora existe `fs()` com 4 casas, aplicado em todos os `scale(...)`.
+- **Personagens deslizando com as pernas paradas**:
+  - C11 e C12: o protagonista estava preso a `cam.x`. Agora fica em posição fixa no mundo, com pan de câmera menor.
+  - C14: removido o lerp lateral.
+  - C15: removida a "corrida" no píer, que tinha as pernas estáticas. Agora há antecipação agachada, gesto e pulo.
+- **C12**: as flores do memorial acompanhavam a câmera. Agora são um memorial fixo no mundo, com vela de chama tremulante.
+- **C14**: trecho congelado de cerca de 2 s. Agora a barra MG ganha um brilho e o personagem segue animado, sem sumir.
+  A mão que apontava cobria o rótulo; os alvos do braço foram trocados.
+- **C15**: a cabeça não emergia da água (fórmula errada). Corrigido. O barco esconde as pernas do pescador com o casco frontal.
+  Splash enquadrado acima da legenda. SFX de passos de corrida trocados por rangido de madeira e impulso.
+- **C9**: o fazendeiro agora oferece a xícara (o braço vai ao alvo) e o push-in ficou mais suave.
+
+### Animação secundária (sistema `VIDA` em `nucleo.js`)
+- Cada quadro também é avaliado em t−3f e t−6f. A partir disso, a velocidade e a aceleração do quadril e da cabeça
+  geram o atraso do cabelo, o balanço do cordão do moletom, a respiração (squash) e microsacadas do olhar.
+- A vegetação (copas, arbustos, capim, flores, folhas de vasos, réstia de alho) tem vento por quadro (`data-anim="vento"`).
+
+### Cenários (novo módulo reutilizável `detalhes.js`)
+- Piso tátil, bueiros, ladrilhos em perspectiva, manchas, lixeiras, hidrantes, vasos, pedras, capim, flores,
+  postes com fiação, canteiros, bancos, água viva com reflexos, anéis na água, pássaros, partículas, raios de luz e papel de parede.
+- Por cena:
+  - C1 e C17: quarto com piso de tábuas, tapete, raios e poeira.
+  - C2: relógio com ponteiro, prateleira com potes e réstia de alho.
+  - C4: pedestres caminhando ao fundo, mobiliário urbano, primeiro plano com canteiros e bancos.
+  - C5: pedestre e calçada rica.
+  - C6: gramado em primeiro plano.
+  - C7: vasos e bancos.
+  - C8: névoa e pedras.
+  - C9: capim e flores.
+  - C10: casario ao fundo.
+  - C11: marcas de pneu e cones.
+  - C12: destroços.
+  - C13: mandacarus e poeira.
+  - C14: brilho e partículas.
+  - C15: represa, juncos, barco e reflexos.
+
+### Validação v2
+- `--validar`: 0 erros e 0 avisos. Oito caminhadas (protagonista e pedestres), com deslizamento de 0 px, extensão de 98 % e 0 joelhos para trás.
+- Prévia completa analisada por diferença de quadros (fora da faixa de legenda): 0 saltos, 0 congelamentos e 0 quadros pretos.
+  Folhas de contato de amostras e dos pontos médios de todas as transições inspecionadas.
+- Áudio remixado (só a troca de SFX em C15): −14,4 LUFS e pico −1,5 dBTP.
