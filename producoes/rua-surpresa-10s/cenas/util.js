@@ -78,7 +78,8 @@ export function limb(a, ra, b, rb, bulge = 0.12, side = 1) {
   return closedPath(pts, 0.9);
 }
 
-/** IK de 2 ossos: retorna joelho/cotovelo. dir = +1/-1 escolhe o lado da dobra */
+/** IK de 2 ossos genérica (dir = ±1 escolhe o lado da dobra SEM garantir anatomia).
+ *  NÃO use para pernas/braços: use ikPerna/ikBraco de /lib/web/locomocao.js (joelho sempre à frente). */
 export function ik2(root, target, l1, l2, dir = 1) {
   let d = sub(target, root); let D = len(d);
   const maxD = (l1 + l2) * 0.9995; let tgt = target;

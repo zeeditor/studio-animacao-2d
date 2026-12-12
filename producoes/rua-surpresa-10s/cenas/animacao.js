@@ -1,11 +1,16 @@
 // Planejamento do movimento: caminhada com pés travados no chão, parada, surpresa, virada e fala.
 import { P, add, sub, rot, lerp, clamp, prog, smooth, smoother, easeOut, easeInOut, simulate, noise1 } from './util.js';
-import { MAOS, mixHand } from './personagem.js';
+import { MAOS, mixHand, RIG } from './personagem.js';
+import { criarPassos, passosRegulares } from '/lib/web/locomocao.js';
+import { MUNDO, K_RIG, X_INICIO, X_PORTAO } from './mundo.js';
 
 export const FPS = 30, DUR = 10;
-const TS = 0.55, S = 240, SWING = 0.38, X0 = 700, V = S / TS;
-const HEEL = P(-34, 36), TOE = P(92, 36);                 // pontos de apoio do tênis (relativos ao tornozelo)
-const ANK_Y = -36;                                         // tornozelo com pé plano
+// Todas as distâncias desta seção estão em UNIDADES DO RIG; o mundo converte com K_RIG (1,75 m de altura).
+// Passo de 250 u (≈ 0,48 m) a cada 0,55 s → ≈ 0,88 m/s: caminhada calma. Tempos dos pousos = tempos dos passos no áudio.
+// Apoio ≈ 60 % do ciclo (balanço 0,42 s de 1,10 s), quadril 24 u mais baixo que em pé (joelhos levemente
+// flexionados): assim a perna de apoio nunca passa do comprimento (validado por validarLocomocao).
+const TS = 0.55, S = 250, V = S / TS;
+const X0 = X_INICIO * MUNDO.pxPorMetro / K_RIG;
 const T1 = 0.12 + 5 * TS;                                   // último pouso regular (2.87 s)
 const DEC = 0.36;                                           // duração da desaceleração
 
@@ -15,42 +20,17 @@ export function hipX(t) {
   return X0 + V * T1 + V * DEC * (u - u * u / 2) * 0.985 + V * DEC * 0.015 * smooth(u) ;
 }
 
-// ----- passos -----
-const passos = [];
-for (let k = -4; k <= 5; k++) { const tl = 0.12 + k * TS; passos.push({ k, pe: k % 2 === 0 ? 'N' : 'F', tl, A: hipX(tl) + 0.4 * S, ang0: -0.3 }); }
+// ----- passos (pés travados no chão: lib/web/locomocao.js) -----
+const passos = passosRegulares({ inicio: X0 + 0.12 * V + 0.4 * S, comprimento: S, periodo: TS, t0: 0.12, de: -4, ate: 5, pes: ['N', 'F'] });
 const p5 = passos[passos.length - 1];
-passos.push({ k: 6, pe: 'N', tl: 3.32, A: p5.A - 75, ang0: -0.16, swing: 0.42, final: true });
 p5.final = true;
+// passo de parada: o pé de trás pousa atrás do da frente, abrindo a base (as duas pernas ficam legíveis)
+passos.push({ k: 6, pe: 'N', t: 3.32, x: p5.x - 75, angContato: -0.16, balanco: 0.42, final: true });
 export const PASSOS = passos;
 export const HIP_FINAL = hipX(DUR);
-
-function footAt(pe, t) {
-  const lista = passos.filter(p => p.pe === pe);
-  // passo atual: último cujo pouso já ocorreu; próximo: o seguinte
-  let i = -1; for (let j = 0; j < lista.length; j++) if (lista[j].tl <= t) i = j;
-  const cur = lista[Math.max(i, 0)], nxt = lista[i + 1];
-  const plantAnk = A => P(A, ANK_Y);
-  const pivHeel = (A, ang) => sub(add(plantAnk(A), HEEL), rot(HEEL, ang));
-  const pivToe = (A, ang) => sub(add(plantAnk(A), TOE), rot(TOE, ang));
-  if (nxt) {
-    const sw = nxt.swing || SWING, tLift = nxt.tl - sw;
-    if (t >= tLift) {                                              // balanço
-      const u = (t - tLift) / sw, e = smoother(u);
-      const a0 = 0.45, a1 = nxt.ang0;
-      const start = pivToe(cur.A, a0), end = pivHeel(nxt.A, a1);
-      const x = lerp(start.x, end.x, e);
-      const lift = 34 * Math.pow(Math.sin(Math.PI * u), 1.4) * (nxt.final ? 0.6 : 1);
-      const y = lerp(start.y, end.y, u) - lift;
-      const ang = u < 0.5 ? lerp(a0, 0.05, smooth(u / 0.5)) : lerp(0.05, a1, smooth((u - 0.5) / 0.5));
-      return { ankle: P(x, y), ang, apoio: false };
-    }
-    const tTO = tLift - 0.17;
-    if (t >= tTO && !cur.final) { const ang = 0.45 * smooth((t - tTO) / 0.17); return { ankle: pivToe(cur.A, ang), ang, apoio: true }; }
-  }
-  const dt = t - cur.tl;
-  if (dt < 0.1) { const ang = cur.ang0 * (1 - easeOut(clamp(dt / 0.1))); return { ankle: pivHeel(cur.A, ang), ang, apoio: true }; }
-  return { ankle: plantAnk(cur.A), ang: 0, apoio: true };
-}
+const footAt = criarPassos(passos, RIG.pe, { balanco: 0.42, saida: 0.2, angSaida: 0.55, elevacao: 34, frente: RIG.frente });
+const comoAntes = e => ({ ankle: e.tornozelo, ang: e.ang, apoio: e.apoio, fase: e.fase, contato: e.contato, estado: e });
+export { footAt };
 
 // ----- atuação (GSAP) -----
 export const ATU = {
@@ -69,7 +49,7 @@ export function timeline() {
   // antecipação
   T({ squash: 0.955, hipDy: 10, open: 0.8, browL: -0.15, browR: -0.1, headTilt: -0.06, lean: 0.07 }, 3.38, 0.16, 'power2.in');
   // TAKE de surpresa
-  T({ squash: 1.055, hipDy: -10, lean: -0.13, open: 1.38, pupil: 0.62, browL: 1.05, browR: 1.15, browAng: 0.25, gasp: 1, smile: -0.1,
+  T({ squash: 1.055, hipDy: -5, lean: -0.13, open: 1.38, pupil: 0.62, browL: 1.05, browR: 1.15, browAng: 0.25, gasp: 1, smile: -0.1,
     headTilt: -0.2, nSh: 0.55, nEl: 2.05, fSh: 0.45, fEl: 1.75, nWr: -0.4, fWr: -0.3 }, 3.54, 0.14, 'back.out(2.5)');
   T({ squash: 1, hipDy: 0, lean: -0.05 }, 3.72, 0.4, 'power2.out');
   T({ nSh: 0.42, nEl: 1.7, fSh: 0.35, fEl: 1.45, gasp: 0.75 }, 3.75, 0.5, 'sine.inOut');
@@ -151,7 +131,7 @@ export function criarAnimador(tl, boca) {
     const a = lerAtu(t);
     const fase = (t - 0.12 - 0.04) / TS;
     const bob = -Math.cos(2 * Math.PI * fase) * 9 * a.walk;
-    return -(lerp(400, 392, a.walk) + bob) + a.hipDy;
+    return -(lerp(394, 376, a.walk) + bob) + a.hipDy;   // em pé: 394 (joelhos destravados)
   };
   // simulações secundárias (precalculadas, determinísticas)
   const simY = simulate(hipYraw, { k: 160, c: 9 });
@@ -162,7 +142,7 @@ export function criarAnimador(tl, boca) {
   function pose(t) {
     const a = lerAtu(t);
     const hx = hipX(t), hy = hipYraw(t);
-    const N = footAt('N', t), F = footAt('F', t);
+    const N = comoAntes(footAt('N', t)), F = comoAntes(footAt('F', t));
     // braços: balanço oposto às pernas com atraso (follow-through)
     const ps = 2 * Math.PI * (t - 0.12 - 0.07) / (2 * TS);
     const sw = 0.42 * a.walk;
@@ -189,17 +169,23 @@ export function criarAnimador(tl, boca) {
   }
   function camera(t) {
     const al = camAlvo(t);
-    const hand = P(ruido(t * 0.35 + 3) * 5, ruido2(t * 0.3 + 7) * 4);
+    const hand = P(ruido(t * 0.35 + 3) * 5 / al.z, ruido2(t * 0.3 + 7) * 4 / al.z);   // câmera na mão: amplitude constante na tela
     return { x: camXs(t) + hand.x, y: al.y + hand.y, z: al.z, rot: ruido(t * 0.25 + 11) * 0.12 };
   }
   return { pose, camera, footAt };
 }
+// Câmera em px de MUNDO (escala de lib/web/escala.js). Zoom é de lente: não altera proporções.
+const CAM = {
+  passeio: { z: 1.0, y: -585, frente: 0.35 },                 // plano geral: rua inteira, personagem com ~525 px
+  percebe: { z: 1.22, y: -480, x: 0.55 },                     // aproxima e abre espaço para o portão à direita
+  fala: { z: 2.2, y: -318, x: 0.28 },                         // plano médio-longo de frente para a câmera
+};
 function camAlvo(t) {
-  const hx = hipX(t);
+  const hx = hipX(t) * K_RIG, hf = HIP_FINAL * K_RIG, M = MUNDO.m;
   const k1 = smooth(prog(t, 2.9, 4.4)), k2 = easeInOut(prog(t, 4.62, 5.45)), k3 = smooth(prog(t, 5.5, 10));
-  let x = hx + 60, y = -600, z = 1;
-  x = lerp(x, HIP_FINAL + 150, k1); z = lerp(z, 1.06, k1); y = lerp(y, -610, k1);
-  x = lerp(x, HIP_FINAL + 45, k2); z = lerp(z, 1.3, k2); y = lerp(y, -548, k2);
+  let x = hx + M(CAM.passeio.frente), y = CAM.passeio.y, z = CAM.passeio.z;
+  x = lerp(x, hf + M(CAM.percebe.x), k1); z = lerp(z, CAM.percebe.z, k1); y = lerp(y, CAM.percebe.y, k1);
+  x = lerp(x, hf + M(CAM.fala.x), k2); z = lerp(z, CAM.fala.z, k2); y = lerp(y, CAM.fala.y, k2);
   z = lerp(z, z * 1.035, k3);
   return { x, y, z };
 }

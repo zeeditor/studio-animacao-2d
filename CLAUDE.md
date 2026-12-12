@@ -169,7 +169,7 @@ explicitamente algo diferente (ex.: outro formato), siga o pedido.
   cada parte em camada própria com pivô na articulação e sobreposição que esconde a junta em qualquer ângulo.
 - Cenário: no mínimo três planos de profundidade (fundo, meio, primeiro plano), luz com direção única e
   coerente com as sombras, textura ou granulação sutil, elementos de ambientação específicos do roteiro.
-- Revisão: para cada cena, extrair quadros de início, meio, fim e dos pontos de contato/fala; colocar
+- Revisão: rodar `node lib/quadros.mjs cena.html --validar` (locomoção + escala) e só então, para cada cena, extrair quadros de início, meio, fim e dos pontos de contato/fala; colocar
   lado a lado com as referências da skill; listar problemas encontrados e corrigi-los antes da entrega.
 
 ### 6.2 Padrões técnicos complementares (salvo instrução da skill)
@@ -203,6 +203,46 @@ explicitamente algo diferente (ex.: outro formato), siga o pedido.
 **Verificação** — nunca declarar pronto sem ter olhado quadros reais do render e rodado `lib/qa.py`.
 Relate ao usuário com honestidade o que foi verificado e qualquer limitação.
 
+### 6.3 Locomoção, escala e perspectiva (obrigatório; erros já cometidos e corrigidos)
+
+Duas falhas graves já aconteceram neste estúdio e **não podem se repetir**: (1) personagem andando com
+os **joelhos invertidos** ("perna de Curupira"), causados por um sinal de dobra errado numa IK genérica;
+(2) personagem **gigante em relação às casas** (porta menor que meio personagem), por desenhar o cenário
+"no olho" sem escala comum. As regras abaixo valem para qualquer skill e qualquer motor.
+
+**Locomoção — use `lib/web/locomocao.js`** (não reescreva IK de perna à mão)
+- `ikPerna(quadril, tornozelo, coxa, canela, frente)`: o joelho dobra **sempre para a frente** do
+  personagem (`frente` = +1 olhando para +x, −1 para −x). `ikBraco(...)`: cotovelo para trás. Nunca use
+  uma IK com "dir = ±1" sem saber para que lado ela dobra.
+- Pés: `passosRegulares(...)` + `criarPassos(passos, pe, opções)` — pé de apoio **parado no mundo**
+  (contato no calcanhar → pé plano → giro na ponta → balanço), o quadril é que avança. Os dedos apontam
+  para `frente`. Ao virar o corpo para a câmera, encurte (escorço) o pé e o desvio do joelho.
+- Mecânica: apoio ≈ 60 % do ciclo, quadril alguns % abaixo da altura em pé durante a caminhada (joelhos
+  destravados), passo ≈ 0,6–0,8 × comprimento da perna. A perna de apoio **nunca** pode passar de 100 %
+  do comprimento (a IK puxaria o pé e ele deslizaria).
+- Validação antes de qualquer render: exponha `window.__cena.validar()` chamando
+  `validarLocomocao(...)` com as juntas **realmente desenhadas** e rode
+  `node lib/quadros.mjs cena.html --validar`. Exigir: 0 joelhos para trás, deslizamento ≤ 0,75 px,
+  extensão < 100 %. Depois, olhar uma tira de 8 quadros da passada (recorte só das pernas).
+
+**Escala e perspectiva — use `lib/web/escala.js`**
+- Defina **uma** escala por produção: `criarMundo({ pxPorMetro, alturaOlho, distancia })` (ex.: 300 px/m,
+  olho a 1,5 m, câmera a 12 m). Todo o cenário é autorado **em metros** (`mundo.m(...)`), com as medidas de
+  `REF`: adulto 1,75 m · porta 2,10 × 0,85 m · portão 2,1 m · casa térrea 3–4 m de parede (+ telhado) ·
+  sobrado 6–7,5 m · muro 1,6–2,4 m · janela com peitoril a ~1,05 m · poste 9–11 m · calçada 2–3,5 m.
+- Personagem: meça a altura do rig em pé (bbox) e aplique `mundo.escalaRig(alturaRig, REF.adulto)`.
+  **O enquadramento vertical nunca justifica aumentar o personagem**: para mostrá-lo maior, aproxime a
+  câmera (zoom de lente, `cam.z`), que amplia tudo por igual.
+- Profundidade: cada elemento tem uma distância `d` (m) ao plano do personagem; `p = mundo.p(d)` define
+  **ao mesmo tempo** tamanho, paralaxe e altura da linha do chão. Desenhe camadas com
+  `mundo.camada(cam, p)`; chão/calçada/rua em perspectiva com `mundo.paraTela(...)` (juntas convergindo,
+  não padrão inclinado fixo). Todas as camadas compartilham o mesmo horizonte (altura do olho).
+- Personagem pisa no plano de referência (chão y = 0); muros, fachadas e objetos ficam na sua linha de
+  chão (`mundo.chaoY(d)`), nunca "flutuando" ou com a base escondida de forma incoerente.
+- Validação: registre as medidas com `registroEscala(mundo)` (portas, portões, muros, casas, personagem e a
+  razão personagem ÷ porta ≈ 0,83 no mesmo plano) e inclua o relatório em `__cena.validar()`.
+- Na revisão visual, compare explicitamente: altura do personagem × porta × muro × casa no mesmo quadro.
+
 ## 7. Eficiência
 
 - Prévias em meia resolução (`--preview`), trechos (`--from/--to`, `--frames=a-b`), workers paralelos.
@@ -223,6 +263,9 @@ npx remotion studio                              # (não abre navegador aqui; us
 npx remotion render <CompositionId> saida.mp4 [--props=props.json] [--frames=0-89]
 npm run mix -- --voz narracao.mp3 [--musica trilha.mp3 --vol-musica 0.25] [--sfx "pop.wav@3.2:0.8"] -o mix.wav
 npm run qa -- video.mp4 --duracao 60.5 --folha --quadros 1.0,12.4
+node lib/quadros.mjs cena.html --t 1,2.5 -o pasta [--medir "expr"]   # inspecionar quadros/medir
+node lib/quadros.mjs cena.html --validar        # locomoção + escala (obrigatório antes do render)
+npm run testar:modulos                            # testes de locomoção/escala
 ```
 
 ## 9. Estrutura
@@ -230,6 +273,9 @@ npm run qa -- video.mp4 --duracao 60.5 --folha --quadros 1.0,12.4
 ```
 lib/capture.mjs        captura determinística (Playwright → FFmpeg), paralela, com áudio
 lib/web/cena.js        contrato de cena, legendas por palavra, rng com semente, helpers
+lib/web/locomocao.js   IK anatômica (joelho à frente), passos com pés travados, validação de deslizamento
+lib/web/escala.js      escala em metros (REF), perspectiva por profundidade, câmera, registro de medidas
+lib/quadros.mjs        quadros em instantes escolhidos, medições na página e --validar
 lib/tts.py             narração edge-tts + palavras/legendas (JSON, SRT)
 lib/transcrever.py     tempos de palavra de áudio fornecido (whisper, opcional)
 lib/mix.py             mixagem voz/música/efeitos com ducking e loudnorm
@@ -237,7 +283,7 @@ lib/qa.py              verificação técnica + folha de contato + extração de
 src/remotion/          Root, composições, useGsap, Legendas
 templates/             gsap-svg · pixi · paper · three (pontos de partida funcionais)
 producoes/<slug>/      roteiro/ audio/ assets/ cenas/ saida/(ignorada no git) PRODUCAO.md
-scripts/               doctor, testar, nova-producao, instalar-whisper
+scripts/               doctor, testar, testar-modulos, nova-producao, instalar-whisper
 ```
 
 ## 10. Particularidades do ambiente

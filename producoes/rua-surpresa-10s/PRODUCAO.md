@@ -3,7 +3,7 @@
 - **Skill:** nenhuma (pedido do usuário: teste sem skill, só CLAUDE.md)
 - **Motor principal:** web (SVG procedural + GSAP + Paper.js + PixiJS), capturado com `lib/capture.mjs`
 - **Formato:** 1080x1920, 30 fps, H.264 yuv420p CRF 16, AAC 48 kHz 192 kbps, 10,00 s
-- **Status:** entregue (render final verificado)
+- **Status:** v2 entregue — pernas e escala corrigidas (render final verificado)
 
 ## Decisões técnicas
 - **SVG procedural + GSAP:** personagem com rig próprio (IK de 2 ossos nas pernas, pés travados no
@@ -21,6 +21,26 @@
   pousos dos pés, raspada da parada, ambiente urbano (vento, trânsito, pássaros), brilho mágico, whoosh/pop.
 - **Mix:** `lib/mix.py` (ducking + loudnorm), depois −0,5 dB no remux → −14,1 LUFS, pico −1,8 dBTP.
 - **Fonte das legendas:** Fredoka (OFL), versionada em `assets/fontes/`.
+
+## v2 — correção de pernas, escala e perspectiva
+- **Joelhos invertidos:** a IK antiga (`ik2(..., -1)`) dobrava o joelho para TRÁS do sentido da caminhada.
+  Agora as pernas usam `ikPerna` de `lib/web/locomocao.js` (joelho sempre à frente); ao virar para a câmera,
+  o desvio do joelho e o tênis entram em escorço.
+- **Deslizamento escondido:** a validação mostrou a perna de apoio a até 110 % do comprimento (a IK puxava
+  o pé). Agora: passo de 250 u (≈ 0,48 m, ≈ 0,88 m/s), apoio ≈ 60 % do ciclo (balanço 0,42 s), quadril 18 u
+  abaixo da altura em pé, giro na ponta de 0,55 rad. Resultado: 0 joelhos para trás em 2.402 verificações,
+  deslizamento 0 px, extensão máxima 98,6 %. Tempos dos pousos inalterados (passos do áudio continuam sincronizados).
+- **Escala:** antes a porta da casa tinha ~⅓ da altura do personagem. Agora tudo é autorado em metros com
+  `lib/web/escala.js` (300 px/m, olho a 1,5 m, câmera a 12 m): personagem 1,76 m medido; porta 2,10 m;
+  portão 2,10 m; muro 1,90 m; casas térreas com 3,2–3,3 m de parede; sobrado 6,4 m; poste 10 m;
+  razão personagem ÷ portão = 0,84 (esperado 0,83).
+- **Perspectiva:** profundidades (m) em `cenas/mundo.js` — postes −1,2 · personagem 0 · ipê 1,0 · muros e
+  mercadinho 1,6 · quintal 3,0 · sobrado 3,2 · casas 4,6 · bairro alto 40. Cada camada usa `MUNDO.camada(cam, p)`
+  (tamanho, paralaxe e linha do chão coerentes, horizonte comum). Calçada, guia, sarjeta e asfalto são desenhados
+  em perspectiva a cada quadro (juntas convergindo).
+- **Câmera:** plano geral na caminhada (z 1,0), aproximação ao perceber (z 1,22) e plano médio-longo na fala
+  (z 2,2): o personagem fica maior pelo zoom, nunca por distorção de escala.
+- **Validação:** `node lib/quadros.mjs producoes/rua-surpresa-10s/cenas/cena.html --validar`.
 
 ## Plano de cenas (beat → tempo → ação → técnica)
 | # | início | fim | narração | ação visual | técnica |

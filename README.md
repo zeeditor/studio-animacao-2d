@@ -31,4 +31,12 @@ npm run testar
 npm run nova -- meu-video --skill tudo-em-60 --motor remotion
 ```
 
+## Módulos de animação
+
+- `lib/web/locomocao.js` — IK anatômica (joelho sempre para a frente, cotovelo para trás), passos com pés
+  travados no chão e validação numérica de deslizamento/extensão/joelho.
+- `lib/web/escala.js` — escala única em metros (`REF`: adulto 1,75 m, porta 2,10 m, casa 3–4 m…), perspectiva
+  por profundidade (tamanho + paralaxe + linha do chão), câmera e registro de medidas.
+- `lib/quadros.mjs` — captura quadros em instantes escolhidos, mede elementos e roda `__cena.validar()`.
+
 Veja a seção "Comandos" do `CLAUDE.md` para o restante.

@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=out/teste; mkdir -p "$out"
 node scripts/doctor.mjs --render
+node scripts/testar-modulos.mjs
 for t in gsap-svg pixi paper three; do
   node lib/capture.mjs "templates/$t/index.html" -o "$out/$t.mp4" --preview --to 1 --workers 1 | tail -1
   python3 lib/qa.py "$out/$t.mp4" --esperado 540x960@30 | tail -1

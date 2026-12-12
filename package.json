@@ -12,7 +12,9 @@
     "qa": "python3 lib/qa.py",
     "nova": "bash scripts/nova-producao.sh",
     "typecheck": "tsc --noEmit",
-    "testar": "bash scripts/testar.sh"
+    "testar": "bash scripts/testar.sh",
+    "testar:modulos": "node scripts/testar-modulos.mjs",
+    "quadros": "node lib/quadros.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

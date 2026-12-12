@@ -108,17 +108,39 @@ export function defs() {
     <rect width="60" height="40" fill="#cfc4b0"/><path d="M0 20h60M30 0v20M0 20v20M60 20v20" stroke="#b1a690" stroke-width="2"/></pattern>
   <pattern id="ondulada" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#b9bcc2"/><rect width="24" height="7" fill="#9a9ea6"/><rect y="7" width="24" height="3" fill="#d7dade"/></pattern>
   <pattern id="ripas" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e7dcc6"/><rect y="24" width="30" height="6" fill="#c9bb9f"/></pattern>
+  <pattern id="ripasG" width="60" height="45" patternUnits="userSpaceOnUse"><rect width="60" height="45" fill="#e7dcc6"/><rect y="36" width="60" height="9" fill="#c9bb9f"/></pattern>
+  <linearGradient id="gAsfaltoT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f4f57"/><stop offset="1" stop-color="#3f3f47"/></linearGradient>
   <pattern id="asfaltoP" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="url(#gAsfalto)"/><circle cx="12" cy="18" r="1.6" fill="#77777f"/><circle cx="52" cy="44" r="1.3" fill="#2f2f36"/><circle cx="66" cy="12" r="1.2" fill="#7c7c86"/><circle cx="30" cy="66" r="1.5" fill="#33333b"/></pattern>
   <filter id="desfoque" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
   <filter id="desfoqueF" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>`;
 }
 
-// ---------- camadas ----------
+// ---------- camadas (TODAS AS MEDIDAS EM METROS: ver mundo.js e lib/web/escala.js) ----------
+// Cada camada é autorada na escala do plano de referência (300 px/m, chão em y = 0) e posta na sua profundidade
+// pelo main.js com MUNDO.camada(cam, p): tamanho, paralaxe e linha do chão saem da mesma conta de perspectiva.
+const K = 300;
+const M = v => v * K;            // metros → px de mundo
+const A = h => -h * K;           // altura acima do chão → y do SVG
+/** retângulo em metros: x0, base (m acima do chão), largura, altura */
+const R = (x, base, w, h, fill, o = '') => rect(M(x), A(base + h), M(w), M(h), fill, o);
+
+export const LAYOUT = {
+  portao: { x0: 5.40, x1: 6.50, altura: 2.10 },        // portão de pedestre da casa Nº 127
+  muroD: { x0: 4.80, x1: 14.0, altura: 1.90 },
+  brilho: { x: 5.95, h: 1.95 },                         // objeto misterioso no jardim (camada quintal)
+  gato: { x: 7.75, h: 1.90 },
+  ipe: { x: 0.55 },
+  mercadinho: { x0: 1.20, x1: 4.80, altura: 6.2 },
+  varal: { x0: 1.45, x1: 4.55, h: 4.35 },
+  arbusto: { x: 6.3, h: 0.0 },
+  postes: [1.45],
+};
+
 export function construir() {
   paper.setup(new paper.Size(10, 10));
   const L = {};
 
-  // NUVENS (paralaxe 0.08)
+  // NUVENS (pintadas, infinito)
   let s = '';
   for (let i = 0; i < 7; i++) {
     const cx = -200 + i * 520 + rr(-80, 80), cy = rr(-1500, -1250), w = rr(280, 460);
@@ -127,7 +149,7 @@ export function construir() {
   }
   L.nuvens = s;
 
-  // MORRO com casinhas (0.25)
+  // MORRO com casinhas (pintado a ~600 m: casas de 26–48 px ≈ 5–8 m nessa distância). Base autorada em y = -300.
   s = '';
   const morro = openPath([P(-600, -760), P(-200, -900), P(300, -1060), P(800, -1130), P(1300, -1060), P(1800, -1180), P(2300, -1100), P(2800, -960), P(3300, -1020), P(3800, -880)]) + ' L3800 -300 L-600 -300 Z';
   s += pth(morro, '#7fa77a');
@@ -142,124 +164,165 @@ export function construir() {
   s += rect(-600, -1300, 4400, 1000, 'url(#gNevoa)');
   L.morro = s;
 
-  // ÁRVORES DISTANTES + torre de igreja (0.5)
+  // BAIRRO ALTO ao fundo (metros, a 60 m e 14 m acima da nossa rua): árvores de 7–10 m e torre de igreja de 20 m
   s = '';
-  s += `<g transform="translate(900 -760)">` + rect(-40, -380, 80, 380, '#efe6d6', st(2.5, '#8a7d70')) + pth('M-52 -380 L0 -470 L52 -380Z', '#c46d4a', st(2.5, '#8a7d70')) +
-    rect(-14, -330, 28, 50, '#7a8e9e') + `<path d="M0 -470v-40M-14 -496h28" stroke="#8a7d70" stroke-width="5"/></g>`;
-  for (let i = 0; i < 22; i++) {
-    const x = -400 + i * 180 + rr(-40, 40), y = rr(-760, -700), w = rr(160, 260);
-    s += `<path d="M${x} ${y}v${-w * .5}" stroke="#6d5a4b" stroke-width="10"/>` + pth(blob(x, y - w * .62, w, w * .7, 9, 700 + i), pick(['#5f9a57', '#6aa65f', '#548d4c']), st(2.5, '#46703f'));
+  const ELEV = 14;
+  s += `<g transform="translate(${M(9)} ${A(ELEV)})">` + R(-1.6, 0, 3.2, 17, '#efe6d6', st(6, '#8a7d70')) + pth(`M${M(-2.1)} ${A(17)} L0 ${A(21)} L${M(2.1)} ${A(17)}Z`, '#c46d4a', st(6, '#8a7d70')) +
+    R(-0.55, 13, 1.1, 1.9, '#7a8e9e') + `<path d="M0 ${A(21)}v${-M(1.6)}M${M(-0.55)} ${A(22.1)}h${M(1.1)}" stroke="#8a7d70" stroke-width="14"/></g>`;
+  for (let i = 0; i < 26; i++) {
+    const x = M(-30 + i * 3.6 + rr(-1, 1)), hh = rr(7, 10), w = M(hh * rr(.7, .95));
+    s += `<path d="M${f(x)} ${A(ELEV)}v${f(-M(hh) * .45)}" stroke="#6d5a4b" stroke-width="40"/>` + pth(blob(x, A(ELEV) - M(hh) * .62, w, M(hh) * .7, 9, 700 + i), pick(['#5f9a57', '#6aa65f', '#548d4c']), st(8, '#46703f'));
   }
-  s += rect(-600, -1100, 4400, 420, 'url(#gNevoa)', 'opacity=".55"');
+  s += R(-40, ELEV - 2, 100, 2.2, '#86a77c');
   L.distante = s;
 
-  // CASAS (0.88) — fachadas por trás dos muros
+  // CASAS TÉRREAS (recuo 4,6 m): B salmão e D amarela (a da surpresa)
   s = '';
-  // A: sobrado azul
-  s += `<g>` + rect(-420, -1180, 820, 1120, '#9ec9de', st(3)) + textura(-420, -1180, 820, 1120, '#4a7f99', 50, 11) +
-    roofFlat(-420, -1290, 820, 110) + window_(-330, -1080, 170, 190, { grade: false, shutter: '#4f7fa8' }) + window_(80, -1080, 170, 190, { grade: false, shutter: '#4f7fa8', plant: true }) +
-    rect(-430, -860, 840, 22, '#e8e1d2', st(3)) + grade(-410, -980, 800, 120) +
-    window_(-300, -720, 200, 230, { plant: true }) + door(60, -760, 150, 300) + rect(-210, -1250, 120, 70, '#d0d4d8', st(3)) + `</g>`;
-  s += caixaDagua(260, -1310, .9);
-  // B: casa salmão térrea
-  s += rect(430, -880, 900, 820, '#f2a98c', st(3)) + textura(430, -880, 900, 820, '#b05a3c', 40, 12) + roof(400, -1180, 960, 300) +
-    window_(560, -760, 220, 200, { plant: true }) + window_(980, -760, 220, 200, { shutter: '#3f8f6f' }) + caixaDagua(1180, -1140, .85) +
-    `<path d="M700 -1180 v-120 M660 -1300 h80 M680 -1290 l20 -40 l20 40" stroke="#555" stroke-width="5" fill="none"/>`;
-  // D: casa amarela (a da surpresa) com varanda
-  s += rect(1980, -980, 1040, 920, '#f6d36b', st(3)) + textura(1980, -980, 1040, 920, '#b68a1e', 60, 13) + roof(1950, -1300, 1100, 320, 40) +
-    window_(2080, -840, 220, 230, { shutter: '#3e8a5a', grade: true }) + door(2420, -900, 170, 320, '#3e8a5a') + window_(2700, -840, 220, 230, { shutter: '#3e8a5a', plant: true }) +
-    rect(1990, -600, 1020, 26, '#efe6d6', st(3)) + rect(2010, -574, 22, 520, '#efe6d6', st(3)) + rect(2980, -574, 22, 520, '#efe6d6', st(3)) +
-    caixaDagua(2240, -1260, .9) + `<g transform="translate(2850 -1200)"><ellipse cx="0" cy="0" rx="40" ry="46" fill="#ddd" ${st(3)} transform="rotate(-25)"/><path d="M0 0 L30 20" stroke="#555" stroke-width="5"/></g>`;
+  // B: casa salmão — paredes 3,2 m, telhado 1,3 m
+  s += R(-4.6, 0, 5.4, 3.2, '#f2a98c', st(4)) + textura(M(-4.6), A(3.2), M(5.4), M(3.2), '#b05a3c', 40, 12) + roof(M(-4.6), A(4.5), M(5.4), M(1.3), M(0.45)) +
+    window_(M(-3.7), A(2.25), M(1.2), M(1.2), { plant: true }) + window_(M(-1.4), A(2.25), M(1.2), M(1.2), { shutter: '#3f8f6f' }) +
+    caixaDagua(M(-1.0), A(4.05), 2.4) + `<path d="M${M(-3.2)} ${A(4.3)} v${-M(1.6)} M${M(-3.55)} ${A(5.9)} h${M(0.7)} M${M(-3.35)} ${A(5.75)} l${M(0.15)} ${-M(0.35)} l${M(0.15)} ${M(0.35)}" stroke="#555" stroke-width="10" fill="none"/>`;
+  // D: casa amarela com varanda — paredes 3,3 m, telhado 1,4 m, porta de 2,10 m alinhada ao portão
+  s += R(4.2, 0, 9.0, 3.3, '#f6d36b', st(4)) + textura(M(4.2), A(3.3), M(9.0), M(3.3), '#b68a1e', 60, 13) + roof(M(4.2), A(4.7), M(9.0), M(1.4), M(0.5)) +
+    window_(M(4.5), A(2.35), M(1.2), M(1.3), { shutter: '#3e8a5a', grade: true }) + door(M(5.5), A(2.1), M(0.9), M(2.1), '#3e8a5a') +
+    window_(M(7.4), A(2.35), M(1.2), M(1.3), { shutter: '#3e8a5a', plant: true }) + window_(M(10.2), A(2.35), M(1.2), M(1.3), { shutter: '#3e8a5a' }) +
+    R(4.25, 2.65, 8.9, 0.22, '#efe6d6', st(4)) + R(4.35, 0, 0.16, 2.65, '#efe6d6', st(4)) + R(12.9, 0, 0.16, 2.65, '#efe6d6', st(4)) +
+    caixaDagua(M(6.2), A(4.12), 2.4) + `<g transform="translate(${M(11.6)} ${A(5.2)}) scale(2.2)"><ellipse cx="0" cy="0" rx="40" ry="46" fill="#ddd" ${st(3)} transform="rotate(-25)"/><path d="M0 0 L30 20" stroke="#555" stroke-width="5"/></g>`;
   L.casas = s;
 
-  // RUA (1.0): muros, mercadinho, calçada, guia, asfalto, árvores
-  s = '';
-  // jardim da casa D atrás do muro (arbustos e mangueira)
-  s += `<g id="jardimD">` + `<path d="M2780 -330 C2770 -700 2800 -900 2790 -1040" stroke="#6b4a33" stroke-width="40" fill="none"/>` +
-    pth(blob(2790, -1180, 520, 420, 16, 901, .2, .3), '#3f8f45', st(3, '#2a5c2e')) + pth(blob(2820, -1220, 380, 280, 10, 902, .2, .3), '#58a956', 'opacity=".8"') + `</g>`;
-  s += `<g id="arbustoD">` + pth(blob(2440, -360, 420, 220, 14, 903, .22, .34), '#3f8f45', st(3, '#2a5c2e')) +
-    pth(blob(2460, -390, 300, 150, 9, 904, .2, .3), '#5bb05a', 'opacity=".85"') + `</g>`;
-  // muro A (azul) + grade
-  s += rect(-500, -380, 1020, 320, '#7fb3cc', st(3)) + textura(-500, -380, 1020, 320, '#2f5f77', 20, 21) + rect(-510, -392, 1040, 22, '#e7e0d1', st(3)) + grade(-500, -620, 1020, 230) + fissuras(-500, -380, 1020, 320, 1);
-  // portão de garagem (ripas)
-  s += rect(520, -620, 400, 560, 'url(#ripas)', st(3)) + rect(520, -620, 400, 24, '#b9a886', st(3)) + `<circle cx="890" cy="-330" r="7" fill="#555"/>` +
-    `<text x="720" y="-480" font-family="Fredoka" font-weight="600" font-size="34" fill="#a2402f" text-anchor="middle" opacity=".8">NÃO ESTACIONE</text>`;
-  // muro com buganvília
-  s += rect(920, -420, 400, 360, '#f0e3c8', st(3)) + textura(920, -420, 400, 360, '#a08a5a', 16, 22) + rect(910, -432, 420, 22, '#ddd0b2', st(3)) + fissuras(920, -420, 400, 360, 2);
-  s += `<g id="bugan">` + pth(blob(1100, -520, 460, 260, 14, 905, .2, .3), '#3d8a40', st(3, '#2a5c2e'));
-  for (let i = 0; i < 90; i++) s += `<circle cx="${f(rr(890, 1320))}" cy="${f(rr(-640, -380))}" r="${f(rr(6, 11))}" fill="${pick(['#e0457b', '#f06a9b', '#c9306a'])}" stroke="#8f1f4a" stroke-width="1.5"/>`;
-  for (let i = 0; i < 10; i++) { const x = rr(940, 1300); s += `<path d="M${f(x)} -430 q ${f(rr(-20, 20))} 80 ${f(rr(-10, 10))} ${f(rr(120, 200))}" stroke="#3d8a40" stroke-width="5" fill="none"/>` + `<circle cx="${f(x)}" cy="${f(-430 + rr(110, 200))}" r="9" fill="#e0457b"/>`; }
-  s += `</g>`;
-  // MERCADINHO
-  s += rect(1320, -1250, 580, 1190, '#e9e4da', st(3)) + textura(1320, -1250, 580, 1190, '#8f8676', 40, 23) +
-    window_(1420, -1160, 140, 160, { grade: false, shutter: '#c45a3b' }) + window_(1680, -1160, 140, 160, { grade: false, shutter: '#c45a3b' }) +
-    `<g id="varal"><path d="M1340 -960 Q1610 -925 1880 -960" stroke="#555" stroke-width="2.5" fill="none"/></g>` +
-    rect(1330, -880, 560, 110, '#c43b2f', st(3)) + `<text x="1610" y="-806" font-family="Fredoka" font-weight="700" font-size="56" fill="#fff6dc" text-anchor="middle" letter-spacing="2">MERCADINHO</text>` +
-    `<text x="1610" y="-778" font-family="Fredoka" font-weight="600" font-size="24" fill="#ffd66b" text-anchor="middle">BOM DIA • FRUTAS • PÃO</text>`;
-  { let aw = ''; for (let i = 0; i < 10; i++) aw += pth(`M${1320 + i * 58} -770 h58 l-6 70 q-23 18 -46 0 Z`, i % 2 ? '#ffffff' : '#d9473b', st(2.5)); s += aw; }
-  s += rect(1360, -700, 500, 640, 'url(#gInterior)', st(3)) + rect(1360, -700, 500, 70, 'url(#ondulada)', st(2.5));
-  for (let k = 0; k < 4; k++) { s += rect(1380, -600 + k * 110, 460, 10, '#8c6a4f');
-    for (let i = 0; i < 18; i++) s += rect(1388 + i * 25, -640 + k * 110, 18, rr(26, 38), pick(['#e63946', '#f1c40f', '#2a9d8f', '#e9c46a', '#fff', '#457b9d', '#f4a261']), 'stroke="#2a201b" stroke-width="1.2"'); }
-  // caixotes de frutas na calçada
-  for (const [cx, frut] of [[1420, '#f39c12'], [1540, '#f4d03f'], [1690, '#c0392b']]) {
-    s += rect(cx - 55, -170, 110, 90, '#c48a52', st(3)) + `<path d="M${cx - 55} -140h110M${cx - 55} -110h110" stroke="#8a5a30" stroke-width="3"/>`;
-    for (let i = 0; i < 9; i++) s += `<circle cx="${f(cx - 44 + (i % 5) * 22 + rr(-3, 3))}" cy="${f(-176 - Math.floor(i / 5) * 16 + rr(-3, 3))}" r="13" fill="${frut}" ${st(2)}/>`;
-  }
-  s += `<path d="M1800 -220 q0 -60 24 -60 q24 0 24 60 M1796 -220 h56 v20 h-56z M1800 -200 v110 M1848 -200 v110" stroke="${OL}" stroke-width="4" fill="#f1f1f1"/>`;
-  // muro da casa D (amarelo) + portão ornamental
-  s += rect(1900, -330, 380, 270, '#e7b84a', st(3)) + textura(1900, -330, 380, 270, '#8f6a14', 14, 24) + rect(1890, -342, 400, 22, '#efe2bb', st(3)) + fissuras(1900, -330, 380, 270, 3);
-  s += rect(2600, -330, 520, 270, '#e7b84a', st(3)) + textura(2600, -330, 520, 270, '#8f6a14', 18, 25) + rect(2590, -342, 540, 22, '#efe2bb', st(3));
-  s += rect(2262, -560, 40, 500, '#efe2bb', st(3)) + rect(2584, -560, 40, 500, '#efe2bb', st(3)) + rect(2254, -578, 56, 22, '#ddd0a6', st(3)) + rect(2576, -578, 56, 22, '#ddd0a6', st(3));
-  s += `<g id="portao">`;
-  for (let i = 0; i <= 11; i++) { const x = 2310 + i * 24.5; const top = -540 + Math.pow((i - 5.5) / 5.5, 2) * 60; s += `<path d="M${f(x)} ${f(top)}V-64" stroke="#23232a" stroke-width="6"/><path d="M${f(x - 6)} ${f(top + 4)} l6 -16 l6 16z" fill="#23232a"/>`; }
-  s += `<path d="M2302 -480 Q2443 -560 2584 -480" stroke="#23232a" stroke-width="7" fill="none"/><path d="M2302 -300h282M2302 -120h282" stroke="#23232a" stroke-width="7"/>`;
-  for (let i = 0; i < 5; i++) s += `<circle cx="${2330 + i * 58}" cy="-210" r="16" fill="none" stroke="#23232a" stroke-width="5"/>`;
-  s += `<rect x="2410" y="-300" width="30" height="20" fill="#d4af37" ${st(2)}/></g>`;
-  s += `<text x="2120" y="-200" font-family="Fredoka" font-weight="600" font-size="46" fill="#7a4e10" text-anchor="middle" opacity=".75">Nº 127</text>`;
-  // calçada, guia e asfalto
-  s += rect(-600, -64, 4400, 220, 'url(#calcada)') + rect(-600, -64, 4400, 10, 'rgba(60,40,30,.25)');
-  for (let i = 0; i < 46; i++) { const x = rr(-500, 3700); s += `<path d="M${f(x)} -60 q 6 -26 12 0 q 4 -20 10 0" fill="#5e9a45" stroke="#3f6e2f" stroke-width="1.5"/>`; }
-  s += rect(-600, 150, 4400, 16, '#ece6da', st(2.5)) + rect(-600, 166, 4400, 34, '#b8b0a2', st(2.5));
-  for (let x = -600; x < 3800; x += 200) s += `<path d="M${x} 150 v50" stroke="${OL}" stroke-width="2" opacity=".35"/>`;
-  s += rect(-600, 200, 4400, 300, 'url(#asfaltoP)');
-  s += rect(-600, 200, 4400, 26, 'rgba(0,0,0,.25)');
-  for (let x = -560; x < 3800; x += 300) s += rect(x, 330, 150, 12, '#f2efe6', 'opacity=".75"');
-  s += `<ellipse cx="1250" cy="270" rx="70" ry="16" fill="#4a4a52" ${st(2.5, '#2b2b31')}/><path d="M1190 270h120M1250 255v30" stroke="#2b2b31" stroke-width="2.5"/>`;
-  // IPÊ-AMARELO na calçada (copa animada separadamente)
-  s += `<path d="M1150 -40 C1140 -300 1170 -520 1150 -760 M1152 -560 C1220 -640 1260 -700 1300 -800 M1150 -650 C1080 -720 1040 -780 1000 -860" stroke="#6b4a33" stroke-width="34" fill="none" stroke-linecap="round"/>` +
-    `<path d="M1150 -40 C1140 -300 1170 -520 1150 -760" stroke="#8a6448" stroke-width="10" fill="none" opacity=".7" transform="translate(8 0)"/>` +
-    rect(1080, -64, 140, 40, '#6d5a3f', st(2.5)) + `<ellipse cx="1150" cy="-46" rx="60" ry="10" fill="#5e9a45"/>`;
-  L.rua = s;
+  // SOBRADO azul (recuo 3,2 m): 2 pavimentos, 6,4 m
+  s = `<g>` + R(-11.6, 0, 6.8, 6.4, '#9ec9de', st(4)) + textura(M(-11.6), A(6.4), M(6.8), M(6.4), '#4a7f99', 50, 11) +
+    roofFlat(M(-11.6), A(7.0), M(6.8), M(0.6), M(0.4)) + window_(M(-10.8), A(5.6), M(1.2), M(1.3), { grade: false, shutter: '#4f7fa8' }) + window_(M(-7.4), A(5.6), M(1.2), M(1.3), { grade: false, shutter: '#4f7fa8', plant: true }) +
+    R(-11.7, 3.0, 7.0, 0.15, '#e8e1d2', st(4)) + grade(M(-11.6), A(3.95), M(6.8), M(0.95)) +
+    window_(M(-10.6), A(2.3), M(1.4), M(1.3), { plant: true }) + door(M(-7.6), A(2.1), M(0.9), M(2.1)) + caixaDagua(M(-9.2), A(7.3), 3.0) + `</g>`;
+  L.sobrado = s;
 
-  // copa do ipê (animada)
-  s = pth(blob(1150, -1080, 780, 560, 22, 906, .16, .26), '#e8b81f', st(3, '#9a7210'));
-  s += pth(blob(1180, -1130, 620, 400, 16, 907, .14, .22), '#f6d03a', 'opacity=".9"');
-  s += pth(blob(1210, -1170, 380, 240, 10, 908, .14, .22), '#ffe36b', 'opacity=".75"');
-  for (let i = 0; i < 120; i++) s += `<circle cx="${f(rr(800, 1520))}" cy="${f(rr(-1340, -860))}" r="${f(rr(4, 8))}" fill="${pick(['#fff1a8', '#d79d10', '#ffe066'])}" opacity=".9"/>`;
+  // QUINTAL da casa D (3,0 m): mangueira e arbusto atrás do portão (o brilho é desenhado aqui pelo main.js)
+  s = `<g id="jardimD">` + `<path d="M${M(10.6)} 0 C${M(10.55)} ${A(1.6)} ${M(10.75)} ${A(2.8)} ${M(10.65)} ${A(3.6)}" stroke="#6b4a33" stroke-width="${M(0.32)}" fill="none"/>` +
+    pth(blob(M(10.65), A(4.6), M(4.6), M(2.8), 16, 901, .2, .3), '#3f8f45', st(6, '#2a5c2e')) + pth(blob(M(10.8), A(4.9), M(3.3), M(1.9), 10, 902, .2, .3), '#58a956', 'opacity=".8"') + `</g>`;
+  s += `<g id="arbustoD">` + pth(blob(M(LAYOUT.arbusto.x), A(0.75), M(2.6), M(1.5), 14, 903, .22, .34), '#3f8f45', st(6, '#2a5c2e')) +
+    pth(blob(M(LAYOUT.arbusto.x + 0.1), A(0.9), M(1.9), M(1.0), 9, 904, .2, .3), '#5bb05a', 'opacity=".85"') + `</g>`;
+  s += `<g id="brilho"></g>`;
+  L.quintal = s;
+
+  // MUROS E FACHADAS no alinhamento dos lotes (1,6 m)
+  s = '';
+  // lote A: mureta 1,1 m + grade até 2,1 m, portão de garagem 2,6 × 2,3 m
+  s += R(-7.4, 0, 4.2, 1.1, '#7fb3cc', st(4)) + textura(M(-7.4), A(1.1), M(4.2), M(1.1), '#2f5f77', 20, 21) + R(-7.45, 1.1, 4.3, 0.08, '#e7e0d1', st(4)) +
+    grade(M(-7.4), A(2.1), M(4.2), M(1.0)) + fissuras(M(-7.4), A(1.1), M(4.2), M(1.1), 1);
+  s += R(-3.2, 0, 2.6, 2.3, 'url(#ripasG)', st(4)) + R(-3.2, 2.22, 2.6, 0.08, '#b9a886', st(4)) + `<circle cx="${M(-0.85)}" cy="${A(1.05)}" r="14" fill="#555"/>` +
+    `<text x="${M(-1.9)}" y="${A(1.7)}" font-family="Fredoka" font-weight="600" font-size="${M(0.16)}" fill="#a2402f" text-anchor="middle" opacity=".8">NÃO ESTACIONE</text>`;
+  // muro de 2,0 m com buganvília (lote B)
+  s += R(-0.6, 0, 1.8, 2.0, '#f0e3c8', st(4)) + textura(M(-0.6), A(2.0), M(1.8), M(2.0), '#a08a5a', 16, 22) + R(-0.65, 2.0, 1.9, 0.08, '#ddd0b2', st(4)) + fissuras(M(-0.6), A(2.0), M(1.8), M(2.0), 2);
+  s += `<g id="bugan">` + pth(blob(M(0.3), A(2.35), M(2.4), M(1.2), 14, 905, .2, .3), '#3d8a40', st(5, '#2a5c2e'));
+  for (let i = 0; i < 110; i++) s += `<circle cx="${f(M(rr(-0.75, 1.35)))}" cy="${f(A(rr(1.85, 2.9)))}" r="${f(rr(9, 15))}" fill="${pick(['#e0457b', '#f06a9b', '#c9306a'])}" stroke="#8f1f4a" stroke-width="2"/>`;
+  for (let i = 0; i < 12; i++) { const x = M(rr(-0.5, 1.1)); const len = M(rr(0.5, 0.9)); s += `<path d="M${f(x)} ${A(2.0)} q ${f(rr(-25, 25))} ${f(len * .45)} ${f(rr(-12, 12))} ${f(len)}" stroke="#3d8a40" stroke-width="7" fill="none"/>` + `<circle cx="${f(x)}" cy="${f(A(2.0) + len)}" r="12" fill="#e0457b"/>`; }
+  s += `</g>`;
+  // MERCADINHO (sobrado comercial de 6,2 m; vão da loja com 2,7 m)
+  const mx0 = LAYOUT.mercadinho.x0, mw = LAYOUT.mercadinho.x1 - mx0;
+  s += R(mx0, 0, mw, 6.2, '#e9e4da', st(4)) + textura(M(mx0), A(6.2), M(mw), M(6.2), '#8f8676', 40, 23) +
+    window_(M(mx0 + 0.55), A(5.55), M(1.0), M(1.25), { grade: false, shutter: '#c45a3b' }) + window_(M(mx0 + 2.05), A(5.55), M(1.0), M(1.25), { grade: false, shutter: '#c45a3b' }) +
+    `<g id="varal"></g>` +
+    R(mx0 + 0.05, 2.95, mw - 0.1, 0.62, '#c43b2f', st(4)) + `<text x="${M(mx0 + mw / 2)}" y="${A(3.18)}" font-family="Fredoka" font-weight="700" font-size="${M(0.3)}" fill="#fff6dc" text-anchor="middle" letter-spacing="3">MERCADINHO</text>` +
+    `<text x="${M(mx0 + mw / 2)}" y="${A(3.02)}" font-family="Fredoka" font-weight="600" font-size="${M(0.12)}" fill="#ffd66b" text-anchor="middle">BOM DIA • FRUTAS • PÃO</text>`;
+  { let aw = ''; const n = 10, wq = mw / n; for (let i = 0; i < n; i++) aw += pth(`M${f(M(mx0 + i * wq))} ${A(2.95)} h${f(M(wq))} l${f(-M(0.03))} ${M(0.36)} q${f(-M(wq) / 2 + M(0.03))} ${M(0.09)} ${f(-M(wq) + M(0.06))} 0 Z`, i % 2 ? '#ffffff' : '#d9473b', st(3)); s += aw; }
+  s += R(mx0 + 0.25, 0, mw - 0.5, 2.7, 'url(#gInterior)', st(4)) + R(mx0 + 0.25, 2.42, mw - 0.5, 0.28, 'url(#ondulada)', st(3));
+  for (let k = 0; k < 4; k++) {
+    const hy = 0.45 + k * 0.5; s += R(mx0 + 0.35, hy, mw - 0.7, 0.04, '#8c6a4f');
+    for (let i = 0; i < 22; i++) { const hh = rr(0.11, 0.2); s += R(mx0 + 0.4 + i * 0.132, hy + 0.04, 0.085, hh, pick(['#e63946', '#f1c40f', '#2a9d8f', '#e9c46a', '#fff', '#457b9d', '#f4a261']), 'stroke="#2a201b" stroke-width="1.5"'); }
+  }
+  // balança/expositor e caixotes de frutas (0,5 × 0,32 m) diante da loja
+  s += `<g transform="translate(${M(mx0 + mw - 0.55)} 0) scale(1.7)"><path d="M0 -130 q0 -60 24 -60 q24 0 24 60 M-4 -130 h56 v20 h-56z M0 -110 v110 M48 -110 v110" stroke="${OL}" stroke-width="4" fill="#f1f1f1"/></g>`;
+  for (const [cx, frut] of [[mx0 + 0.55, '#f39c12'], [mx0 + 1.15, '#f4d03f'], [mx0 + 1.75, '#c0392b']]) {
+    s += R(cx - 0.25, 0, 0.5, 0.32, '#c48a52', st(4)) + `<path d="M${M(cx - 0.25)} ${A(0.21)}h${M(0.5)}M${M(cx - 0.25)} ${A(0.11)}h${M(0.5)}" stroke="#8a5a30" stroke-width="4"/>`;
+    for (let i = 0; i < 9; i++) s += `<circle cx="${f(M(cx - 0.2 + (i % 5) * 0.1) + rr(-4, 4))}" cy="${f(A(0.36 + Math.floor(i / 5) * 0.07) + rr(-3, 3))}" r="${M(0.05)}" fill="${frut}" ${st(2.5)}/>`;
+  }
+  // muro da casa D (1,9 m) + pilares de 2,35 m + portão ornamental de 2,10 m
+  const pt = LAYOUT.portao, md = LAYOUT.muroD;
+  s += R(md.x0, 0, pt.x0 - 0.18 - md.x0, md.altura, '#e7b84a', st(4)) + textura(M(md.x0), A(md.altura), M(pt.x0 - md.x0), M(md.altura), '#8f6a14', 8, 24) + R(md.x0 - 0.04, md.altura, pt.x0 - 0.18 - md.x0 + 0.08, 0.08, '#efe2bb', st(4));
+  s += R(pt.x1 + 0.18, 0, md.x1 - pt.x1 - 0.18, md.altura, '#e7b84a', st(4)) + textura(M(pt.x1 + 0.18), A(md.altura), M(md.x1 - pt.x1), M(md.altura), '#8f6a14', 30, 25) + R(pt.x1 + 0.14, md.altura, md.x1 - pt.x1 - 0.1, 0.08, '#efe2bb', st(4)) + fissuras(M(8.5), A(1.9), M(2.0), M(1.9), 3);
+  s += R(pt.x0 - 0.18, 0, 0.18, 2.35, '#efe2bb', st(4)) + R(pt.x1, 0, 0.18, 2.35, '#efe2bb', st(4)) + R(pt.x0 - 0.22, 2.35, 0.26, 0.08, '#ddd0a6', st(4)) + R(pt.x1 - 0.04, 2.35, 0.26, 0.08, '#ddd0a6', st(4));
+  s += `<g id="portao">`;
+  { const n = 11, wq = (pt.x1 - pt.x0) / n;
+    for (let i = 0; i <= n; i++) { const x = M(pt.x0 + i * wq); const top = A(pt.altura - 0.18 * Math.pow((i - n / 2) / (n / 2), 2)); s += `<path d="M${f(x)} ${f(top)}V0" stroke="#23232a" stroke-width="7"/><path d="M${f(x - 8)} ${f(top + 6)} l8 -20 l8 20z" fill="#23232a"/>`; }
+    s += `<path d="M${M(pt.x0)} ${A(1.85)} Q${M((pt.x0 + pt.x1) / 2)} ${A(2.12)} ${M(pt.x1)} ${A(1.85)}" stroke="#23232a" stroke-width="9" fill="none"/><path d="M${M(pt.x0)} ${A(1.25)}h${M(pt.x1 - pt.x0)}M${M(pt.x0)} ${A(0.45)}h${M(pt.x1 - pt.x0)}" stroke="#23232a" stroke-width="9"/>`;
+    for (let i = 0; i < 5; i++) s += `<circle cx="${f(M(pt.x0 + 0.13 + i * 0.21))}" cy="${A(0.85)}" r="${M(0.065)}" fill="none" stroke="#23232a" stroke-width="7"/>`;
+    s += R(pt.x0 + 0.42, 1.12, 0.12, 0.09, '#d4af37', st(3)); }
+  s += `</g>`;
+  s += `<text x="${M(7.4)}" y="${A(1.25)}" font-family="Fredoka" font-weight="600" font-size="${M(0.2)}" fill="#7a4e10" text-anchor="middle" opacity=".75">Nº 127</text>`;
+  s += `<g id="gatoG"></g>`;
+  L.muros = s;
+
+  // IPÊ-AMARELO no canteiro junto ao muro (1,0 m): tronco até a forquilha em 3,1 m; copa animada à parte
+  const ix = M(LAYOUT.ipe.x);
+  s = R(LAYOUT.ipe.x - 0.45, -0.02, 0.9, 0.1, '#6d5a3f', st(3)) + `<ellipse cx="${ix}" cy="${A(0.05)}" rx="${M(0.4)}" ry="${M(0.035)}" fill="#5e9a45"/>`;
+  s += `<path d="M${ix} 0 C${ix - 15} ${A(1.2)} ${ix + 25} ${A(2.3)} ${ix} ${A(3.1)} M${ix + 3} ${A(2.6)} C${ix + 110} ${A(2.95)} ${ix + 170} ${A(3.3)} ${ix + 230} ${A(3.9)} M${ix} ${A(2.9)} C${ix - 100} ${A(3.2)} ${ix - 160} ${A(3.5)} ${ix - 220} ${A(4.0)}" stroke="#6b4a33" stroke-width="${M(0.16)}" fill="none" stroke-linecap="round"/>` +
+    `<path d="M${ix} 0 C${ix - 15} ${A(1.2)} ${ix + 25} ${A(2.3)} ${ix} ${A(3.1)}" stroke="#8a6448" stroke-width="${M(0.05)}" fill="none" opacity=".7" transform="translate(${M(0.04)} 0)"/>`;
+  L.arvore = s;
+  // copa (3,8 – 6,5 m): acima do letreiro do mercadinho
+  s = pth(blob(ix, A(5.15), M(4.0), M(2.6), 22, 906, .16, .26), '#e8b81f', st(6, '#9a7210'));
+  s += pth(blob(ix + M(0.15), A(5.35), M(3.1), M(1.9), 16, 907, .14, .22), '#f6d03a', 'opacity=".9"');
+  s += pth(blob(ix + M(0.3), A(5.6), M(1.9), M(1.1), 10, 908, .14, .22), '#ffe36b', 'opacity=".75"');
+  for (let i = 0; i < 140; i++) s += `<circle cx="${f(ix + M(rr(-1.7, 1.7)))}" cy="${f(A(rr(4.1, 6.3)))}" r="${f(rr(7, 14))}" fill="${pick(['#fff1a8', '#d79d10', '#ffe066'])}" opacity=".9"/>`;
   L.copa = s;
 
-  // FRENTE (1.0, à frente do personagem): postes, fios, transformador
+  // FRENTE (junto à guia, −1,2 m): poste de concreto de 10 m com luminária, transformador, fios
   s = '';
-  const postes = [380, 1380, 3050];
-  for (const x of postes) {
-    s += rect(x - 20, -1260, 40, 1400, '#a7a39c', st(3)) + rect(x - 20, -1260, 12, 1400, '#c9c5be') + rect(x + 6, -1260, 14, 1400, '#8a867f') +
-      rect(x - 110, -1180, 220, 22, '#8d8a84', st(3)) + `<path d="M${x - 96} -1180v-18M${x - 40} -1180v-18M${x + 40} -1180v-18M${x + 96} -1180v-18" stroke="#eee" stroke-width="10"/>` +
-      `<ellipse cx="${x}" cy="140" rx="40" ry="10" fill="rgba(0,0,0,.25)"/>` + rect(x - 30, 60, 60, 12, '#f2c94c', st(2)) + rect(x - 30, 90, 60, 12, '#f2c94c', st(2));
+  for (const x of LAYOUT.postes) {
+    const px = M(x);
+    s += R(x - 0.14, 0, 0.28, 10, '#a7a39c', st(4)) + R(x - 0.14, 0, 0.08, 10, '#c9c5be') + R(x + 0.04, 0, 0.1, 10, '#8a867f') +
+      R(x - 0.8, 9.3, 1.6, 0.14, '#8d8a84', st(4)) + `<path d="M${px - M(0.7)} ${A(9.44)}v-26M${px - M(0.3)} ${A(9.44)}v-26M${px + M(0.3)} ${A(9.44)}v-26M${px + M(0.7)} ${A(9.44)}v-26" stroke="#eee" stroke-width="14"/>` +
+      `<ellipse cx="${px}" cy="0" rx="${M(0.3)}" ry="${M(0.04)}" fill="rgba(0,0,0,.25)"/>` + R(x - 0.2, 0.55, 0.4, 0.06, '#f2c94c', st(3)) + R(x - 0.2, 0.75, 0.4, 0.06, '#f2c94c', st(3)) +
+      `<g transform="translate(${px} ${A(8.2)}) scale(1.7)">` + rect(-60, 0, 120, 140, '#7d8288', st(3)) + rect(-60, 0, 40, 140, '#999ea4') + rect(-70, -10, 140, 18, '#5f6368', st(3)) + `</g>` +
+      `<g transform="translate(${px} ${A(6.6)}) scale(2.2)"><path d="M-20 -6 Q 40 -30 90 -10" stroke="#5f6368" stroke-width="8" fill="none"/>` + pth('M80 -24 h46 l-8 20 h-30z', '#5f6368', st(2.5)) + `<ellipse cx="103" cy="-2" rx="16" ry="6" fill="#fff3c4"/></g>`;
+    // cabos de telecom (4,6–5,3 m) e ramais de entrada descendo para os imóveis
+    for (const [h0, sag, w, x1] of [[5.3, 0.55, 7, 30], [5.05, 0.7, 9, 30], [4.85, 0.45, 6, 30], [5.2, 0.5, 6, -30]])
+      s += `<path d="M${px} ${A(h0)} Q${M((x + x1) / 2)} ${A(h0 - sag * 2)} ${M(x1)} ${A(h0)}" stroke="#1f1f24" stroke-width="${w}" fill="none"/>`;
+    s += `<path d="M${px} ${A(6.0)} Q${M(x + 2.2)} ${A(4.9)} ${M(4.2)} ${A(4.6)}" stroke="#1f1f24" stroke-width="6" fill="none"/>`;
+    s += `<path d="M${px} ${A(5.9)} Q${M(x + 4.5)} ${A(4.6)} ${M(9.5)} ${A(4.2)}" stroke="#1f1f24" stroke-width="6" fill="none"/>`;
+    // tênis pendurados no cabo
+    s += `<g transform="translate(${M(x + 2.6)} ${A(4.55)}) scale(2.2)"><path d="M0 0 v40 M14 0 v52" stroke="#222" stroke-width="2"/><rect x="-14" y="40" width="26" height="14" rx="5" fill="#f1f1f1" stroke="#333" stroke-width="2"/><rect x="2" y="52" width="26" height="14" rx="5" fill="#f1f1f1" stroke="#333" stroke-width="2"/></g>`;
   }
-  s += `<g transform="translate(1380 -1060)">` + rect(-60, 0, 120, 140, '#7d8288', st(3)) + rect(-60, 0, 40, 140, '#999ea4') + rect(-70, -10, 140, 18, '#5f6368', st(3)) + `</g>`;
-  s += `<g transform="translate(1380 -880)"><path d="M-20 -6 Q 40 -30 90 -10" stroke="#5f6368" stroke-width="8" fill="none"/>` + pth('M80 -24 h46 l-8 20 h-30z', '#5f6368', st(2.5)) + `<ellipse cx="103" cy="-2" rx="16" ry="6" fill="#fff3c4"/></g>`;
-  // fios (catenárias, vários níveis — típico emaranhado)
-  for (let i = 0; i < postes.length - 1; i++) {
-    const a = postes[i], b = postes[i + 1];
-    for (const [ya, sag, w] of [[-1196, 110, 3], [-1196, 140, 3], [-1120, 90, 4.5], [-1040, 70, 3.5], [-1000, 120, 2.5]]) {
-      const ox = rr(-96, 96);
-      s += `<path d="M${a + ox} ${ya} Q${(a + b) / 2} ${ya + sag * 2} ${b + ox} ${ya}" stroke="#1f1f24" stroke-width="${w}" fill="none"/>`;
-    }
-  }
-  s += `<path d="M1380 -1000 Q1250 -900 1180 -1060" stroke="#1f1f24" stroke-width="3" fill="none"/><path d="M1380 -980 Q1700 -860 1880 -980" stroke="#1f1f24" stroke-width="3" fill="none"/>`;
-  s += `<path d="M380 -1040 Q 600 -980 700 -1160" stroke="#1f1f24" stroke-width="3" fill="none"/>`;
-  // tênis pendurados no fio (detalhe urbano)
-  s += `<g transform="translate(1010 -1010)"><path d="M0 0 v40 M14 0 v52" stroke="#222" stroke-width="2"/><rect x="-14" y="40" width="26" height="14" rx="5" fill="#f1f1f1" stroke="#333" stroke-width="2"/><rect x="2" y="52" width="26" height="14" rx="5" fill="#f1f1f1" stroke="#333" stroke-width="2"/></g>`;
   L.frente = s;
   return L;
+}
+
+/**
+ * Chão em perspectiva (dinâmico): calçada, guia, sarjeta, asfalto e faixa, desenhados em coordenadas de TELA
+ * a partir de pontos no chão (x em metros, d = profundidade). As juntas transversais da calçada convergem para
+ * o ponto de fuga, como numa foto; nada de padrão inclinado fixo.
+ */
+export function chao(mundo, cam, W, H) {
+  const T = (x, d, h = 0) => mundo.paraTela({ x: M(x), y: A(h) }, cam, mundo.p(d));
+  const poly = (pts, fill, o = '') => `<path d="M${pts.map(q => `${f(q.x)} ${f(q.y)}`).join(' L')} Z" fill="${fill}" ${o}/>`;
+  // faixa visível em x (m) — margem generosa
+  const xc = cam.x / K, span = (W / cam.z) / K * 1.6 + 6;
+  const x0 = Math.floor(xc - span), x1 = Math.ceil(xc + span);
+  const dW = 1.6, dG = -1.4, dS = -1.75, dF = -8.4;
+  let s = '';
+  // asfalto
+  s += poly([T(x0, dS), T(x1, dS), T(x1, dF), T(x0, dF)], 'url(#gAsfaltoT)');
+  // faixa de pedestre? não — faixa central tracejada (3 m de traço, 5 m de vão, 12 cm de largura) no meio da rua
+  const dc = -4.9;
+  for (let x = Math.floor(x0 / 8) * 8; x < x1; x += 8) s += poly([T(x, dc + 0.06), T(x + 3, dc + 0.06), T(x + 3, dc - 0.06), T(x, dc - 0.06)], '#f2efe6', 'opacity=".8"');
+  // tampa de bueiro
+  { const c = T(3.2, -3.0), e = T(3.8, -3.0), pz = mundo.chaoDy(-3.0) * cam.z * 0.6; const rx = (e.x - c.x);
+    s += `<ellipse cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(rx)}" ry="${f(pz / 2)}" fill="#4a4a52" stroke="#2b2b31" stroke-width="${f(2 * cam.z)}"/>`; }
+  // sombra da sarjeta
+  s += poly([T(x0, dG), T(x1, dG), T(x1, dS + 0.05), T(x0, dS + 0.05)], 'rgba(0,0,0,.22)');
+  // guia (face vertical de 15 cm) + sarjeta
+  s += poly([T(x0, dG, 0), T(x1, dG, 0), T(x1, dG, -0.15), T(x0, dG, -0.15)], '#b8b0a2', `stroke="${OL}" stroke-width="${f(1.5 * cam.z)}"`);
+  // calçada (topo) + borda da guia
+  s += poly([T(x0, dW), T(x1, dW), T(x1, dG), T(x0, dG)], '#d8d0c2');
+  s += poly([T(x0, dG + 0.15), T(x1, dG + 0.15), T(x1, dG), T(x0, dG)], '#ece6da', `stroke="${OL}" stroke-width="${f(1.2 * cam.z)}" stroke-opacity=".5"`);
+  // juntas: longitudinais (constantes) e transversais a cada 0,6 m (convergem)
+  for (const d of [1.0, 0.4, -0.2, -0.8]) s += `<path d="M${f(T(x0, d).x)} ${f(T(x0, d).y)} L${f(T(x1, d).x)} ${f(T(x1, d).y)}" stroke="#b6ad9e" stroke-width="${f(1.6 * cam.z)}"/>`;
+  for (let x = Math.floor(x0 / 0.6) * 0.6; x < x1; x += 0.6) { const a = T(x, dW), b = T(x, dG + 0.15); s += `<path d="M${f(a.x)} ${f(a.y)} L${f(b.x)} ${f(b.y)}" stroke="#b6ad9e" stroke-width="${f(1.6 * cam.z)}"/>`; }
+  for (let x = Math.floor(x0 / 2) * 2; x < x1; x += 2) { const a = T(x, dG + 0.15), b = T(x, dG, -0.15); s += `<path d="M${f(a.x)} ${f(a.y)} L${f(b.x)} ${f(b.y)}" stroke="${OL}" stroke-width="${f(1 * cam.z)}" opacity=".35"/>`; }
+  // sombra de contato na base do muro
+  s += poly([T(x0, dW), T(x1, dW), T(x1, dW - 0.12), T(x0, dW - 0.12)], 'rgba(60,40,30,.22)');
+  // tufos de grama nas juntas (determinísticos)
+  { const g = rng(4242); for (let i = 0; i < 60; i++) { const x = -12 + g() * 30, d = dW - 0.02 - g() * 0.05; if (x < x0 || x > x1) continue; const q = T(x, d), k = mundo.p(d) * cam.z;
+    s += `<path d="M${f(q.x)} ${f(q.y)} q ${f(6 * k)} ${f(-26 * k)} ${f(12 * k)} 0 q ${f(4 * k)} ${f(-20 * k)} ${f(10 * k)} 0" fill="#5e9a45" stroke="#3f6e2f" stroke-width="${f(1.5 * k)}"/>`; } }
+  return s;
 }

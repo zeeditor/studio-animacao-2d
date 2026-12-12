@@ -1,6 +1,13 @@
 // Personagem: jovem brasileiro, cabelo cacheado, camiseta verde-petróleo, bermuda cáqui, tênis vermelho.
 // Desenho procedural em SVG com contorno unificado por grupo e sombreamento cel (luz vinda da direita).
-import { P, add, sub, mul, len, rot, polar, mix, lerp, clamp, deg, f, closedPath, openPath, limb, ik2, rng } from './util.js';
+import { P, add, sub, mul, len, rot, polar, mix, lerp, clamp, deg, f, closedPath, openPath, limb, rng } from './util.js';
+import { ikPerna } from '/lib/web/locomocao.js';
+
+/** Medidas do rig (unidades próprias): usadas pela locomoção e pela escala do mundo */
+export const RIG = { coxa: 190, canela: 182, frente: 1, altura: 920,   // altura medida em pé (bbox, cabelo incluso)
+  pe: { calcanhar: P(-34, 36), ponta: P(92, 36), alturaTornozelo: 36 } };
+/** juntas da última pose desenhada (para validação anatômica) */
+export const JUNTAS = {};
 
 const OL = '#2a1a16';            // cor do contorno
 const OW = 5;                    // espessura do contorno
@@ -296,9 +303,16 @@ export function personagem(pz) {
   };
 
   // ---- pernas ----
-  const legGeo = (hipJ, foot, dark) => {
-    const ank = foot.ankle;
-    const { joint: knee } = ik2(hipJ, ank, 190, 182, -1);
+  const legGeo = (hipJ, foot, dark, nome) => {
+    // IK anatômica: o joelho dobra para a FRENTE do personagem (sentido da caminhada)
+    const ik = ikPerna(hipJ, foot.ankle, RIG.coxa, RIG.canela, RIG.frente);
+    const ank = ik.tornozelo;
+    // de frente para a câmera o joelho aponta para o espectador: o desvio lateral encurta (escorço)
+    const dHA = sub(ank, hipJ), uHA = mul(dHA, 1 / Math.max(len(dHA), 1e-3));
+    const vk = sub(ik.joelho, hipJ), proj = vk.x * uHA.x + vk.y * uHA.y;
+    const naReta = add(hipJ, mul(uHA, proj));
+    const knee = add(naReta, mul(sub(ik.joelho, naReta), 1 - 0.55 * t));
+    JUNTAS[nome] = { quadril: hipJ, joelho: knee, tornozelo: ank };
     const shin = limb(knee, 22, ank, 14.5, .22, 1);
     const kneeExt = add(knee, mul(sub(knee, hipJ), 0.1));
     const thigh = limb(hipJ, 37, kneeExt, 31, .06);
@@ -308,7 +322,8 @@ export function personagem(pz) {
     // meia
     const sk = mix(knee, ank, .84);
     s += `<path d="${limb(sk, 15.5, ank, 15.5, 0)}" fill="${dark ? '#d8d2c6' : C.meia}" stroke="${OL}" stroke-width="3.5"/>`;
-    s += `<g transform="translate(${f(ank.x)} ${f(ank.y)}) rotate(${f(foot.ang * 57.3)})">${shoe(dark)}</g>`;
+    // pé aponta para a frente; quando o corpo vira para a câmera, o pé gira junto (escorço do tênis)
+    s += `<g transform="translate(${f(ank.x)} ${f(ank.y)}) rotate(${f(foot.ang * 57.3)}) scale(${f(1 - 0.38 * t)} 1)">${shoe(dark)}</g>`;
     s += group([{ d: thigh, fill: pants, shadow: pantsS }]);
     // barra dobrada + costura
     const kd = sub(kneeExt, hipJ), kn = mul(P(-kd.y, kd.x), 1 / len(kd));
@@ -318,11 +333,12 @@ export function personagem(pz) {
     return s;
   };
   const hipN = at(lerp(-8, -30, t * .4), -6), hipF = at(lerp(16, 30, t * .4), -2);
+  JUNTAS.quadris = { N: hipN, F: hipF };
 
   // ordem: braço distante, perna distante, perna próxima, tronco, bolsa, cabeça, braço próximo
   out += arm(shF, pz.armF, true);
-  out += legGeo(hipF, pz.footF, true);
-  out += legGeo(hipN, pz.footN, false);
+  out += legGeo(hipF, pz.footF, true, 'F');
+  out += legGeo(hipN, pz.footN, false, 'N');
 
   // quadril / cós da bermuda
   const pelvis = closedPath([at(lerp(-48, -62, t), 22), at(lerp(52, 62, t), 22), at(lerp(56, 62, t), -26), at(10, -40), at(lerp(-52, -60, t), -28)], .9);
