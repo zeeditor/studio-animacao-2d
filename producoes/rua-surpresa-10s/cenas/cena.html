@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Rua — surpresa (10 s)</title>
+<style>
+  @font-face { font-family: 'Fredoka'; src: url('../assets/fontes/Fredoka.ttf') format('truetype'); font-weight: 300 700; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #palco { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #cena, #pixi, #vinheta { position: absolute; inset: 0; }
+  #vinheta { pointer-events: none;
+    background: radial-gradient(120% 85% at 60% 40%, rgba(0,0,0,0) 55%, rgba(40,20,10,.38) 100%),
+                linear-gradient(180deg, rgba(255,190,110,.08), rgba(0,0,0,0) 40%, rgba(60,30,40,.12)); }
+  #legenda { position: absolute; left: 50%; top: 1350px; width: 960px; transform: translateX(-50%); text-align: center;
+    font: 700 80px/1.14 'Fredoka', sans-serif; color: #fff; letter-spacing: .5px;
+    -webkit-text-stroke: 11px #1d1210; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(29,18,16,.85), 0 0 24px rgba(0,0,0,.35); opacity: 0; }
+  #legenda span { display: inline-block; transition: none; color: #f3ece4; margin: 0 .12em; }
+  #legenda span.falada { color: #ffffff; }
+  #legenda span.d.falada { color: #ffd43b; }
+  #legenda span.d { color: #f7e7a6; }
+</style>
+</head>
+<body>
+<div id="palco">
+  <svg id="cena" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="vinheta"></div>
+  <div id="legenda"></div>
+</div>
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="/node_modules/paper/dist/paper-full.min.js"></script>
+<script src="/node_modules/pixi.js/dist/pixi.min.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

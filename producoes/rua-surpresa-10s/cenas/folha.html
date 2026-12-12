@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#f3efe6}</style></head><body>
+<svg id="s" width="1800" height="1000" viewBox="0 0 1800 1000"></svg>
+<script src="/node_modules/paper/dist/paper-full.min.js"></script>
+<script type="module">
+import { personagem, MAOS } from './personagem.js';
+import { P } from './util.js';
+const base = (x, turn, extra = {}) => ({
+  hip: P(x, 940 - 402), lean: 0.03, turn, headTurn: turn, squash: 1, neck: 0, headTilt: 0, hem: 0, bagSwing: 0,
+  hair: { dx: 0, dy: 0 },
+  armN: { sh: 0.12, el: 0.25, hand: MAOS.relax, thumbSide: 1, sleeve: 0 },
+  armF: { sh: -0.1, el: 0.2, hand: MAOS.relax, thumbSide: 1, sleeve: 0 },
+  footN: { ankle: P(x - 10, 940 - 36), ang: 0 }, footF: { ankle: P(x + 40, 940 - 36), ang: 0 },
+  face: { open: 1, blink: 0, gaze: P(0.3, 0), pupil: 1, browL: 0, browR: 0, browAng: 0, mouth: { w: 1, o: 0, s: .4, r: 0 } },
+  ...extra,
+});
+const poses = [
+  base(250, 0),
+  base(700, 0, { face: { open: 1.3, blink: 0, gaze: P(0.6, -0.4), pupil: .7, browL: 1, browR: 1, browAng: .3, mouth: { w: .8, o: .9, s: 0, r: .7 } },
+    armN: { sh: 0.5, el: 1.6, hand: MAOS.aberta, thumbSide: 1 }, armF: { sh: 0.6, el: 1.4, hand: MAOS.aberta, thumbSide: 1 } }),
+  base(1150, 1, { face: { open: 1, blink: 0, gaze: P(0, 0), pupil: 1, browL: .4, browR: .6, browAng: -.1, mouth: { w: 1, o: .6, s: .5, r: 0 } },
+    armN: { sh: -0.3, el: -1.9, hand: MAOS.aberta, thumbSide: -1 }, armF: { sh: -0.2, el: 0.3, hand: MAOS.relax, thumbSide: -1 } }),
+  base(1580, 1, { face: { open: 1, blink: .5, gaze: P(0.5, -0.2), pupil: 1, browL: .7, browR: .2, browAng: 0, mouth: { w: 1.1, o: .3, s: .8, r: 0 } },
+    armN: { sh: 0.1, el: 0.2, hand: MAOS.relax, thumbSide: -1 }, armF: { sh: -2.4, el: -1.0, hand: MAOS.polegar, thumbSide: -1 } }),
+];
+document.getElementById('s').innerHTML = `<rect x="0" y="940" width="1800" height="60" fill="#d9d0c0"/>` + poses.map(personagem).join('');
+window.__ok = true;
+</script></body></html>

@@ -1,0 +1,100 @@
+[
+ {
+  "inicio": 5.09,
+  "fim": 5.967,
+  "texto": "Pera aí!",
+  "palavras": [
+   {
+    "inicio": 5.09,
+    "fim": 5.313,
+    "texto": "Pera"
+   },
+   {
+    "inicio": 5.323,
+    "fim": 5.567,
+    "texto": "aí!"
+   }
+  ]
+ },
+ {
+  "inicio": 5.967,
+  "fim": 7.546,
+  "texto": "Você também viu aquilo?",
+  "palavras": [
+   {
+    "inicio": 5.967,
+    "fim": 6.232,
+    "texto": "Você"
+   },
+   {
+    "inicio": 6.243,
+    "fim": 6.603,
+    "texto": "também"
+   },
+   {
+    "inicio": 6.614,
+    "fim": 6.804,
+    "texto": "viu"
+   },
+   {
+    "inicio": 6.815,
+    "fim": 7.186,
+    "texto": "aquilo?"
+   }
+  ]
+ },
+ {
+  "inicio": 7.546,
+  "fim": 8.839,
+  "texto": "Eu nunca imaginei encontrar",
+  "palavras": [
+   {
+    "inicio": 7.546,
+    "fim": 7.716,
+    "texto": "Eu"
+   },
+   {
+    "inicio": 7.726,
+    "fim": 8.065,
+    "texto": "nunca"
+   },
+   {
+    "inicio": 8.076,
+    "fim": 8.447,
+    "texto": "imaginei"
+   },
+   {
+    "inicio": 8.457,
+    "fim": 8.828,
+    "texto": "encontrar"
+   }
+  ]
+ },
+ {
+  "inicio": 8.839,
+  "fim": 9.97,
+  "texto": "algo assim por aqui!",
+  "palavras": [
+   {
+    "inicio": 8.839,
+    "fim": 9.019,
+    "texto": "algo"
+   },
+   {
+    "inicio": 9.029,
+    "fim": 9.315,
+    "texto": "assim"
+   },
+   {
+    "inicio": 9.326,
+    "fim": 9.453,
+    "texto": "por"
+   },
+   {
+    "inicio": 9.464,
+    "fim": 9.771,
+    "texto": "aqui!"
+   }
+  ]
+ }
+]

@@ -6,3 +6,6 @@ out/
 producoes/*/saida/
 producoes/*/quadros/
 producoes/*/tmp/
+
+# Python
+__pycache__/
