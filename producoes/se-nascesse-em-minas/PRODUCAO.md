@@ -116,4 +116,5 @@ Narração, história, falas, legendas (texto e tempos), CTA e trilha preservado
 - `--validar`: 0 erros e 0 avisos. Oito caminhadas (protagonista e pedestres), com deslizamento de 0 px, extensão de 98 % e 0 joelhos para trás.
 - Prévia completa analisada por diferença de quadros (fora da faixa de legenda): 0 saltos, 0 congelamentos e 0 quadros pretos.
   Folhas de contato de amostras e dos pontos médios de todas as transições inspecionadas.
-- Áudio remixado (só a troca de SFX em C15): −14,4 LUFS e pico −1,5 dBTP.
+- Áudio remixado (só a troca de SFX em C15). No MP4 final, depois do AAC: −15,0 LUFS e pico real −1,9 dBTP. Houve um ajuste de −0,6 dB porque o AAC elevava o pico para −1,1 dBTP.
+- MP4 final: QA técnico OK. A análise de diferença no arquivo final deu 0 pulos, 0 congelamentos e 0 quadros pretos.
