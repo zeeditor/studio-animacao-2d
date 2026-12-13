@@ -1,0 +1,1566 @@
+[
+ {
+  "inicio": 0.0,
+  "fim": 0.86,
+  "texto": "E se você,",
+  "palavras": [
+   {
+    "inicio": 0.0,
+    "fim": 0.16,
+    "texto": "E"
+   },
+   {
+    "inicio": 0.16,
+    "fim": 0.32,
+    "texto": "se"
+   },
+   {
+    "inicio": 0.32,
+    "fim": 0.86,
+    "texto": "você,"
+   }
+  ]
+ },
+ {
+  "inicio": 0.86,
+  "fim": 2.14,
+  "texto": "em vez de nascer no seu",
+  "palavras": [
+   {
+    "inicio": 0.86,
+    "fim": 1.12,
+    "texto": "em"
+   },
+   {
+    "inicio": 1.12,
+    "fim": 1.22,
+    "texto": "vez"
+   },
+   {
+    "inicio": 1.22,
+    "fim": 1.38,
+    "texto": "de"
+   },
+   {
+    "inicio": 1.38,
+    "fim": 1.64,
+    "texto": "nascer"
+   },
+   {
+    "inicio": 1.64,
+    "fim": 1.9,
+    "texto": "no"
+   },
+   {
+    "inicio": 1.9,
+    "fim": 2.14,
+    "texto": "seu"
+   }
+  ]
+ },
+ {
+  "inicio": 2.14,
+  "fim": 3.62,
+  "texto": "estado, tivesse nascido no",
+  "palavras": [
+   {
+    "inicio": 2.14,
+    "fim": 2.52,
+    "texto": "estado,"
+   },
+   {
+    "inicio": 2.86,
+    "fim": 3.04,
+    "texto": "tivesse"
+   },
+   {
+    "inicio": 3.04,
+    "fim": 3.4,
+    "texto": "nascido"
+   },
+   {
+    "inicio": 3.4,
+    "fim": 3.62,
+    "texto": "no"
+   }
+  ]
+ },
+ {
+  "inicio": 3.62,
+  "fim": 4.86,
+  "texto": "Maranhão?",
+  "palavras": [
+   {
+    "inicio": 3.62,
+    "fim": 4.68,
+    "texto": "Maranhão?"
+   }
+  ]
+ },
+ {
+  "inicio": 4.86,
+  "fim": 6.48,
+  "texto": "Desde pequeno, provavelmente",
+  "palavras": [
+   {
+    "inicio": 4.86,
+    "fim": 5.06,
+    "texto": "Desde"
+   },
+   {
+    "inicio": 5.06,
+    "fim": 5.76,
+    "texto": "pequeno,"
+   },
+   {
+    "inicio": 6.02,
+    "fim": 6.48,
+    "texto": "provavelmente"
+   }
+  ]
+ },
+ {
+  "inicio": 6.48,
+  "fim": 7.98,
+  "texto": "estaria acostumado com o calor",
+  "palavras": [
+   {
+    "inicio": 6.48,
+    "fim": 6.84,
+    "texto": "estaria"
+   },
+   {
+    "inicio": 6.84,
+    "fim": 7.36,
+    "texto": "acostumado"
+   },
+   {
+    "inicio": 7.36,
+    "fim": 7.56,
+    "texto": "com"
+   },
+   {
+    "inicio": 7.56,
+    "fim": 7.68,
+    "texto": "o"
+   },
+   {
+    "inicio": 7.68,
+    "fim": 7.98,
+    "texto": "calor"
+   }
+  ]
+ },
+ {
+  "inicio": 7.98,
+  "fim": 10.36,
+  "texto": "intenso, as festas de Bumba -meu",
+  "palavras": [
+   {
+    "inicio": 7.98,
+    "fim": 8.72,
+    "texto": "intenso,"
+   },
+   {
+    "inicio": 8.98,
+    "fim": 9.22,
+    "texto": "as"
+   },
+   {
+    "inicio": 9.22,
+    "fim": 9.56,
+    "texto": "festas"
+   },
+   {
+    "inicio": 9.56,
+    "fim": 9.82,
+    "texto": "de"
+   },
+   {
+    "inicio": 9.82,
+    "fim": 10.06,
+    "texto": "Bumba"
+   },
+   {
+    "inicio": 10.06,
+    "fim": 10.36,
+    "texto": "-meu"
+   }
+  ]
+ },
+ {
+  "inicio": 10.36,
+  "fim": 12.14,
+  "texto": "-boi e comidas típicas como",
+  "palavras": [
+   {
+    "inicio": 10.36,
+    "fim": 10.54,
+    "texto": "-boi"
+   },
+   {
+    "inicio": 10.54,
+    "fim": 10.9,
+    "texto": "e"
+   },
+   {
+    "inicio": 10.9,
+    "fim": 11.28,
+    "texto": "comidas"
+   },
+   {
+    "inicio": 11.28,
+    "fim": 11.86,
+    "texto": "típicas"
+   },
+   {
+    "inicio": 11.86,
+    "fim": 12.14,
+    "texto": "como"
+   }
+  ]
+ },
+ {
+  "inicio": 12.14,
+  "fim": 14.68,
+  "texto": "arroz de coxá e peixe frito.",
+  "palavras": [
+   {
+    "inicio": 12.14,
+    "fim": 12.5,
+    "texto": "arroz"
+   },
+   {
+    "inicio": 12.5,
+    "fim": 12.64,
+    "texto": "de"
+   },
+   {
+    "inicio": 12.64,
+    "fim": 13.08,
+    "texto": "coxá"
+   },
+   {
+    "inicio": 13.08,
+    "fim": 13.3,
+    "texto": "e"
+   },
+   {
+    "inicio": 13.3,
+    "fim": 13.74,
+    "texto": "peixe"
+   },
+   {
+    "inicio": 13.74,
+    "fim": 14.18,
+    "texto": "frito."
+   }
+  ]
+ },
+ {
+  "inicio": 14.68,
+  "fim": 16.38,
+  "texto": "Se nascesse em São Luís,",
+  "palavras": [
+   {
+    "inicio": 14.68,
+    "fim": 14.9,
+    "texto": "Se"
+   },
+   {
+    "inicio": 14.9,
+    "fim": 15.24,
+    "texto": "nascesse"
+   },
+   {
+    "inicio": 15.24,
+    "fim": 15.44,
+    "texto": "em"
+   },
+   {
+    "inicio": 15.44,
+    "fim": 15.66,
+    "texto": "São"
+   },
+   {
+    "inicio": 15.66,
+    "fim": 16.16,
+    "texto": "Luís,"
+   }
+  ]
+ },
+ {
+  "inicio": 16.38,
+  "fim": 17.32,
+  "texto": "cresceria em uma capital",
+  "palavras": [
+   {
+    "inicio": 16.38,
+    "fim": 16.72,
+    "texto": "cresceria"
+   },
+   {
+    "inicio": 16.72,
+    "fim": 16.84,
+    "texto": "em"
+   },
+   {
+    "inicio": 16.84,
+    "fim": 17.02,
+    "texto": "uma"
+   },
+   {
+    "inicio": 17.02,
+    "fim": 17.32,
+    "texto": "capital"
+   }
+  ]
+ },
+ {
+  "inicio": 17.32,
+  "fim": 18.74,
+  "texto": "conhecida pelos casarões",
+  "palavras": [
+   {
+    "inicio": 17.32,
+    "fim": 17.86,
+    "texto": "conhecida"
+   },
+   {
+    "inicio": 17.86,
+    "fim": 18.14,
+    "texto": "pelos"
+   },
+   {
+    "inicio": 18.14,
+    "fim": 18.74,
+    "texto": "casarões"
+   }
+  ]
+ },
+ {
+  "inicio": 18.74,
+  "fim": 21.22,
+  "texto": "históricos, pelas praias e pela",
+  "palavras": [
+   {
+    "inicio": 18.74,
+    "fim": 19.66,
+    "texto": "históricos,"
+   },
+   {
+    "inicio": 19.82,
+    "fim": 20.16,
+    "texto": "pelas"
+   },
+   {
+    "inicio": 20.16,
+    "fim": 20.6,
+    "texto": "praias"
+   },
+   {
+    "inicio": 20.6,
+    "fim": 20.9,
+    "texto": "e"
+   },
+   {
+    "inicio": 20.9,
+    "fim": 21.22,
+    "texto": "pela"
+   }
+  ]
+ },
+ {
+  "inicio": 21.22,
+  "fim": 22.86,
+  "texto": "forte influência do reggae,",
+  "palavras": [
+   {
+    "inicio": 21.22,
+    "fim": 21.6,
+    "texto": "forte"
+   },
+   {
+    "inicio": 21.6,
+    "fim": 22.06,
+    "texto": "influência"
+   },
+   {
+    "inicio": 22.06,
+    "fim": 22.24,
+    "texto": "do"
+   },
+   {
+    "inicio": 22.24,
+    "fim": 22.68,
+    "texto": "reggae,"
+   }
+  ]
+ },
+ {
+  "inicio": 22.86,
+  "fim": 24.46,
+  "texto": "que rendeu a cidade o apelido",
+  "palavras": [
+   {
+    "inicio": 22.86,
+    "fim": 22.98,
+    "texto": "que"
+   },
+   {
+    "inicio": 22.98,
+    "fim": 23.28,
+    "texto": "rendeu"
+   },
+   {
+    "inicio": 23.28,
+    "fim": 23.42,
+    "texto": "a"
+   },
+   {
+    "inicio": 23.42,
+    "fim": 23.82,
+    "texto": "cidade"
+   },
+   {
+    "inicio": 23.82,
+    "fim": 24.1,
+    "texto": "o"
+   },
+   {
+    "inicio": 24.1,
+    "fim": 24.46,
+    "texto": "apelido"
+   }
+  ]
+ },
+ {
+  "inicio": 24.46,
+  "fim": 26.5,
+  "texto": "de Jamaica brasileira.",
+  "palavras": [
+   {
+    "inicio": 24.46,
+    "fim": 24.88,
+    "texto": "de"
+   },
+   {
+    "inicio": 24.88,
+    "fim": 25.28,
+    "texto": "Jamaica"
+   },
+   {
+    "inicio": 25.28,
+    "fim": 25.96,
+    "texto": "brasileira."
+   }
+  ]
+ },
+ {
+  "inicio": 26.5,
+  "fim": 28.36,
+  "texto": "Mas nem tudo seriam maravilhas.",
+  "palavras": [
+   {
+    "inicio": 26.5,
+    "fim": 26.76,
+    "texto": "Mas"
+   },
+   {
+    "inicio": 26.76,
+    "fim": 27.12,
+    "texto": "nem"
+   },
+   {
+    "inicio": 27.12,
+    "fim": 27.36,
+    "texto": "tudo"
+   },
+   {
+    "inicio": 27.36,
+    "fim": 27.72,
+    "texto": "seriam"
+   },
+   {
+    "inicio": 27.72,
+    "fim": 28.36,
+    "texto": "maravilhas."
+   }
+  ]
+ },
+ {
+  "inicio": 28.36,
+  "fim": 30.76,
+  "texto": "Apesar das riquezas naturais,",
+  "palavras": [
+   {
+    "inicio": 28.36,
+    "fim": 29.14,
+    "texto": "Apesar"
+   },
+   {
+    "inicio": 29.14,
+    "fim": 29.34,
+    "texto": "das"
+   },
+   {
+    "inicio": 29.34,
+    "fim": 29.92,
+    "texto": "riquezas"
+   },
+   {
+    "inicio": 29.92,
+    "fim": 30.46,
+    "texto": "naturais,"
+   }
+  ]
+ },
+ {
+  "inicio": 30.76,
+  "fim": 32.16,
+  "texto": "o Maranhão está entre os estados",
+  "palavras": [
+   {
+    "inicio": 30.76,
+    "fim": 30.84,
+    "texto": "o"
+   },
+   {
+    "inicio": 30.84,
+    "fim": 31.26,
+    "texto": "Maranhão"
+   },
+   {
+    "inicio": 31.26,
+    "fim": 31.46,
+    "texto": "está"
+   },
+   {
+    "inicio": 31.46,
+    "fim": 31.7,
+    "texto": "entre"
+   },
+   {
+    "inicio": 31.7,
+    "fim": 31.96,
+    "texto": "os"
+   },
+   {
+    "inicio": 31.96,
+    "fim": 32.16,
+    "texto": "estados"
+   }
+  ]
+ },
+ {
+  "inicio": 32.16,
+  "fim": 33.78,
+  "texto": "com menores rendimentos por",
+  "palavras": [
+   {
+    "inicio": 32.16,
+    "fim": 32.54,
+    "texto": "com"
+   },
+   {
+    "inicio": 32.54,
+    "fim": 32.98,
+    "texto": "menores"
+   },
+   {
+    "inicio": 32.98,
+    "fim": 33.56,
+    "texto": "rendimentos"
+   },
+   {
+    "inicio": 33.56,
+    "fim": 33.78,
+    "texto": "por"
+   }
+  ]
+ },
+ {
+  "inicio": 33.78,
+  "fim": 35.4,
+  "texto": "habitante do Brasil.",
+  "palavras": [
+   {
+    "inicio": 33.78,
+    "fim": 34.26,
+    "texto": "habitante"
+   },
+   {
+    "inicio": 34.26,
+    "fim": 34.42,
+    "texto": "do"
+   },
+   {
+    "inicio": 34.42,
+    "fim": 35.06,
+    "texto": "Brasil."
+   }
+  ]
+ },
+ {
+  "inicio": 35.4,
+  "fim": 37.16,
+  "texto": "Dependendo de onde morasse,",
+  "palavras": [
+   {
+    "inicio": 35.4,
+    "fim": 35.82,
+    "texto": "Dependendo"
+   },
+   {
+    "inicio": 35.82,
+    "fim": 36.0,
+    "texto": "de"
+   },
+   {
+    "inicio": 36.0,
+    "fim": 36.24,
+    "texto": "onde"
+   },
+   {
+    "inicio": 36.24,
+    "fim": 36.88,
+    "texto": "morasse,"
+   }
+  ]
+ },
+ {
+  "inicio": 37.16,
+  "fim": 38.86,
+  "texto": "poderia enfrentar desemprego,",
+  "palavras": [
+   {
+    "inicio": 37.16,
+    "fim": 37.26,
+    "texto": "poderia"
+   },
+   {
+    "inicio": 37.26,
+    "fim": 37.74,
+    "texto": "enfrentar"
+   },
+   {
+    "inicio": 37.74,
+    "fim": 38.58,
+    "texto": "desemprego,"
+   }
+  ]
+ },
+ {
+  "inicio": 38.86,
+  "fim": 40.54,
+  "texto": "baixos salários, ruas sem",
+  "palavras": [
+   {
+    "inicio": 38.86,
+    "fim": 39.2,
+    "texto": "baixos"
+   },
+   {
+    "inicio": 39.2,
+    "fim": 39.78,
+    "texto": "salários,"
+   },
+   {
+    "inicio": 40.04,
+    "fim": 40.3,
+    "texto": "ruas"
+   },
+   {
+    "inicio": 40.3,
+    "fim": 40.54,
+    "texto": "sem"
+   }
+  ]
+ },
+ {
+  "inicio": 40.54,
+  "fim": 42.68,
+  "texto": "pavimentação e dificuldades de",
+  "palavras": [
+   {
+    "inicio": 40.54,
+    "fim": 41.34,
+    "texto": "pavimentação"
+   },
+   {
+    "inicio": 41.34,
+    "fim": 41.7,
+    "texto": "e"
+   },
+   {
+    "inicio": 41.7,
+    "fim": 42.38,
+    "texto": "dificuldades"
+   },
+   {
+    "inicio": 42.38,
+    "fim": 42.68,
+    "texto": "de"
+   }
+  ]
+ },
+ {
+  "inicio": 42.68,
+  "fim": 44.66,
+  "texto": "acesso ao saneamento básico.",
+  "palavras": [
+   {
+    "inicio": 42.68,
+    "fim": 42.94,
+    "texto": "acesso"
+   },
+   {
+    "inicio": 42.94,
+    "fim": 43.12,
+    "texto": "ao"
+   },
+   {
+    "inicio": 43.12,
+    "fim": 43.66,
+    "texto": "saneamento"
+   },
+   {
+    "inicio": 43.66,
+    "fim": 44.48,
+    "texto": "básico."
+   }
+  ]
+ },
+ {
+  "inicio": 44.66,
+  "fim": 46.22,
+  "texto": "Na capital, problemas como",
+  "palavras": [
+   {
+    "inicio": 44.66,
+    "fim": 44.8,
+    "texto": "Na"
+   },
+   {
+    "inicio": 44.8,
+    "fim": 45.34,
+    "texto": "capital,"
+   },
+   {
+    "inicio": 45.72,
+    "fim": 45.92,
+    "texto": "problemas"
+   },
+   {
+    "inicio": 45.92,
+    "fim": 46.22,
+    "texto": "como"
+   }
+  ]
+ },
+ {
+  "inicio": 46.22,
+  "fim": 48.2,
+  "texto": "assaltos, tráfico de drogas e",
+  "palavras": [
+   {
+    "inicio": 46.22,
+    "fim": 46.92,
+    "texto": "assaltos,"
+   },
+   {
+    "inicio": 47.1,
+    "fim": 47.46,
+    "texto": "tráfico"
+   },
+   {
+    "inicio": 47.46,
+    "fim": 47.68,
+    "texto": "de"
+   },
+   {
+    "inicio": 47.68,
+    "fim": 48.0,
+    "texto": "drogas"
+   },
+   {
+    "inicio": 48.0,
+    "fim": 48.2,
+    "texto": "e"
+   }
+  ]
+ },
+ {
+  "inicio": 48.2,
+  "fim": 50.36,
+  "texto": "desigualdade social também fazem",
+  "palavras": [
+   {
+    "inicio": 48.2,
+    "fim": 48.88,
+    "texto": "desigualdade"
+   },
+   {
+    "inicio": 48.88,
+    "fim": 49.42,
+    "texto": "social"
+   },
+   {
+    "inicio": 49.42,
+    "fim": 50.16,
+    "texto": "também"
+   },
+   {
+    "inicio": 50.16,
+    "fim": 50.36,
+    "texto": "fazem"
+   }
+  ]
+ },
+ {
+  "inicio": 50.36,
+  "fim": 51.94,
+  "texto": "parte da realidade de algumas",
+  "palavras": [
+   {
+    "inicio": 50.36,
+    "fim": 50.74,
+    "texto": "parte"
+   },
+   {
+    "inicio": 50.74,
+    "fim": 50.92,
+    "texto": "da"
+   },
+   {
+    "inicio": 50.92,
+    "fim": 51.38,
+    "texto": "realidade"
+   },
+   {
+    "inicio": 51.38,
+    "fim": 51.72,
+    "texto": "de"
+   },
+   {
+    "inicio": 51.72,
+    "fim": 51.94,
+    "texto": "algumas"
+   }
+  ]
+ },
+ {
+  "inicio": 51.94,
+  "fim": 53.14,
+  "texto": "comunidades.",
+  "palavras": [
+   {
+    "inicio": 51.94,
+    "fim": 52.66,
+    "texto": "comunidades."
+   }
+  ]
+ },
+ {
+  "inicio": 53.14,
+  "fim": 54.5,
+  "texto": "Já no interior,",
+  "palavras": [
+   {
+    "inicio": 53.14,
+    "fim": 53.32,
+    "texto": "Já"
+   },
+   {
+    "inicio": 53.32,
+    "fim": 53.46,
+    "texto": "no"
+   },
+   {
+    "inicio": 53.46,
+    "fim": 53.9,
+    "texto": "interior,"
+   }
+  ]
+ },
+ {
+  "inicio": 54.5,
+  "fim": 55.64,
+  "texto": "muitas famílias dependem da",
+  "palavras": [
+   {
+    "inicio": 54.5,
+    "fim": 54.58,
+    "texto": "muitas"
+   },
+   {
+    "inicio": 54.58,
+    "fim": 55.1,
+    "texto": "famílias"
+   },
+   {
+    "inicio": 55.1,
+    "fim": 55.44,
+    "texto": "dependem"
+   },
+   {
+    "inicio": 55.44,
+    "fim": 55.64,
+    "texto": "da"
+   }
+  ]
+ },
+ {
+  "inicio": 55.64,
+  "fim": 57.8,
+  "texto": "agricultura, da pesca e de",
+  "palavras": [
+   {
+    "inicio": 55.64,
+    "fim": 56.32,
+    "texto": "agricultura,"
+   },
+   {
+    "inicio": 56.32,
+    "fim": 56.84,
+    "texto": "da"
+   },
+   {
+    "inicio": 56.84,
+    "fim": 57.24,
+    "texto": "pesca"
+   },
+   {
+    "inicio": 57.24,
+    "fim": 57.52,
+    "texto": "e"
+   },
+   {
+    "inicio": 57.52,
+    "fim": 57.8,
+    "texto": "de"
+   }
+  ]
+ },
+ {
+  "inicio": 57.8,
+  "fim": 58.82,
+  "texto": "programas sociais para",
+  "palavras": [
+   {
+    "inicio": 57.8,
+    "fim": 58.08,
+    "texto": "programas"
+   },
+   {
+    "inicio": 58.08,
+    "fim": 58.5,
+    "texto": "sociais"
+   },
+   {
+    "inicio": 58.5,
+    "fim": 58.82,
+    "texto": "para"
+   }
+  ]
+ },
+ {
+  "inicio": 58.82,
+  "fim": 60.52,
+  "texto": "complementar sua renda.",
+  "palavras": [
+   {
+    "inicio": 58.82,
+    "fim": 59.44,
+    "texto": "complementar"
+   },
+   {
+    "inicio": 59.44,
+    "fim": 59.58,
+    "texto": "sua"
+   },
+   {
+    "inicio": 59.58,
+    "fim": 60.26,
+    "texto": "renda."
+   }
+  ]
+ },
+ {
+  "inicio": 60.52,
+  "fim": 61.46,
+  "texto": "Por outro lado,",
+  "palavras": [
+   {
+    "inicio": 60.52,
+    "fim": 60.58,
+    "texto": "Por"
+   },
+   {
+    "inicio": 60.58,
+    "fim": 60.84,
+    "texto": "outro"
+   },
+   {
+    "inicio": 60.84,
+    "fim": 61.18,
+    "texto": "lado,"
+   }
+  ]
+ },
+ {
+  "inicio": 61.46,
+  "fim": 62.82,
+  "texto": "você teria a oportunidade de",
+  "palavras": [
+   {
+    "inicio": 61.46,
+    "fim": 61.58,
+    "texto": "você"
+   },
+   {
+    "inicio": 61.58,
+    "fim": 61.82,
+    "texto": "teria"
+   },
+   {
+    "inicio": 61.82,
+    "fim": 61.96,
+    "texto": "a"
+   },
+   {
+    "inicio": 61.96,
+    "fim": 62.58,
+    "texto": "oportunidade"
+   },
+   {
+    "inicio": 62.58,
+    "fim": 62.82,
+    "texto": "de"
+   }
+  ]
+ },
+ {
+  "inicio": 62.82,
+  "fim": 65.0,
+  "texto": "conhecer os lençóis maranhenses,",
+  "palavras": [
+   {
+    "inicio": 62.82,
+    "fim": 63.14,
+    "texto": "conhecer"
+   },
+   {
+    "inicio": 63.14,
+    "fim": 63.38,
+    "texto": "os"
+   },
+   {
+    "inicio": 63.38,
+    "fim": 63.98,
+    "texto": "lençóis"
+   },
+   {
+    "inicio": 63.98,
+    "fim": 64.6,
+    "texto": "maranhenses,"
+   }
+  ]
+ },
+ {
+  "inicio": 65.0,
+  "fim": 66.94,
+  "texto": "uma paisagem impressionante",
+  "palavras": [
+   {
+    "inicio": 65.0,
+    "fim": 65.16,
+    "texto": "uma"
+   },
+   {
+    "inicio": 65.16,
+    "fim": 65.68,
+    "texto": "paisagem"
+   },
+   {
+    "inicio": 65.68,
+    "fim": 66.94,
+    "texto": "impressionante"
+   }
+  ]
+ },
+ {
+  "inicio": 66.94,
+  "fim": 68.7,
+  "texto": "formada por enormes dunas de",
+  "palavras": [
+   {
+    "inicio": 66.94,
+    "fim": 67.38,
+    "texto": "formada"
+   },
+   {
+    "inicio": 67.38,
+    "fim": 67.66,
+    "texto": "por"
+   },
+   {
+    "inicio": 67.66,
+    "fim": 68.26,
+    "texto": "enormes"
+   },
+   {
+    "inicio": 68.26,
+    "fim": 68.54,
+    "texto": "dunas"
+   },
+   {
+    "inicio": 68.54,
+    "fim": 68.7,
+    "texto": "de"
+   }
+  ]
+ },
+ {
+  "inicio": 68.7,
+  "fim": 70.6,
+  "texto": "areia branca e lagoas de água",
+  "palavras": [
+   {
+    "inicio": 68.7,
+    "fim": 69.04,
+    "texto": "areia"
+   },
+   {
+    "inicio": 69.04,
+    "fim": 69.48,
+    "texto": "branca"
+   },
+   {
+    "inicio": 69.48,
+    "fim": 69.72,
+    "texto": "e"
+   },
+   {
+    "inicio": 69.72,
+    "fim": 70.28,
+    "texto": "lagoas"
+   },
+   {
+    "inicio": 70.28,
+    "fim": 70.44,
+    "texto": "de"
+   },
+   {
+    "inicio": 70.44,
+    "fim": 70.6,
+    "texto": "água"
+   }
+  ]
+ },
+ {
+  "inicio": 70.6,
+  "fim": 71.66,
+  "texto": "doce.",
+  "palavras": [
+   {
+    "inicio": 70.6,
+    "fim": 71.4,
+    "texto": "doce."
+   }
+  ]
+ },
+ {
+  "inicio": 71.66,
+  "fim": 73.5,
+  "texto": "Outra curiosidade é que São Luís",
+  "palavras": [
+   {
+    "inicio": 71.66,
+    "fim": 71.84,
+    "texto": "Outra"
+   },
+   {
+    "inicio": 71.84,
+    "fim": 72.5,
+    "texto": "curiosidade"
+   },
+   {
+    "inicio": 72.5,
+    "fim": 72.84,
+    "texto": "é"
+   },
+   {
+    "inicio": 72.84,
+    "fim": 73.0,
+    "texto": "que"
+   },
+   {
+    "inicio": 73.0,
+    "fim": 73.22,
+    "texto": "São"
+   },
+   {
+    "inicio": 73.22,
+    "fim": 73.5,
+    "texto": "Luís"
+   }
+  ]
+ },
+ {
+  "inicio": 73.5,
+  "fim": 75.28,
+  "texto": "foi fundada por franceses,",
+  "palavras": [
+   {
+    "inicio": 73.5,
+    "fim": 73.66,
+    "texto": "foi"
+   },
+   {
+    "inicio": 73.66,
+    "fim": 74.04,
+    "texto": "fundada"
+   },
+   {
+    "inicio": 74.04,
+    "fim": 74.32,
+    "texto": "por"
+   },
+   {
+    "inicio": 74.32,
+    "fim": 75.16,
+    "texto": "franceses,"
+   }
+  ]
+ },
+ {
+  "inicio": 75.28,
+  "fim": 76.92,
+  "texto": "mas posteriormente passou ao",
+  "palavras": [
+   {
+    "inicio": 75.28,
+    "fim": 75.5,
+    "texto": "mas"
+   },
+   {
+    "inicio": 75.5,
+    "fim": 76.36,
+    "texto": "posteriormente"
+   },
+   {
+    "inicio": 76.36,
+    "fim": 76.7,
+    "texto": "passou"
+   },
+   {
+    "inicio": 76.7,
+    "fim": 76.92,
+    "texto": "ao"
+   }
+  ]
+ },
+ {
+  "inicio": 76.92,
+  "fim": 78.42,
+  "texto": "domínio português.",
+  "palavras": [
+   {
+    "inicio": 76.92,
+    "fim": 77.26,
+    "texto": "domínio"
+   },
+   {
+    "inicio": 77.26,
+    "fim": 78.24,
+    "texto": "português."
+   }
+  ]
+ },
+ {
+  "inicio": 78.42,
+  "fim": 79.98,
+  "texto": "Você também viveria em um estado",
+  "palavras": [
+   {
+    "inicio": 78.42,
+    "fim": 78.64,
+    "texto": "Você"
+   },
+   {
+    "inicio": 78.64,
+    "fim": 79.04,
+    "texto": "também"
+   },
+   {
+    "inicio": 79.04,
+    "fim": 79.44,
+    "texto": "viveria"
+   },
+   {
+    "inicio": 79.44,
+    "fim": 79.58,
+    "texto": "em"
+   },
+   {
+    "inicio": 79.58,
+    "fim": 79.76,
+    "texto": "um"
+   },
+   {
+    "inicio": 79.76,
+    "fim": 79.98,
+    "texto": "estado"
+   }
+  ]
+ },
+ {
+  "inicio": 79.98,
+  "fim": 81.82,
+  "texto": "com influências indígenas,",
+  "palavras": [
+   {
+    "inicio": 79.98,
+    "fim": 80.26,
+    "texto": "com"
+   },
+   {
+    "inicio": 80.26,
+    "fim": 80.76,
+    "texto": "influências"
+   },
+   {
+    "inicio": 80.76,
+    "fim": 81.62,
+    "texto": "indígenas,"
+   }
+  ]
+ },
+ {
+  "inicio": 81.82,
+  "fim": 83.52,
+  "texto": "africanas e europeias,",
+  "palavras": [
+   {
+    "inicio": 81.82,
+    "fim": 82.42,
+    "texto": "africanas"
+   },
+   {
+    "inicio": 82.42,
+    "fim": 82.68,
+    "texto": "e"
+   },
+   {
+    "inicio": 82.68,
+    "fim": 83.3,
+    "texto": "europeias,"
+   }
+  ]
+ },
+ {
+  "inicio": 83.52,
+  "fim": 84.78,
+  "texto": "que ajudaram a construir uma",
+  "palavras": [
+   {
+    "inicio": 83.52,
+    "fim": 83.7,
+    "texto": "que"
+   },
+   {
+    "inicio": 83.7,
+    "fim": 84.08,
+    "texto": "ajudaram"
+   },
+   {
+    "inicio": 84.08,
+    "fim": 84.42,
+    "texto": "a"
+   },
+   {
+    "inicio": 84.42,
+    "fim": 84.56,
+    "texto": "construir"
+   },
+   {
+    "inicio": 84.56,
+    "fim": 84.78,
+    "texto": "uma"
+   }
+  ]
+ },
+ {
+  "inicio": 84.78,
+  "fim": 86.32,
+  "texto": "cultura única no Brasil.",
+  "palavras": [
+   {
+    "inicio": 84.78,
+    "fim": 85.2,
+    "texto": "cultura"
+   },
+   {
+    "inicio": 85.2,
+    "fim": 85.66,
+    "texto": "única"
+   },
+   {
+    "inicio": 85.66,
+    "fim": 85.84,
+    "texto": "no"
+   },
+   {
+    "inicio": 85.84,
+    "fim": 86.18,
+    "texto": "Brasil."
+   }
+  ]
+ },
+ {
+  "inicio": 86.32,
+  "fim": 88.66,
+  "texto": "E aí, você trocaria seu estado",
+  "palavras": [
+   {
+    "inicio": 86.32,
+    "fim": 86.86,
+    "texto": "E"
+   },
+   {
+    "inicio": 86.86,
+    "fim": 87.16,
+    "texto": "aí,"
+   },
+   {
+    "inicio": 87.44,
+    "fim": 87.68,
+    "texto": "você"
+   },
+   {
+    "inicio": 87.68,
+    "fim": 88.16,
+    "texto": "trocaria"
+   },
+   {
+    "inicio": 88.16,
+    "fim": 88.32,
+    "texto": "seu"
+   },
+   {
+    "inicio": 88.32,
+    "fim": 88.66,
+    "texto": "estado"
+   }
+  ]
+ },
+ {
+  "inicio": 88.66,
+  "fim": 89.9,
+  "texto": "pelo Maranhão?",
+  "palavras": [
+   {
+    "inicio": 88.66,
+    "fim": 88.86,
+    "texto": "pelo"
+   },
+   {
+    "inicio": 88.86,
+    "fim": 89.44,
+    "texto": "Maranhão?"
+   }
+  ]
+ },
+ {
+  "inicio": 89.9,
+  "fim": 91.74,
+  "texto": "Comente onde nasceu e siga o",
+  "palavras": [
+   {
+    "inicio": 89.9,
+    "fim": 90.3,
+    "texto": "Comente"
+   },
+   {
+    "inicio": 90.3,
+    "fim": 90.56,
+    "texto": "onde"
+   },
+   {
+    "inicio": 90.56,
+    "fim": 91.0,
+    "texto": "nasceu"
+   },
+   {
+    "inicio": 91.0,
+    "fim": 91.38,
+    "texto": "e"
+   },
+   {
+    "inicio": 91.38,
+    "fim": 91.64,
+    "texto": "siga"
+   },
+   {
+    "inicio": 91.64,
+    "fim": 91.74,
+    "texto": "o"
+   }
+  ]
+ },
+ {
+  "inicio": 91.74,
+  "fim": 93.56,
+  "texto": "perfil, porque seu estado pode",
+  "palavras": [
+   {
+    "inicio": 91.74,
+    "fim": 92.16,
+    "texto": "perfil,"
+   },
+   {
+    "inicio": 92.38,
+    "fim": 92.6,
+    "texto": "porque"
+   },
+   {
+    "inicio": 92.6,
+    "fim": 92.9,
+    "texto": "seu"
+   },
+   {
+    "inicio": 92.9,
+    "fim": 93.26,
+    "texto": "estado"
+   },
+   {
+    "inicio": 93.26,
+    "fim": 93.56,
+    "texto": "pode"
+   }
+  ]
+ },
+ {
+  "inicio": 93.56,
+  "fim": 94.9,
+  "texto": "ser o próximo!",
+  "palavras": [
+   {
+    "inicio": 93.56,
+    "fim": 93.86,
+    "texto": "ser"
+   },
+   {
+    "inicio": 93.86,
+    "fim": 94.1,
+    "texto": "o"
+   },
+   {
+    "inicio": 94.1,
+    "fim": 94.4,
+    "texto": "próximo!"
+   }
+  ]
+ }
+]

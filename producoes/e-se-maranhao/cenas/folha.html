@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#EDE6D6}svg{display:block}</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script type="module">
+import { registrarCena, pronto } from '/lib/web/cena.js';
+import { resetUid, g, tr, f } from './util.js';
+import * as B from './boneco.js';
+const s = document.getElementById('s');
+registrarCena({ width:1080, height:1920, fps:30, duration:1, seek: t => {
+  resetUid(); let o = '<rect width="1080" height="1920" fill="#EDE6D6"/>';
+  const linha = (y, chars, sc) => chars.forEach(([D, p], i) => { const x = 110 + i * (1080-160)/(chars.length-1||1); o += g(tr(x, y, sc), B.sombraChao(0, 26) + B.boneco(D, p).svg); });
+  linha(520, [[B.VOCE,{}],[B.VOCE,{brow:'feliz',boca:'sorriso',bD:{o:150,c:20},maoD:'aberta'}],[B.VOCE,{brow:'surpreso',boca:'o',pupila:.8}],[B.VOCE,{brow:'triste',boca:'triste',lagrima:.5}],[B.VOCE,{brow:'bravo',boca:'grito',abre:1}]], 2.2);
+  linha(980, [[B.VOCE_CRIANCA,{boca:'sorriso',brow:'feliz'}],[B.VOCE_CRIANCA,{suor:1,brow:'preocupado',boca:'careta'}],[B.PAI,{}],[B.MAE,{boca:'sorriso'}],[B.FILHA,{boca:'sorriso',brow:'feliz'}]], 2.2);
+  linha(1450, [[B.DANCARINA,{boca:'sorriso'}],[B.DANCARINO,{boca:'sorriso'}],[B.FRANCES,{}],[B.PORTUGUES,{}],[B.VOCE,{oculos:true,boca:'sorriso',bE:{o:20,c:-150},maoE:'aponta'}]], 2.2);
+  // perfil
+  for (let i=0;i<4;i++){ const fr = 1, q={x:0,y:-74+ (i%2)*2}; const tz=[{x:-22+i*8,y:-5},{x:20-i*10,y:-5}];
+    const r = B.bonecoPerfil(i<2?B.VOCE:B.VOCE_CRIANCA, {quadril: i<2?q:{x:0,y:-42}, tornN:i<2?tz[0]:{x:-12,y:-5}, tornF:i<2?tz[1]:{x:12,y:-5}, angN:0, angF:0, frente: i%2?-1:1, braco: i%2?0.6:-0.6, p:{boca:'sorriso'}});
+    o += g(tr(150+i*260, 1880, 2.2), B.sombraChao(0,24)+r.svg); }
+  s.innerHTML = o; }});
+pronto();
+</script></body></html>

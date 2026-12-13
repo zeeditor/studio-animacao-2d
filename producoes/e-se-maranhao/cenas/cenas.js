@@ -1,0 +1,687 @@
+// Decupagem animada: cada cena = { ini, fim, entrada, draw(t) } com t GLOBAL (segundos da narração).
+import { P, f, lerp, clamp, prog, kf, step, E, wob, piscar, rad, OL, g, tr, circ, elip, forma, tubo, rng, poli, suave, uid } from './util.js';
+import * as B from './boneco.js';
+import * as C from './cenarios.js';
+import { criarMundo } from '/lib/web/escala.js';
+import { passosRegulares, criarPassos } from '/lib/web/locomocao.js';
+
+export const MUNDO = criarMundo({ pxPorMetro: 100, alturaOlho: 1.5, distancia: 12, largura: 1080, altura: 1920 });
+const W = 1080, H = 1920;
+const cam0 = (x, chaoTela, z) => ({ x, y: -(chaoTela - 960) / z, z });     // câmera com o chão numa altura de tela
+const L = (cam, d, s) => `<g transform="${MUNDO.camada(cam, MUNDO.p(d))}">${s}</g>`;
+const tela = (cam, d, pt) => MUNDO.paraTela(pt, cam, MUNDO.p(d));
+function chao(cam, cores) {                                         // plano do chão (tela), do horizonte para baixo
+  const hy = tela(cam, 500, P(0, 0)).y;
+  return C.gradV(cores, -50, hy, W + 100, H - hy + 50);
+}
+const ceu = (cores) => C.gradV(cores, 0, 0, W, H);
+
+// ------------------------------------------------------------ protagonista: etiqueta diegética acima da cabeça
+function etq(texto, top, k = 1, cor = '#1C1A2A') {
+  if (k <= 0) return '';
+  return g(`translate(0 ${f(top - 14)}) scale(${f(E.back(clamp(k)))})`, C.etiqueta(0, 0, texto, { tam: 10, cor, icone: C.iconePin }));
+}
+/** Coloca um personagem (de frente) no mundo. */
+function pessoa(D, pose, x, { s = 1, sombra = true, tag = null, tagK = 1, tagCor } = {}) {
+  const r = B.boneco(D, pose);
+  let o = (sombra ? B.sombraChao(0, D.prop.quadril * 0.95, 0.25) : '') + r.svg;
+  if (tag) o += etq(tag, r.juntas.topo - (pose.pulo || 0), tagK, tagCor);
+  return g(tr(x, 0, s), o);
+}
+const idle = (t, seed = 1, base = {}) => ({ blink: piscar(t, seed), respira: (Math.sin(t * 2.2 + seed) + 1) / 2, headRot: wob(t, seed, 1.6), ...base });
+
+// ------------------------------------------------------------ HUD (canto superior direito, como nas referências)
+export function hud(texto, k = 1, valorCor = '#FFD23F') {
+  if (k <= 0) return '';
+  const x = 1012, y = 300, w = 330, h = 104;
+  let s = `<rect x="${x - w}" y="${y - h / 2}" width="${w}" height="${h}" rx="22" fill="#15131F" stroke="#05040A" stroke-width="5" opacity=".94"/>`;
+  s += C.txt(x - w + 30, y - 12, 'NASCEU EM', 26, '#A7AEC4', { anchor: 'start', ls: 1 });
+  s += g(tr(x - 46, y - 18, 1.4), C.iconePin);
+  s += C.txt(x - w + 30, y + 34, texto, 46, valorCor, { anchor: 'start' });
+  return g(`translate(${f((1 - E.out(clamp(k))) * 380)} 0)`, s);
+}
+
+// ============================================================ CAMINHADAS (pés travados, validadas)
+function criarCaminhada(D, { x0, t0, periodo, passoFr = 0.65, frente = 1, n = 12, primeiro = 'N' }) {
+  const Lp = D.prop.perna, comp = Lp * passoFr, bal = periodo * 0.8;
+  const passos = passosRegulares({ inicio: x0, comprimento: comp, periodo, t0, de: -2, ate: n, pes: primeiro === 'N' ? ['N', 'F'] : ['F', 'N'], frente, angContato: -0.28 });
+  const pe = criarPassos(passos, B.PE_GEO, { balanco: bal, saida: periodo * 0.32, angSaida: 0.42, elevacao: Lp * 0.13, frente, contato: periodo * 0.2 });
+  const v = comp / periodo;
+  const quadril = t => {
+    const fase = (t - t0) / periodo;
+    const x = x0 + frente * (fase - 0.5) * comp;
+    const y = -(5 + Lp * (0.925 + 0.03 * (1 - Math.cos(2 * Math.PI * fase)) / 2));
+    return P(x, y);
+  };
+  return { pe, quadril, v, comp, D, frente, t0, periodo };
+}
+function desenhaCaminhada(cw, t, rostoP = {}) {
+  const q = cw.quadril(t), eN = cw.pe('N', t), eF = cw.pe('F', t);
+  const braco = clamp((eN.tornozelo.x - q.x) / (cw.comp * 0.6), -1, 1) * cw.frente * -1;
+  const r = B.bonecoPerfil(cw.D, { quadril: q, tornN: eN.tornozelo, tornF: eF.tornozelo, angN: eN.ang, angF: eF.ang, frente: cw.frente, braco: braco * 0.9, p: rostoP });
+  return { svg: B.sombraChao(q.x, 26, 0.22) + r.svg, juntas: r.juntas, q, eN, eF };
+}
+export const CAMINHADAS = {};
+
+// ============================================================ CENAS
+const S = [];
+const cena = (ini, fim, entrada, draw) => S.push({ ini, fim, entrada, draw });
+
+// ---------------- S1 · 0,00–2,80 · gancho: "E se você, em vez de nascer no seu estado,"
+cena(0, 2.8, 'corte', t => {
+  const cam = cam0(kf(t, [[0, 8], [2.8, 0, 'io']]), 1750, kf(t, [[0, 3.5], [2.8, 4.1, 'out']]));
+  let s = ceu([[0, '#BFE3F2'], [1, '#EAF6FA']]);
+  // parede da sala com mapa, quadro de cortiça e janela
+  let par = `<rect x="-900" y="-900" width="1800" height="900" fill="#F3E6CF"/>` + `<rect x="-900" y="-110" width="1800" height="110" fill="#E3D2B3"/>` + `<path d="M-900 -110H900" stroke="${OL}" stroke-width="3"/>`;
+  for (let i = -8; i < 9; i++) par += `<path d="M${i * 100} -900V-110" stroke="#EADBC0" stroke-width="5"/>`;
+  par += forma(`M-120 -395H120V-215H-120Z`, '#C69C6D', 4) + forma(`M-110 -385H110V-225H-110Z`, '#DDB98A', 2);
+  par += g(tr(0, -305, 1), C.mapaBrasil(3.7, { outros: 0.8, destaque: 0 }));
+  // pin genérico do "seu estado" (sem dizer qual)
+  const pk = prog(t, 1.9, 2.3);
+  if (pk > 0) par += g(tr(C.geo(-49, -20, 3.7).x, -305 + C.geo(-49, -20, 3.7).y - (1 - E.bounce(pk)) * 50, 0.4), C.pin(0, 0, 1, '#2D7FD0') + C.txt(0, -40, '?', 28, '#2D7FD0'));
+  par += g(tr(-250, -290), forma(`M-90 -120H90V60H-90Z`, '#9FD2EA', 4) + `<path d="M0 -120V60M-90 -30H90" stroke="${OL}" stroke-width="4"/>` + forma(`M-100 60H100V74H-100Z`, '#F3EDE0', 3));
+  par += g(tr(250, -190), C.nuvemOL([[0, 0, 40], [30, -20, 34], [-30, -14, 30]], '#5FB36B') + forma(`M-40 30H40L30 110H-30Z`, '#C9573F', 3));
+  s += L(cam, 1.5, par) + chao(cam, [[0, '#C79B6B'], [1, '#B3875A']]);
+  s += L(cam, 1.5, `<rect x="-900" y="0" width="1800" height="16" fill="#9C7650"/>`);
+  // protagonista: aponta para o espectador ("você") e depois para o mapa ("seu estado")
+  const aponta = kf(t, [[0.15, 0], [0.45, 1, 'back'], [1.5, 1], [1.8, 0]]), mapa = kf(t, [[1.7, 0], [2.0, 1, 'back']]);
+  const pose = idle(t, 3, {
+    brow: t < 1.7 ? 'feliz' : 'pensando', boca: t < 1.7 ? 'sorriso' : 'leve', abre: 0.6,
+    bD: { o: lerp(12, 55, aponta), c: lerp(-8, 25, aponta) }, maoD: aponta > 0.5 ? 'aponta' : 'relax',
+    bE: { o: lerp(12, 150, mapa), c: lerp(-8, 10, mapa) }, maoE: mapa > 0.5 ? 'aponta' : 'relax',
+    look: { x: mapa * -0.6, y: mapa * -0.8 }, headRot: -mapa * 8 + wob(t, 2, 1.5), virar: -mapa * 0.3,
+  });
+  s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: 'SEU ESTADO', tagK: prog(t, 0.4, 0.8) }));
+  return s;
+});
+
+// ---------------- S2 · 2,80–4,85 · "tivesse nascido no Maranhão?"
+cena(2.8, 4.85, 'corte', t => {
+  if (t < 4.05) {
+    // close no mapa: o pin viaja até o Maranhão, que acende
+    const k = prog(t, 2.8, 3.9), z = lerp(1.0, 1.9, E.io(k));
+    const ma = C.geo(-45.3, -5.0, 14), cx = lerp(0, ma.x, E.io(k)), cy = lerp(0, ma.y, E.io(k));
+    let s = `<rect width="${W}" height="${H}" fill="#F3E6CF"/>` + C.brilhoRadial(540, 900, 900, '#FFF7E0', 0.9);
+    const acende = prog(t, 3.55, 3.9);
+    let m = C.mapaBrasil(14, { outros: 0.8, destaque: acende });
+    if (acende > 0) m += `<g opacity="${f(acende * (0.5 + 0.5 * Math.sin(t * 14)))}">${C.brilhoRadial(ma.x, ma.y, 140, '#FFE36A', 0.8)}</g>`;
+    const pinPos = P(lerp(C.geo(-49, -20, 14).x, ma.x, E.io(prog(t, 2.95, 3.6))), lerp(C.geo(-49, -20, 14).y, ma.y, E.io(prog(t, 2.95, 3.6))) - Math.sin(Math.PI * prog(t, 2.95, 3.6)) * 120);
+    m += g(tr(pinPos.x, pinPos.y, 1.3), C.pin(0, 0, 1, acende > 0.5 ? '#E2463C' : '#2D7FD0'));
+    if (acende > 0) m += g(tr(ma.x + 10, ma.y + 130, E.back(acende) * 1.2), C.etiqueta(0, 0, 'MARANHÃO', { tam: 34, cor: '#E2463C', borda: '#FFD9D0' }));
+    s += g(`translate(540 840) scale(${f(z)}) translate(${f(-cx)} ${f(-cy)})`, m);
+    return s + hud('???', prog(t, 3.0, 3.4), '#A7AEC4');
+  }
+  // reação: susto/alegria com salto, etiqueta troca para MARANHÃO
+  const cam = cam0(0, 1760, 4.4);
+  let s = C.gradV([[0, '#FFE08A'], [1, '#F6B84B']], 0, 0, W, H);
+  for (let i = 0; i < 16; i++) { const a = rad(i * 22.5 + t * 20); s += `<path d="M540 760L${f(540 + Math.cos(a) * 1400)} ${f(760 + Math.sin(a) * 1400)}L${f(540 + Math.cos(a + 0.12) * 1400)} ${f(760 + Math.sin(a + 0.12) * 1400)}Z" fill="#FFF1B8" opacity=".55"/>`; }
+  const lt = t - 4.05, pul = kf(lt, [[0, 0], [0.12, 0], [0.32, 30, 'out'], [0.55, 0, 'in'], [0.62, 0]]);
+  const sq = kf(lt, [[0, 1], [0.12, 0.86, 'out'], [0.3, 1.08], [0.55, 1.0], [0.6, 0.9], [0.75, 1, 'out']]);
+  const pose = idle(t, 3, { brow: 'surpreso', boca: lt < 0.12 ? 'o' : 'sorriso', abre: 1, pupila: 0.85, pulo: pul, squash: sq,
+    bE: { o: lerp(12, 150, E.back(prog(lt, 0.1, 0.35))), c: 20 }, bD: { o: lerp(12, 150, E.back(prog(lt, 0.1, 0.35))), c: 20 }, maoE: 'aberta', maoD: 'aberta' });
+  s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: lt < 0.2 ? 'SEU ESTADO' : 'MARANHÃO', tagK: lt < 0.2 ? 1 : prog(lt, 0.2, 0.45), tagCor: lt < 0.2 ? '#1C1A2A' : '#E2463C' }));
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S3 · 4,85–8,90 · "Desde pequeno, provavelmente estaria acostumado com o calor intenso,"
+cena(4.85, 8.9, 'puff', t => {
+  const lt = t - 4.85;
+  const cam = cam0(kf(t, [[4.85, -15], [8.9, 15, 'lin']]), 1760, kf(t, [[4.85, 4.2], [8.9, 4.9, 'sine']]));
+  let s = ceu([[0, '#FFB648'], [0.5, '#FFD77A'], [1, '#FFF0C2']]);
+  s += C.sol(860, 470, 110, t);
+  s += C.calor(540, 1200, 900, 400, t, '#FF9A3C', 0.35);
+  let fundo = C.casaSimples(-420, 520, { cor: '#F2A65A', telhado: '#B5533C' }) + C.casaSimples(260, 560, { cor: '#6FC2B8', telhado: '#A8483A', porta: true }) + C.palmeira(-80, 720, t, { seed: 2 });
+  s += L(cam, 3.5, fundo);
+  // termômetro de rua (sem número): mercúrio sobe e fica vermelho
+  const temp = kf(t, [[5.6, 0.35], [7.9, 0.95, 'io']]);
+  let mid = C.palmeira(330, 650, t, { seed: 5 }) + g(tr(110, 0, 0.62), tubo([P(-300, 0), P(-300, -260)], 8, '#6B7079', 2.2));
+  mid += g(tr(110, 0, 0.62), forma(`M-330 -470H-270V-250H-330Z`, '#F4F1EA', 2.2) + `<rect x="-306" y="${f(-460 + (1 - temp) * 180)}" width="12" height="${f(temp * 180 + 10)}" rx="6" fill="${temp > 0.8 ? '#E2463C' : '#F08A3C'}"/>` + circ(-300, -262, 16, temp > 0.8 ? '#E2463C' : '#F08A3C', 2.2));
+  mid += g(tr(110, 0, 0.62), C.txt(-300, -480, temp > 0.8 ? 'CALOR' : '', 34, '#E2463C', { stroke: OL, sw: 6 }));
+  s += L(cam, 1.0, mid) + chao(cam, [[0, '#E7B07A'], [1, '#CF8F57']]);
+  // puff: adulto vira criança
+  const puff = prog(lt, 0, 0.45);
+  const abana = Math.sin(t * 15) * 0.5 + 0.5, quente = prog(t, 6.6, 7.4);
+  const pose = idle(t, 4, {
+    brow: quente > 0.5 ? 'preocupado' : 'feliz', boca: quente > 0.5 ? 'aberta' : 'sorriso', abre: quente > 0.5 ? 0.35 : 0.6,
+    suor: quente, rubor: 0.35 + quente * 0.4, look: { x: quente * 0.5, y: -quente * 0.7 },
+    bD: quente > 0 ? { o: lerp(12, 125, quente), c: lerp(-8, -95 - abana * 40, quente) } : { o: 12, c: -8 }, maoD: quente > 0.5 ? 'aberta' : 'relax',
+    bE: { o: 18, c: -14 }, itemE: (x, y) => g(`translate(${f(x)} ${f(y)}) scale(.6) translate(${f(-x)} ${f(-y)})`, picole(x, y, t, quente)),
+  });
+  if (puff < 1) s += L(cam, 0, g(`translate(0 0) scale(${f(1 - puff)})`, pessoa(B.VOCE, idle(t, 3, { brow: 'surpreso', boca: 'o' }), 0)));
+  if (puff > 0.3) s += L(cam, 0, g(`scale(${f(E.back(prog(lt, 0.25, 0.6)))})`, pessoa(B.VOCE_CRIANCA, pose, 25, { tag: 'MARANHÃO', tagK: prog(lt, 0.5, 0.8), tagCor: '#E2463C' })));
+  if (puff > 0 && puff < 1) for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; s += L(cam, 0, circ(Math.cos(a) * 60 * (0.5 + puff), -90 + Math.sin(a) * 60 * (0.5 + puff), 30 * (1 - puff) + 8, '#FFFFFF', 2)); }
+  return s + hud('MARANHÃO', 1);
+});
+function picole(x, y, t, derrete) {
+  let s = tubo([P(x, y), P(x + 2, y - 16)], 3, '#E8C98F', 1.4);
+  s += forma(`M${f(x - 8)} ${f(y - 14)}V${f(y - 40)}Q${f(x + 2)} ${f(y - 50)} ${f(x + 12)} ${f(y - 40)}V${f(y - 14)}Z`, '#F0679A', 1.8);
+  const k = (t * 1.3) % 1;
+  if (derrete > 0.3) s += `<path d="M${f(x + 9)} ${f(y - 14 + k * 30)}q3 4 0 7q-3 -3 0 -7Z" fill="#F0679A" stroke="${OL}" stroke-width="1" opacity="${f(1 - k)}"/>`;
+  return s;
+}
+
+// ---------------- S4 · 8,90–10,90 · "as festas de Bumba-meu-boi"
+cena(8.9, 10.9, 'fade', t => {
+  const cam = cam0(kf(t, [[8.9, -5], [10.9, 20, 'lin']]), 1760, kf(t, [[8.9, 3.3], [10.9, 3.55, 'sine']]));
+  let s = ceu([[0, '#16173A'], [0.6, '#3B2A5E'], [1, '#7A3F5E']]);
+  const r = rng(4); for (let i = 0; i < 40; i++) s += circ(r() * W, r() * 900, 1.5 + r() * 2.5, '#FFF7D6', 0, `opacity="${f(0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i)))}"`);
+  s += circ(830, 380, 58, '#FFF3C4', 2.5);
+  let fundo = C.casaSimples(-560, 520, { cor: '#C7795A', telhado: '#7E3528' }) + C.casaSimples(40, 520, { cor: '#4E8F9A', telhado: '#7E3528' }) + C.casaSimples(600, 520, { cor: '#C9A447', telhado: '#7E3528' });
+  fundo += C.bandeirinhas(-800, 0, -520, t) + C.bandeirinhas(0, 800, -540, t + 1);
+  s += L(cam, 4, fundo);
+  s += `<rect width="${W}" height="${H}" fill="#1A1030" opacity=".28"/>`;
+  s += chao(cam, [[0, '#7A4E36'], [1, '#4E3022']]);
+  // fogueira junina (luz quente motivada)
+  let fog = '';
+  for (let i = 0; i < 4; i++) fog += tubo([P(-50 + i * 12, 0), P(50 - i * 30, -30)], 10, '#6B4428', 2);
+  const fl = 1 + Math.sin(t * 17) * 0.08;
+  fog += C.brilhoRadial(0, -60, 260, '#FFB347', 0.45) + g(`translate(0 -20) scale(1 ${f(fl)})`, forma(`M-40 0Q-50 -60 -10 -110Q0 -60 20 -90Q50 -50 40 0Z`, '#FF8A2A', 2) + forma(`M-20 0Q-24 -40 0 -70Q20 -40 20 0Z`, '#FFD84D', 0));
+  s += L(cam, 2.2, g(tr(-60, 0, 0.8), fog));
+  s += L(cam, 0, g(tr(80, 0, 0.6), B.sombraChao(0, 120, 0.3) + C.boi(t)));
+  const palma = Math.abs(Math.sin(t * 7));
+  const pose = idle(t, 4, { brow: 'feliz', boca: 'sorriso', abre: 0.9, pulo: Math.max(0, Math.sin(t * 7)) * 4,
+    bE: { o: 40 + palma * 10, c: -120 + palma * 30 }, bD: { o: 40 + palma * 10, c: -120 + palma * 30 }, maoE: 'aberta', maoD: 'aberta', look: { x: 0.8, y: 0 }, virar: 0.25 });
+  s += L(cam, 0, pessoa(B.VOCE_CRIANCA, pose, -70, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+  s += `<rect width="${W}" height="${H}" fill="#FF9A3C" opacity=".07"/>`;
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S5 · 10,90–14,50 · "e comidas típicas como arroz de cuxá e peixe frito."
+cena(10.9, 14.5, 'corte', t => {
+  const cam = cam0(0, 1440, kf(t, [[10.9, 5.2], [14.5, 5.5, 'sine']]));
+  let s = ceu([[0, '#F5D9A8'], [1, '#EBC48A']]);
+  let par = `<rect x="-600" y="-600" width="1200" height="600" fill="#F1D7A6"/>`;
+  for (let i = -6; i <= 6; i++) for (let j = 0; j < 6; j++) if ((i + j) % 2 === 0) par += `<rect x="${i * 50}" y="${-300 - j * 50}" width="50" height="50" fill="#FFFFFF" opacity=".35"/>`;
+  par += forma(`M-260 -480H-60V-340H-260Z`, '#9FD2EA', 3) + `<path d="M-160 -480V-340M-260 -410H-60" stroke="${OL}" stroke-width="3"/>`;
+  par += g(tr(150, -430), forma(`M-40 0H40V12H-40Z`, '#8C5A35', 2) + forma(`M-24 0Q-30 -40 0 -46Q30 -40 24 0Z`, '#D9534F', 2));
+  s += L(cam, 1.0, par);
+  // criança atrás da mesa (cintura para cima)
+  const k1 = prog(t, 12.0, 12.4), k2 = prog(t, 13.2, 13.6), mord = kf(t, [[13.7, 0], [13.95, 1, 'out'], [14.3, 0.6]]);
+  const pose = idle(t, 4, { brow: 'feliz', boca: mord > 0.5 ? 'leve' : 'sorriso', abre: 0.8, rubor: 0.6, look: { x: k2 > 0 ? 0.6 : -0.5, y: 0.8 },
+    bD: { o: lerp(20, 40, mord), c: lerp(-60, -150, mord) }, maoD: 'punho', itemD: (x, y) => tubo([P(x, y), P(x - 6, y - 26)], 2.5, '#B8BEC6', 1.2) + (mord > 0.4 ? C.peixeFrito(x - 6, y - 30, 0.12) : ''),
+    bE: { o: 25, c: -40 }, headRot: wob(t, 5, 2) + mord * 4 });
+  s += L(cam, 0.35, g(tr(0, 2), pessoa(B.VOCE_CRIANCA, pose, 0, { tag: 'MARANHÃO', tagCor: '#E2463C', sombra: false })));
+  // mesa com toalha xadrez
+  let mesa = forma(`M-700 -58H700V140H-700Z`, '#C94F45', 3);
+  for (let i = -14; i < 14; i++) mesa += `<rect x="${i * 50}" y="-58" width="25" height="198" fill="#FFFFFF" opacity=".25"/>`;
+  mesa += `<rect x="-700" y="-58" width="1400" height="10" fill="#FFFFFF" opacity=".3"/>`;
+  mesa += C.prato(-55, -36, 0.42) + C.arrozCuxa(-55, -38, 0.44) + C.prato(55, -36, 0.42) + C.peixeFrito(55, -44, 0.36 * (1 - mord * 0.1), -6);
+  mesa += C.vapor(-55, -58, t) + C.vapor(55, -58, t + 0.5);
+  if (k1 > 0) mesa += g(tr(-66, -168, E.back(k1) * 0.24), C.etiqueta(0, 0, 'ARROZ DE CUXÁ', { tam: 26, cor: '#2F7D4F' }) + `<path d="M0 8V180" stroke="#2F7D4F" stroke-width="6" stroke-dasharray="10 8"/>`);
+  if (k2 > 0) mesa += g(tr(66, -168, E.back(k2) * 0.24), C.etiqueta(0, 0, 'PEIXE FRITO', { tam: 26, cor: '#C77A22' }) + `<path d="M0 8V180" stroke="#C77A22" stroke-width="6" stroke-dasharray="10 8"/>`);
+  s += L(cam, -0.3, mesa);
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S6 · 14,50–19,80 · São Luís: casarões; criança cresce atrás da coluna
+const CW_CRI = criarCaminhada(B.VOCE_CRIANCA, { x0: -260, t0: 14.62, periodo: 0.36, n: 10 });
+const T_TROCA = 16.55;
+const CW_ADU = criarCaminhada(B.VOCE, { x0: CW_CRI.quadril(T_TROCA).x + 18, t0: T_TROCA + 0.05, periodo: 0.5, n: 8 });
+CAMINHADAS.crianca = { cw: CW_CRI, de: 14.6, ate: T_TROCA };
+CAMINHADAS.adulto = { cw: CW_ADU, de: T_TROCA + 0.1, ate: 19.8 };
+const camS6 = t => { const qx = t < T_TROCA ? CW_CRI.quadril(t).x : CW_ADU.quadril(t).x; return cam0(qx + 30, 1760, 3.8); };
+const xColuna = (() => { const c = camS6(T_TROCA), x = CW_CRI.quadril(T_TROCA).x; return (x - c.x) / MUNDO.p(-1.5) + c.x; })();
+cena(14.5, 19.8, 'whip', t => {
+  const cam = camS6(t);
+  let s = ceu([[0, '#7EC8EE'], [1, '#D8F0FA']]) + C.nuvem(220 - t * 4, 360, 1.1) + C.nuvem(820 - t * 6, 470, 0.8);
+  // fundo distante: igreja e telhados
+  let longe = forma(`M-200 -900V-1300L-120 -1420L-40 -1300V-900Z`, '#F3EDE0', 3) + forma(`M-120 -1420L-150 -1480H-90Z`, '#B5533C', 3);
+  s += L(cam, 30, g(tr(0, 0), longe + C.casaSimples(-700, 700, { cor: '#E9C27A', h: 600 }) + C.casaSimples(500, 800, { cor: '#D98B6A', h: 700 })));
+  // casarões (sobrados 680 cm) com azulejos
+  const cs = [[-1500, 520, { azul: true, corAz: '#2D5DA8' }], [-960, 500, { azul: false, cor: '#F2C14E' }], [-420, 520, { azul: true, corAz: '#1F7A8C', corPorta: '#7A2E2E' }], [130, 520, { azul: false, cor: '#E07A5F', corPorta: '#2F6E8E' }], [690, 540, { azul: true, corAz: '#2D5DA8', corPorta: '#2F7D4F' }], [1260, 520, { azul: false, cor: '#81B29A' }], [1820, 540, { azul: true, corAz: '#7A4FA0' }]];
+  s += L(cam, 3.2, cs.map(([x, w, o]) => C.casarao(x, w, o)).join('') + C.placa(-250, -342, 'SÃO LUÍS', { w: 230, h: 64, tam: 36, haste: false }));
+  s += chao(cam, [[0, '#B9A58A'], [1, '#8E7A62']]);
+  // calçamento de pedra (paralelepípedos) em perspectiva
+  let pedras = '';
+  for (let j = 0; j < 7; j++) { const y = 20 + j * j * 14; for (let i = -40; i < 40; i++) pedras += `<rect x="${i * 60 + (j % 2) * 30}" y="${y}" width="52" height="${8 + j * 3}" rx="4" fill="#A8947A" opacity=".55"/>`; }
+  s += L(cam, 0, pedras);
+  // personagem caminhando
+  let pers;
+  if (t < T_TROCA) { const r = desenhaCaminhada(CW_CRI, t, { boca: 'sorriso', brow: 'feliz' }); pers = r.svg + etq('MARANHÃO', CW_CRI.quadril(t).y - B.VOCE_CRIANCA.prop.torso - 2 * B.VOCE_CRIANCA.prop.cabecaR - 30, 1, '#E2463C').replace('<g transform="', `<g transform="translate(${f(CW_CRI.quadril(t).x)} 0) `); }
+  else { const r = desenhaCaminhada(CW_ADU, t, { boca: 'sorriso', brow: 'feliz', blink: piscar(t, 6) }); pers = r.svg + etq('MARANHÃO', CW_ADU.quadril(t).y - B.VOCE.prop.torso - 2 * B.VOCE.prop.cabecaR - 30, 1, '#E2463C').replace('<g transform="', `<g transform="translate(${f(CW_ADU.quadril(t).x)} 0) `); }
+  s += L(cam, 0, pers);
+  // primeiro plano: coluna/poste colonial que esconde a troca criança → adulto
+  let fg = forma(`M${f(xColuna - 40)} 200V-700H${f(xColuna + 40)}V200Z`, '#3B3A44', 3) + `<rect x="${f(xColuna - 28)}" y="-700" width="12" height="900" fill="#5A5966"/>`;
+  fg += g(tr(xColuna, -700), forma(`M-30 0L-46 -60H46L30 0Z`, '#2B2A33', 3) + C.brilhoRadial(0, -30, 60, '#FFE9A8', 0.5));
+  s += L(cam, -1.5, fg);
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S7 · 19,80–20,85 · "pelas praias"
+cena(19.8, 20.85, 'whip', t => {
+  const cam = cam0(kf(t, [[19.8, -200], [20.85, 0, 'out']]), 1760, 4.0);
+  let s = ceu([[0, '#4FB3E8'], [1, '#BDE7F7']]) + C.sol(880, 380, 70, t, { raios: false }) + C.nuvem(240, 420, 0.9);
+  const hy = tela(cam, 500, P(0, 0)).y;
+  s += C.mar(0, W, hy - 4, 260, t);
+  s += L(cam, 6, C.palmeira(-700, 800, t, { seed: 3 }) + C.palmeira(-520, 700, t, { seed: 4 }));
+  s += `<rect x="0" y="${f(hy + 240)}" width="${W}" height="${H}" fill="#F2DDA7"/>`;
+  s += L(cam, 1.8, g(tr(170, 0), forma(`M0 0V-260`, 'none', 0) + tubo([P(0, 0), P(0, -240)], 6, '#E8E3D8', 2) + forma(`M-140 -230Q0 -330 140 -230Z`, '#E2463C', 3) + `<path d="M-140 -230Q-70 -250 0 -230Q70 -250 140 -230" fill="#F4C430" stroke="${OL}" stroke-width="2"/>`));
+  const pose = idle(t, 3, { oculos: true, brow: 'feliz', boca: 'sorriso', abre: 0.7, bD: { o: 60, c: 70 }, maoD: 'joinha', virar: kf(t, [[19.8, -0.4], [20.3, 0]]), headRot: 4 });
+  s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S8 · 20,85–28,36 · reggae + "Mas nem tudo seriam maravilhas."
+cena(20.85, 28.36, 'fade', t => {
+  const apaga = prog(t, 26.45, 27.3);
+  const cam = cam0(kf(t, [[20.85, -15], [26.4, 15, 'sine'], [28.36, -60, 'io']]), 1760, kf(t, [[20.85, 3.25], [26.4, 3.5, 'sine'], [28.36, 4.6, 'io']]));
+  const bat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.25)), 6) * (1 - apaga);
+  let s = ceu([[0, '#0E1230'], [1, '#2A2050']]);
+  const r = rng(9); for (let i = 0; i < 30; i++) s += circ(r() * W, r() * 800, 1.6 + r() * 2, '#FFF7D6', 0, `opacity="${f(0.6 * (1 - apaga * 0.7))}"`);
+  s += circ(180, 360, 48, '#FFF3C4', 2.5) + C.nuvem(lerp(-200, 190, E.io(apaga)), 370, 1.2, '#4A4F66', '#3A3F55');
+  // fundo: sobrados à noite com janelas acesas
+  let fundo = C.casarao(-560, 500, { azul: true, corAz: '#24467F', corPorta: '#3A2540' }) + C.casarao(560, 500, { azul: false, cor: '#8E5A7A', corPorta: '#2A1E3A' });
+  s += L(cam, 5, fundo);
+  // varal de lâmpadas
+  let luzes = `<path d="M-900 -330Q0 -260 900 -330" stroke="#2B2B33" stroke-width="3" fill="none"/>`;
+  for (let i = 0; i < 18; i++) { const x = -850 + i * 100, y = -330 + 70 * (1 - Math.pow((x / 900), 2)); const c = ['#E2463C', '#F4C430', '#2FA35A'][i % 3]; const on = (1 - apaga) * (0.6 + 0.4 * Math.sin(t * 6 + i));
+    luzes += C.brilhoRadial(x, y + 12, 50, c, 0.5 * on) + circ(x, y + 12, 9, on > 0.2 ? c : '#4A4A55', 2); }
+  // letreiro neon "JAMAICA BRASILEIRA"
+  const neon = prog(t, 24.85, 25.1) * (1 - apaga) * (t > 25.1 || Math.sin(t * 80) > 0 ? 1 : 0.3);
+  let letreiro = forma(`M-215 -430H215V-350H-215Z`, '#1A1A24', 4);
+  letreiro += C.txt(0, -373, 'JAMAICA BRASILEIRA', 40, neon > 0.1 ? '#FFE66B' : '#4A4A55', { stroke: neon > 0.1 ? '#E2463C' : '#2A2A33', sw: 5, ls: 2 });
+  if (neon > 0.1) letreiro = C.brilhoRadial(0, -390, 300, '#2FA35A', 0.35 * neon) + letreiro;
+  s += L(cam, 2, letreiro + luzes);
+  s += chao(cam, [[0, '#3B2F45'], [1, '#231B2C']]);
+  s += L(cam, 1.2, C.radiola(215, 200, 300, t, bat));
+  // casal dançando agarradinho + protagonista curtindo
+  const sw = Math.sin(t * Math.PI * 1.25) * (1 - apaga);
+  const casal = pessoa(B.DANCARINO, idle(t, 7, { brow: 'feliz', boca: 'sorriso', lean: sw * 5, bD: { o: 80, c: -60 }, bE: { o: 30, c: -20 }, look: { x: 0.8 }, virar: 0.5, blink: 0.8 * (1 - apaga) }), 5) +
+    pessoa(B.DANCARINA, idle(t, 8, { brow: 'feliz', boca: 'sorriso', lean: sw * 5, bE: { o: 80, c: -60 }, bD: { o: 30, c: -20 }, look: { x: -0.8 }, virar: -0.5, blink: 0.8 * (1 - apaga) }), 75);
+  s += L(cam, 0.6, g(`translate(${f(sw * 8)} 0) rotate(${f(sw * 3)} 0 0)`, casal));
+  const sad = apaga;
+  const pose = idle(t, 3, { brow: sad > 0.5 ? 'preocupado' : 'feliz', boca: sad > 0.5 ? 'triste' : 'sorriso', abre: 0.6,
+    headRot: (1 - sad) * Math.sin(t * Math.PI * 2.5) * 6 + wob(t, 2, 1), lean: (1 - sad) * sw * 3, pulo: bat * 3,
+    bE: { o: lerp(30, 12, sad), c: lerp(-70, -8, sad) }, bD: { o: lerp(30, 12, sad), c: lerp(-70, -8, sad) }, maoE: sad < 0.5 ? 'punho' : 'relax', maoD: sad < 0.5 ? 'punho' : 'relax',
+    look: { x: sad > 0.5 ? 0 : 0.6, y: sad > 0.5 ? 0.3 : 0 } });
+  s += L(cam, 0, pessoa(B.VOCE, pose, -95, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+  if (apaga < 1) for (let i = 0; i < 5; i++) { const k = (t * 0.45 + i / 5) % 1; s += L(cam, 1.0, g(`translate(${f(200 + Math.sin(i * 3 + t) * 60)} ${f(-300 - k * 110)}) rotate(${f(Math.sin(t * 2 + i) * 15)})`, `<g opacity="${f(Math.sin(Math.PI * k) * (1 - apaga))}">${C.notaMusical(0, 0, 1.2, ['#E2463C', '#F4C430', '#2FA35A'][i % 3])}</g>`)); }
+  // dessaturação ("nem tudo seriam maravilhas")
+  if (apaga > 0) s = `<g filter="url(#dessat)">${s}</g><rect width="${W}" height="${H}" fill="#0A0C18" opacity="${f(apaga * 0.25)}"/>` + `<defs><filter id="dessat"><feColorMatrix type="saturate" values="${f(1 - apaga * 0.85)}"/></filter></defs>`;
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S9 · 28,36–35,30 · riquezas naturais x menores rendimentos
+cena(28.36, 35.3, 'corte', t => {
+  if (t < 30.7) {
+    const cam = cam0(kf(t, [[28.36, -120], [30.7, 80, 'sine']]), 1760, 3.4);
+    let s = ceu([[0, '#6EC6F0'], [1, '#D7F1FA']]) + C.sol(200, 420, 80, t) + C.nuvem(760, 400, 1.0);
+    s += L(cam, 25, C.duna(-500, 1400, 260) + C.duna(700, 1600, 320));
+    const hy = tela(cam, 500, P(0, 0)).y;
+    s += L(cam, 8, `<rect x="-3000" y="-60" width="6000" height="200" fill="#3FA3D8"/>` + C.palmeira(-900, 900, t, { seed: 7 }) + C.palmeira(-640, 780, t, { seed: 8 }) + C.palmeira(900, 860, t, { seed: 9 }));
+    s += chao(cam, [[0, '#7CC46A'], [1, '#4F9A48']]);
+    s += L(cam, 2, C.arbusto(-500, 1.2) + C.arbusto(520, 1.4) + C.mar(-3000, 6000, -20, 60, t, { cor: '#2C8FC9', claro: '#5BB8E6' }));
+    // brilhos (riqueza)
+    for (let i = 0; i < 10; i++) { const k = (t * 0.8 + i * 0.13) % 1, x = 100 + i * 95, y = 700 + Math.sin(i * 7) * 220; s += `<path d="M${x} ${f(y - 22 * Math.sin(Math.PI * k))}l5 15 15 5 -15 5 -5 15 -5 -15 -15 -5 15 -5z" fill="#FFF6B0" opacity="${f(Math.sin(Math.PI * k))}"/>`; }
+    const pose = idle(t, 3, { brow: 'feliz', boca: 'sorriso', abre: 0.7, bE: { o: 115, c: 10 }, bD: { o: 115, c: 10 }, maoE: 'aberta', maoD: 'aberta' });
+    s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+    void hy;
+    return s + hud('MARANHÃO', 1);
+  }
+  // quadro: renda por habitante (sem números), carteira quase vazia
+  const cam = cam0(0, 1760, kf(t, [[30.7, 3.9], [35.3, 4.2, 'sine']]));
+  let s = ceu([[0, '#DCE3EA'], [1, '#C4CDD7']]);
+  let painel = forma(`M-260 -620H260V-250H-260Z`, '#24303F', 4) + C.txt(0, -568, 'RENDA POR HABITANTE', 46, '#FFFFFF', { ls: 1 });
+  const hs = [210, 190, 175, 160, 150, 140, 128, 118, 108, 96, 86, 74, 64, 52], ma = 12;
+  hs.forEach((h, i) => { const k = E.out(prog(t, 31.0 + i * 0.07, 31.6 + i * 0.07)), dest = i === ma ? prog(t, 32.5, 32.9) : 0;
+    const x = -230 + i * 33, hh = h * k;
+    painel += `<rect x="${x}" y="${f(-275 - hh)}" width="24" height="${f(hh)}" fill="${i === ma ? (dest > 0 ? '#E2463C' : '#8E9AAB') : '#8E9AAB'}" stroke="${OL}" stroke-width="2"/>`;
+    if (i === ma && dest > 0) painel += g(tr(x + 12, -275 - hh - 16, E.back(dest)), C.etiqueta(0, 0, 'MA', { tam: 24, cor: '#E2463C' }) + `<path d="M0 6V24" stroke="#E2463C" stroke-width="5"/>`);
+  });
+  painel += `<path d="M-245 -275H245" stroke="#FFFFFF" stroke-width="3"/>`;
+  s += L(cam, 1.2, `<rect x="-900" y="-900" width="1800" height="900" fill="#E9EEF2"/>` + g('translate(-25 -90) scale(.42)', painel));
+  s += chao(cam, [[0, '#A9B4BF'], [1, '#8C98A5']]);
+  const abre = prog(t, 33.0, 33.5), mariposa = prog(t, 33.4, 35.2);
+  const pose = idle(t, 3, { brow: abre > 0.5 ? 'triste' : 'preocupado', boca: abre > 0.5 ? 'triste' : 'reta', look: { x: 0.3, y: 0.9 },
+    bE: { o: 30, c: -95 }, bD: { o: 30, c: -95 }, maoE: 'punho', maoD: 'punho' });
+  const rr = B.boneco(B.VOCE, pose);
+  let p = B.sombraChao(0, 20, 0.25) + rr.svg + etq('MARANHÃO', rr.juntas.topo, 1, '#E2463C');
+  const mx = (rr.juntas.maoE.x + rr.juntas.maoD.x) / 2, my = rr.juntas.maoE.y - 8;
+  p += C.carteira(mx, my, abre, 0.38);
+  if (mariposa > 0) { const mx2 = mx + Math.sin(t * 9) * 14 + mariposa * 60, my2 = my - 20 - mariposa * 120; const fl = Math.abs(Math.sin(t * 30));
+    p += g(tr(mx2, my2, 1), forma(`M0 0Q-14 ${f(-14 * fl - 4)} -18 0Q-12 8 0 0Z`, '#B9A98E', 1.3) + forma(`M0 0Q14 ${f(-14 * fl - 4)} 18 0Q12 8 0 0Z`, '#B9A98E', 1.3) + elip(0, 0, 3, 7, '#6B5B48', 1)); }
+  s += L(cam, 0, g(tr(45, 0), p));
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S10 · 35,30–44,60 · desemprego, baixos salários, ruas sem pavimentação, saneamento
+const CW_TERRA = criarCaminhada(B.VOCE, { x0: -150, t0: 40.0, periodo: 0.55, n: 5 });
+CAMINHADAS.terra = { cw: CW_TERRA, de: 40.0, ate: 41.6 };
+cena(35.3, 44.6, 'corte', t => {
+  if (t < 38.75) {   // desemprego
+    const cam = cam0(kf(t, [[35.3, 20], [38.75, 0, 'sine']]), 1760, kf(t, [[35.3, 3.7], [38.75, 4.1, 'sine']]));
+    let s = ceu([[0, '#9FC3DA'], [1, '#D9E6EE']]);
+    let loja = C.casaSimples(0, 700, { cor: '#D7C6A8', telhado: '#8E5A44', porta: false, janela: false });
+    loja += forma(`M-110 0V-230H110V0Z`, '#5A6B7A', 3) + `<path d="M0 0V-230" stroke="${OL}" stroke-width="3"/>`;
+    loja += forma(`M-320 -230H-150V-110H-320Z`, '#9FD2EA', 3) + forma(`M150 -230H320V-110H150Z`, '#9FD2EA', 3);
+    const vira = prog(t, 37.6, 38.0);
+    loja += g(`translate(0 -170) scale(1 ${f(Math.abs(Math.cos(vira * Math.PI)))})`, forma(`M-70 -26H70V26H-70Z`, vira > 0.5 ? '#E2463C' : '#2F7D4F', 3) + C.txt(0, 12, vira > 0.5 ? 'SEM VAGAS' : 'EMPREGOS', 30, '#FFF'));
+    loja += C.txt(0, -300, 'LOJA', 44, '#5A4636');
+    s += L(cam, 1.6, g(tr(70, 0), loja)) + chao(cam, [[0, '#B7AA97'], [1, '#9A8D7A']]);
+    const des = prog(t, 37.8, 38.4);
+    const pose = idle(t, 3, { brow: des > 0.5 ? 'triste' : 'feliz', boca: des > 0.5 ? 'triste' : 'leve', lean: des * 4, headDy: des * 3, look: { x: 0, y: des * 0.8 - (1 - des) * 0.5 },
+      bD: { o: lerp(30, 14, des), c: lerp(-80, -10, des) }, maoD: 'punho', itemD: (x, y) => C.papelCV(x - 4, y - 8 + des * 10, 0.26, lerp(-8, 20, des)), bE: { o: 14, c: -10 } });
+    s += L(cam, 0, pessoa(B.VOCE, pose, -75, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+    return s + hud('MARANHÃO', 1);
+  }
+  if (t < 40.0) {   // baixos salários: close na mão
+    let s = C.gradV([[0, '#E8DCC8'], [1, '#CDBB9F']], 0, 0, W, H);
+    const cam = cam0(0, 1950, 6.6);
+    const pose = idle(t, 3, { brow: 'triste', boca: 'triste', look: { x: 0.5, y: 0.7 }, bD: { o: 55, c: -140 }, maoD: 'aberta', headRot: 3 });
+    const rr = B.boneco(B.VOCE, pose);
+    let p = rr.svg;
+    const m = rr.juntas.maoD;
+    for (let i = 0; i < 3; i++) { const k = E.bounce(prog(t, 38.9 + i * 0.22, 39.3 + i * 0.22)); if (k > 0) p += C.moeda(m.x - 8 + i * 8, lerp(m.y - 120, m.y - 8 - i * 3, k), 5.5, t * 6 * (1 - k)); }
+    s += L(cam, 0, g(tr(-25, 0), p));
+    return s + hud('MARANHÃO', 1);
+  }
+  if (t < 41.6) {   // ruas sem pavimentação: caminha na terra
+    const q = CW_TERRA.quadril(t), cam = cam0(q.x + 25, 1760, 4.0);
+    let s = ceu([[0, '#A9CDE0'], [1, '#E3EEF2']]) + C.nuvem(300, 400, 1.0, '#F2F2F2');
+    s += L(cam, 4, C.casaSimples(-500, 480, { cor: '#C98E5F', reboco: true, telhado: '#8E4A3A' }) + C.casaSimples(100, 460, { cor: '#9FB79A', reboco: true }) + C.casaSimples(650, 480, { cor: '#D9B77E', reboco: true }) + C.poste(380, 900));
+    s += chao(cam, [[0, '#B9875A'], [1, '#9C6B42']]);
+    let terra = '';
+    for (const [x, y, w] of [[-260, 30, 120], [120, 60, 160], [420, 20, 110], [-60, 120, 200]]) terra += elip(x, y, w, w * 0.14, '#7E6B52', 0, 'opacity=".8"') + elip(x - 10, y - 3, w * 0.7, w * 0.06, '#A9C3CF', 0, 'opacity=".7"');
+    for (let i = 0; i < 20; i++) terra += circ(-600 + i * 70, 10 + (i * 37) % 90, 4, '#8A6440', 0);
+    s += L(cam, 0, terra);
+    const r = desenhaCaminhada(CW_TERRA, t, { brow: 'preocupado', boca: 'reta', blink: piscar(t, 3) });
+    s += L(cam, 0, r.svg + g(tr(q.x, 0), etq('MARANHÃO', q.y - B.VOCE.prop.torso - 2 * B.VOCE.prop.cabecaR - 30, 1, '#E2463C')));
+    // poeira nos pés
+    const pr = rng(2); for (let i = 0; i < 6; i++) { const k = (t * 2 + i / 6) % 1; s += L(cam, 0, circ(q.x - 40 - k * 60 + pr() * 20, -8 - k * 20, 6 + k * 10, '#C9A27A', 0, `opacity="${f(0.5 * (1 - k))}"`)); }
+    return s + hud('MARANHÃO', 1);
+  }
+  // saneamento: vala a céu aberto, nariz tampado
+  const cam = cam0(kf(t, [[41.6, -20], [44.6, 20, 'sine']]), 1760, 4.0);
+  let s = ceu([[0, '#A6BFCB'], [1, '#D8E2E6']]);
+  s += L(cam, 3.5, C.casaSimples(-300, 520, { cor: '#BFA27E', reboco: true }) + C.casaSimples(320, 480, { cor: '#8FA6A0', reboco: true }));
+  s += chao(cam, [[0, '#A38766'], [1, '#86694B']]);
+  let vala = forma(`M-900 40Q0 20 900 40V120Q0 100 -900 120Z`, '#5F6B3E', 3);
+  for (let i = 0; i < 6; i++) { const k = (t * 0.4 + i / 6) % 1; vala += elip(-700 + i * 280 + k * 100, 80, 26, 6, '#7D8A4F', 0, `opacity="${f(1 - k)}"`); }
+  for (let i = 0; i < 4; i++) { const k = (t * 0.6 + i / 4) % 1, x = -200 + i * 140; vala += `<path d="M${x} ${f(40 - k * 160)}q14 -16 0 -32t0 -32" stroke="#8DB04A" stroke-width="5" fill="none" stroke-linecap="round" opacity="${f(Math.sin(Math.PI * k) * 0.8)}"/>`; }
+  s += L(cam, -0.6, vala + C.casaSimples(0, 0, { cor: '#000', porta: false, janela: false, h: 0 }).slice(0, 0));
+  const tampa = prog(t, 42.2, 42.6);
+  const pose = idle(t, 3, { brow: 'bravo', browK: 0.6, boca: 'careta', look: { x: 0.6, y: 0.5 }, virar: 0.3,
+    bD: { o: lerp(12, 20, tampa), c: lerp(-8, -155, tampa) }, maoD: 'punho', bE: { o: 16, c: -12 } });
+  s += L(cam, 0, pessoa(B.VOCE, pose, -50, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+  // moscas
+  for (let i = 0; i < 4; i++) s += L(cam, -0.6, g(tr(Math.sin(t * 4 + i * 2) * 70 + 40, -60 + Math.cos(t * 5 + i) * 40), circ(0, 0, 3, OL, 0) + elip(-3, -3, 3, 2, '#DDE8F0', 0.8) + elip(3, -3, 3, 2, '#DDE8F0', 0.8)));
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S11 · 44,60–52,95 · capital à noite: assaltos, tráfico, desigualdade
+cena(44.6, 52.95, 'fade', t => {
+  if (t < 47.05) {   // assalto: vulto se aproxima
+    const cam = cam0(kf(t, [[44.6, 0], [47.05, -20, 'sine']]), 1760, kf(t, [[44.6, 3.7], [47.05, 4.5, 'in']]));
+    let s = ceu([[0, '#0B0F22'], [1, '#1E2440']]);
+    s += L(cam, 5, C.casaSimples(-420, 520, { cor: '#4A4E66', telhado: '#2C2E40' }) + C.casaSimples(240, 560, { cor: '#3E4A5E', telhado: '#2C2E40' }));
+    s += chao(cam, [[0, '#2A2C3A'], [1, '#191A24']]);
+    s += L(cam, 1, C.poste(120, 900, true));
+    s += `<rect width="${W}" height="${H}" fill="#05060F" opacity=".25"/>`;
+    const vk = prog(t, 45.4, 47.0), vx = lerp(-280, -110, E.io(vk));
+    let vulto = `<g opacity=".96">` + elip(vx, -150, 30, 34, '#0A0A12', 0) + `<path d="M${vx - 40} 0V-110Q${vx - 40} -130 ${vx} -130Q${vx + 40} -130 ${vx + 40} -110V0Z" fill="#0A0A12"/>` +
+      circ(vx - 9, -150, 3.5, '#FFE36A', 0, `opacity="${f(vk)}"`) + circ(vx + 9, -150, 3.5, '#FFE36A', 0, `opacity="${f(vk)}"`) + `</g>`;
+    s += L(cam, 0.5, vulto);
+    const olha = prog(t, 46.1, 46.4), esconde = prog(t, 46.5, 46.8);
+    const pose = idle(t, 3, { brow: olha > 0.5 ? 'preocupado' : 'neutro', boca: olha > 0.5 ? 'o' : 'reta', abre: 0.4, look: { x: lerp(0.3, -1, olha), y: lerp(0.8, 0, olha) }, virar: -olha * 0.4, headRot: -olha * 6, pupila: 1 - olha * 0.2, suor: olha,
+      bD: { o: lerp(30, 14, esconde), c: lerp(-110, -30, esconde) }, maoD: 'punho', itemD: esconde < 0.8 ? ((x, y) => forma(`M${f(x - 5)} ${f(y - 18)}H${f(x + 5)}V${f(y + 2)}H${f(x - 5)}Z`, '#1E2430', 1.4) + `<rect x="${f(x - 3.5)}" y="${f(y - 16)}" width="7" height="13" fill="#7FD1FF" opacity="${f(1 - olha * 0.5)}"/>`) : null });
+    s += L(cam, 0, pessoa(B.VOCE, pose, 50, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+    s += C.brilhoRadial(700, 600, 500, '#FFD58A', 0.12);
+    return s + hud('MARANHÃO', 1);
+  }
+  if (t < 48.15) {   // tráfico: viela com luz de sirene
+    const cam = cam0(0, 1760, 3.3);
+    let s = ceu([[0, '#0B0F22'], [1, '#1A1E36']]);
+    let viela = C.casaSimples(-520, 420, { cor: '#4D4A5E', reboco: true, telhado: '#2C2E40' }) + C.casaSimples(520, 420, { cor: '#4A5466', reboco: true, telhado: '#2C2E40' }) + C.casaSimples(0, 300, { cor: '#3A3E52', h: 420, telhado: '#2C2E40' });
+    s += L(cam, 3, viela) + chao(cam, [[0, '#24263A'], [1, '#15161F']]);
+    for (const [x, h] of [[-60, 150], [40, 160]]) s += L(cam, 2, `<path d="M${x - 22} 0V${-h + 30}Q${x - 22} ${-h} ${x} ${-h}Q${x + 22} ${-h} ${x + 22} ${-h + 30}V0Z" fill="#06060C"/>` + circ(x, -h - 12, 18, '#06060C', 0));
+    const sir = Math.sin(t * 14);
+    s += `<rect width="${W}" height="${H}" fill="${sir > 0 ? '#E2463C' : '#2D7FD0'}" opacity="${f(0.22 + 0.12 * Math.abs(sir))}"/>`;
+    s += C.brilhoRadial(sir > 0 ? 120 : 960, 1100, 700, sir > 0 ? '#FF4A3A' : '#3A8CFF', 0.5);
+    s += C.txt(540, 760, '', 10);
+    return s + hud('MARANHÃO', 1);
+  }
+  // desigualdade: arranha-céus x palafitas, protagonista no meio
+  const cam = cam0(kf(t, [[48.15, 0], [52.95, 0]]), 1760, kf(t, [[48.15, 4.0], [52.95, 2.6, 'io']]));
+  let s = ceu([[0, '#151A3A'], [0.7, '#3A3060'], [1, '#6A4A70']]);
+  const r = rng(12); for (let i = 0; i < 25; i++) s += circ(r() * W, r() * 600, 1.5 + r() * 2, '#FFF7D6', 0, 'opacity=".6"');
+  let ricos = C.predio(-760, 260, 2600, t, { noite: true, cor: '#3E5070', luz: 0.8, seed: 1 }) + C.predio(-460, 220, 3400, t, { noite: true, cor: '#33445F', luz: 0.85, seed: 2 }) + C.predio(-200, 200, 2200, t, { noite: true, cor: '#465A7C', luz: 0.8, seed: 3 });
+  s += L(cam, 14, ricos);
+  const hy = tela(cam, 500, P(0, 0)).y;
+  s += chao(cam, [[0, '#2A2A3E'], [1, '#1A1A26']]);
+  // água e palafitas à direita
+  let pal = `<rect x="80" y="-10" width="1400" height="400" fill="#1F3550"/>` + C.palafita(330, 260, 260, '#7A5C42', t) + C.palafita(680, 280, 240, '#6B5040', t) + C.palafita(1040, 260, 250, '#80634A', t);
+  for (let i = 0; i < 5; i++) pal += `<path d="M${120 + i * 240} ${30 + i * 9}q30 -8 60 0t60 0" stroke="#6E8FB0" stroke-width="3" fill="none" opacity=".6"/>`;
+  pal += circ(330 + 40, -270, 10, '#FFC96A', 0, 'opacity=".7"');
+  s += L(cam, 3, pal);
+  s += L(cam, 3, g(tr(-420, 0), forma(`M-300 0V-420H300V0Z`, '#2E3B55', 3) + C.txt(0, -440, '', 10) + [...Array(4)].map((_, i) => `<rect x="${-260 + i * 140}" y="-380" width="100" height="160" fill="#FFE08A"/>`).join('')));
+  s += L(cam, 0.8, `<path d="M0 60V-60" stroke="#F4C430" stroke-width="5" stroke-dasharray="14 10"/>`);
+  const olhaE = kf(t, [[48.6, 0], [49.0, -1, 'io'], [50.3, -1], [50.7, 1, 'io'], [51.9, 1], [52.3, 0, 'io']]);
+  const pose = idle(t, 3, { brow: 'triste', boca: 'triste', look: { x: olhaE, y: -0.2 }, virar: olhaE * 0.35, headRot: olhaE * 5, bE: { o: 14, c: -12 }, bD: { o: 14, c: -12 } });
+  s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+  void hy;
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S12 · 52,95–60,45 · interior: agricultura, pesca, programas sociais
+cena(52.95, 60.45, 'whip', t => {
+  if (t < 54.45) {  // estrada do interior
+    const cam = cam0(kf(t, [[52.95, -260], [54.45, 160, 'io']]), 1760, 3.0);
+    let s = ceu([[0, '#79C3EA'], [1, '#E6F5FA']]) + C.sol(840, 420, 70, t, { raios: false }) + C.nuvem(300, 380, 1.1);
+    s += L(cam, 30, C.duna(-1200, 2600, 300, '#8BC27A', '#6FA862') + C.duna(1400, 2800, 360, '#7AB86E', '#62A05A'));
+    s += L(cam, 6, [...Array(9)].map((_, i) => C.palmeira(-1600 + i * 420, 700 + (i % 3) * 90, t, { seed: i + 2, coco: false })).join(''));
+    s += chao(cam, [[0, '#8FC46F'], [1, '#6FA556']]);
+    s += L(cam, 0, `<path d="M-3000 -10H3000V80H-3000Z" fill="#C9935F"/>` + C.placa(-60, -200, 'INTERIOR', { w: 250, h: 66, cor: '#2F7D4F' }) + `<path d="M75 -233l30 0 0 -12 26 22 -26 22 0 -12 -30 0z" fill="#fff" stroke="${OL}" stroke-width="2"/>`);
+    return s + hud('MARANHÃO', 1);
+  }
+  if (t < 56.3) {  // agricultura: roça de mandioca
+    const cam = cam0(0, 1760, kf(t, [[54.45, 3.3], [56.3, 3.55, 'sine']]));
+    let s = ceu([[0, '#86CBEE'], [1, '#EAF6FA']]) + C.sol(880, 400, 64, t, { raios: false });
+    s += L(cam, 12, C.duna(0, 3000, 260, '#8BC27A', '#6FA862') + [...Array(6)].map((_, i) => C.palmeira(-1300 + i * 520, 760, t, { seed: i + 11, coco: false })).join(''));
+    s += L(cam, 4, C.casaSimples(520, 440, { cor: '#E3C08A', telhado: '#8E4A3A', reboco: true }));
+    s += chao(cam, [[0, '#B88A5A'], [1, '#9A6E43']]);
+    let roca = '';
+    for (let j = 0; j < 3; j++) for (let i = -6; i <= 6; i++) roca += C.mandioca(i * 120 + (j % 2) * 60, 0.9 + j * 0.15, t, i + j * 13).replace('translate(', `translate(0 ${j * 40}) translate(`);
+    s += L(cam, 1.5, roca);
+    const enx = Math.sin(t * 5.5), golpe = Math.max(0, enx);
+    const pai = idle(t, 11, { brow: 'neutro', boca: 'leve', lean: 6 + golpe * 6, bE: { o: lerp(140, 40, golpe), c: lerp(30, -20, golpe) }, bD: { o: lerp(130, 35, golpe), c: lerp(30, -10, golpe) }, maoE: 'punho', maoD: 'punho', suor: 0.5,
+      itemD: (x, y, a) => g(`translate(${f(x)} ${f(y)}) rotate(${f(-a + 180)})`, tubo([P(0, -50), P(0, 70)], 4, '#8C6A45', 1.4) + forma(`M-4 -50H24V-30H-4Z`, '#9AA3AD', 1.6)) });
+    s += L(cam, 0.3, pessoa(B.PAI, pai, -90));
+    const mae = idle(t, 12, { brow: 'feliz', boca: 'sorriso', bE: { o: 165, c: 15 }, bD: { o: 165, c: 15 }, maoE: 'aberta', maoD: 'aberta' });
+    const mr = B.boneco(B.MAE, mae);
+    s += L(cam, 0.6, g(tr(25, 0), B.sombraChao(0, 20) + mr.svg + g(tr((mr.juntas.maoE.x + mr.juntas.maoD.x) / 2, mr.juntas.maoE.y - 10), forma(`M-40 0H40L30 34H-30Z`, '#C69C5D', 2) + [...Array(5)].map((_, i) => elip(-24 + i * 12, -4, 9, 5, '#A9673B', 1.4)).join(''))));
+    const fi = idle(t, 13, { brow: 'feliz', boca: 'sorriso', pulo: Math.max(0, Math.sin(t * 6)) * 3, bD: { o: 50, c: -60 }, maoD: 'punho', itemD: (x, y) => forma(`M${f(x - 14)} ${f(y - 10)}H${f(x + 14)}V${f(y + 18)}H${f(x - 14)}Z`, '#4FA3D9', 1.6) + `<path d="M${f(x + 14)} ${f(y - 4)}L${f(x + 34)} ${f(y - 14)}" stroke="${OL}" stroke-width="6"/><path d="M${f(x + 14)} ${f(y - 4)}L${f(x + 34)} ${f(y - 14)}" stroke="#4FA3D9" stroke-width="3"/>` });
+    s += L(cam, 0, pessoa(B.FILHA, fi, 115));
+    return s + hud('MARANHÃO', 1);
+  }
+  if (t < 57.6) {  // pesca: canoa no rio, rede lançada
+    const cam = cam0(0, 1650, 3.5);
+    let s = ceu([[0, '#F7B26A'], [1, '#FCE3B0']]) + C.sol(540, 640, 100, t, { raios: false, cor: '#FFC85A' });
+    const hy = tela(cam, 500, P(0, 0)).y;
+    s += L(cam, 15, [...Array(8)].map((_, i) => C.palmeira(-1700 + i * 480, 650, t, { seed: i + 21, coco: false, cor: '#3E7D4A' })).join(''));
+    s += C.mar(0, W, hy - 2, H - hy, t, { cor: '#2C6E8E', claro: '#6FA8C0', espuma: '#E9F4F8' });
+    const bob = Math.sin(t * 2) * 4;
+    const lanca = prog(t, 56.45, 57.0);
+    const pai = idle(t, 11, { brow: 'feliz', boca: 'sorriso', bE: { o: lerp(60, 160, E.back(lanca)), c: 10 }, bD: { o: lerp(60, 150, E.back(lanca)), c: 10 }, maoE: 'aberta', maoD: 'aberta', lean: lerp(-6, 6, lanca) });
+    let barco = g(tr(0, bob), C.canoa(0, 10, 380) + pessoa(B.PAI, pai, -40, { sombra: false }).replace('translate(-40 0)', 'translate(-40 -10)'));
+    if (lanca > 0) { const rk = E.out(lanca); barco += `<path d="M${f(40)} -150Q${f(150 * rk)} ${f(-320 * rk)} ${f(320 * rk)} ${f(-40 + 30 * rk)}" stroke="#E8E3D8" stroke-width="2" fill="none" opacity="${f(rk)}"/>` + g(tr(320 * rk, -60 + 30 * rk, rk), `<path d="M-70 0Q0 -90 70 0Z" fill="none" stroke="#E8E3D8" stroke-width="3"/>` + [...Array(6)].map((_, i) => `<path d="M${-60 + i * 24} 0L${-30 + i * 12} -60" stroke="#E8E3D8" stroke-width="1.6"/>`).join('')); }
+    s += L(cam, 0, barco);
+    const pk = prog(t, 57.0, 57.55);
+    if (pk > 0 && pk < 1) s += L(cam, 0, C.peixeFrito(380 - pk * 80, -120 * Math.sin(Math.PI * pk), 0.4, -40 + pk * 80).replace('#D98B2B', '#7FA8C9').replace('#C77A22', '#5E88A8'));
+    return s + hud('MARANHÃO', 1);
+  }
+  // programas sociais: família em frente de casa, mãe mostra o cartão
+  const cam = cam0(0, 1760, kf(t, [[57.6, 3.6], [60.45, 3.9, 'sine']]));
+  let s = ceu([[0, '#8CCDEE'], [1, '#EAF6FA']]) + C.nuvem(820, 420, 0.9);
+  s += L(cam, 2.4, C.casaSimples(0, 760, { cor: '#E3C08A', telhado: '#8E4A3A', reboco: true }) + C.palmeira(-520, 700, t, { seed: 31 }));
+  s += chao(cam, [[0, '#C9A06A'], [1, '#A9824F']]);
+  const mostra = prog(t, 57.9, 58.3);
+  const mae = idle(t, 12, { brow: 'feliz', boca: 'sorriso', abre: 0.5, bD: { o: lerp(12, 70, E.back(mostra)), c: lerp(-8, 40, mostra) }, maoD: 'punho',
+    itemD: (x, y) => mostra > 0.2 ? g(tr(x + 6, y - 22, 1), forma(`M-30 -18H30V18H-30Z`, '#2F7D4F', 1.8) + `<rect x="-24" y="-8" width="14" height="10" rx="2" fill="#F4C430"/>` + C.txt(8, 4, 'BENEFÍCIO', 7.5, '#FFF') + C.txt(0, 14, 'SOCIAL', 7.5, '#FFF')) : '' });
+  s += L(cam, 0, pessoa(B.PAI, idle(t, 11, { brow: 'feliz', boca: 'leve', bD: { o: 40, c: -50 } }), -100) + pessoa(B.MAE, mae, 0) + pessoa(B.FILHA, idle(t, 13, { brow: 'feliz', boca: 'sorriso', bE: { o: 140, c: 20 }, maoE: 'aberta', look: { x: -0.7, y: -0.5 } }), 100));
+  const moedas = prog(t, 58.8, 60.2);
+  for (let i = 0; i < 4; i++) { const k = E.bounce(prog(moedas, i * 0.2, i * 0.2 + 0.4)); if (k > 0) s += L(cam, 0, C.moeda(140, lerp(-260, -14 - i * 10, k), 9, 0)); }
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S13 · 60,45–71,60 · Lençóis Maranhenses
+cena(60.45, 71.6, 'flash', t => {
+  if (t < 63.3) {  // close: rosto deslumbrado
+    const cam = cam0(0, 1880, kf(t, [[60.45, 6.0], [63.3, 6.8, 'sine']]));
+    let s = ceu([[0, '#62C2EC'], [1, '#DDF3FB']]) + C.sol(860, 380, 70, t);
+    s += L(cam, 20, C.duna(0, 2400, 300));
+    const enc = prog(t, 61.4, 61.9);
+    const pose = idle(t, 3, { brow: enc > 0.5 ? 'surpreso' : 'feliz', boca: enc > 0.5 ? 'o' : 'sorriso', abre: 0.8, pupila: 1 + enc * 0.15, look: { x: 0.2, y: -0.4 }, rubor: 0.6 });
+    s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: 'MARANHÃO', tagCor: '#E2463C', sombra: false }));
+    for (let i = 0; i < 6; i++) { const k = (t * 0.9 + i / 6) % 1; s += `<path d="M${200 + i * 140} ${f(780 - k * 120)}l6 18 18 6 -18 6 -6 18 -6 -18 -18 -6 18 -6z" fill="#FFF" opacity="${f(Math.sin(Math.PI * k) * enc)}"/>`; }
+    return s + hud('MARANHÃO', 1);
+  }
+  // panorama: dunas brancas e lagoas; câmera em travelling; salto na lagoa
+  const camx = kf(t, [[63.3, -500], [67.5, 200, 'io'], [71.6, 420, 'io']]);
+  const cam = cam0(camx, 1290, kf(t, [[63.3, 1.7], [67.6, 2.0, 'io'], [71.6, 2.4, 'io']]));
+  let s = ceu([[0, '#3DA9E6'], [0.7, '#9AD8F4'], [1, '#E8F7FC']]) + C.nuvem(200 - t * 3, 330, 1.2) + C.nuvem(760 - t * 5, 420, 0.9);
+  s += L(cam, 60, C.duna(-2200, 3200, 480) + C.duna(400, 3400, 560) + C.duna(2800, 3200, 460));
+  s += L(cam, 25, C.lagoa(-1400, 40, 900, 120, t) + C.lagoa(900, 50, 1100, 140, t + 0.4) + C.duna(-500, 1800, 300) + C.duna(1800, 2000, 340));
+  s += chao(cam, [[0, '#F3EBD7'], [1, '#E5D9BF']]);
+  s += L(cam, 6, C.lagoa(-900, 80, 1300, 220, t + 0.8) + C.duna(400, 1500, 280));
+  // lagoa principal à direita do personagem
+  s += L(cam, 0.8, C.lagoa(620, 90, 900, 180, t));
+  // protagonista: braços abertos no topo da duna, depois corre e salta na lagoa
+  const corre = prog(t, 69.2, 70.2), salto = prog(t, 69.9, 70.7);
+  const x = lerp(-60, 520, E.io(corre)), y = -Math.sin(Math.PI * salto) * 130 + (salto > 0.95 ? 40 : 0);
+  let pers;
+  if (salto < 0.97) {
+    const pose = idle(t, 3, { brow: 'feliz', boca: 'sorriso', abre: 1, bE: { o: corre > 0 ? 160 : 120, c: 10 }, bD: { o: corre > 0 ? 160 : 120, c: 10 }, maoE: 'aberta', maoD: 'aberta',
+      liftE: corre > 0 && corre < 1 ? Math.max(0, Math.sin(t * 18)) * 14 : salto > 0 ? 18 : 0, liftD: corre > 0 && corre < 1 ? Math.max(0, -Math.sin(t * 18)) * 14 : salto > 0 ? 10 : 0, pulo: -y });
+    pers = pessoa(B.VOCE, pose, x, { tag: 'MARANHÃO', tagCor: '#E2463C', sombra: salto === 0 });
+  } else pers = '';
+  s += L(cam, 0, `<path d="M-900 0Q-300 -40 200 0Z" fill="#FBF6EA"/>` + pers);
+  if (salto > 0.9) { const sk = prog(t, 70.6, 71.5); for (let i = 0; i < 12; i++) { const a = rad(-170 + i * 14); s += L(cam, 0.8, circ(560 + Math.cos(a) * 120 * sk, 60 + Math.sin(a) * 160 * sk + sk * sk * 120, 12 * (1 - sk) + 3, '#CFF6F5', 2)); }
+    s += L(cam, 0.8, elip(560, 80, 90 * (0.5 + sk), 22 * (0.5 + sk), 'none', 4, `opacity="${f(1 - sk)}"`)); }
+  const lbl = prog(t, 63.4, 63.8);
+  s += g(`translate(540 ${f(470)}) scale(${f(E.back(lbl))})`, C.etiqueta(0, 0, 'LENÇÓIS MARANHENSES', { tam: 46, cor: '#1F7A8C', borda: '#BFF3F0' }));
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S14 · 71,60–78,40 · história: franceses e portugueses
+cena(71.6, 78.4, 'fade', t => {
+  const cam = cam0(kf(t, [[71.6, 20], [78.4, -10, 'sine']]), 1760, 3.1);
+  let s = ceu([[0, '#E9D3A6'], [1, '#F5E8C9']]);
+  const hy = tela(cam, 500, P(0, 0)).y;
+  s += C.mar(0, W, hy - 4, 300, t, { cor: '#6F8E8A', claro: '#9DB4A8', espuma: '#F4EBD6' });
+  const nauFr = kf(t, [[71.6, 1100], [73.2, 250, 'out']]), nauPt = kf(t, [[75.3, 1300], [77.0, 520, 'out']]);
+  s += L(cam, 10, C.nau(nauFr, -10, t, 'fr', 0.8) + (t > 75.3 ? C.nau(nauPt, 20, t + 1, 'pt', 0.85) : ''));
+  s += `<rect x="0" y="${f(hy + 300)}" width="${W}" height="${H}" fill="#DCC48F"/>`;
+  s += L(cam, 3, C.palmeira(-700, 760, t, { seed: 41, cor: '#6E8F55', tronco: '#8E7452' }) + C.palmeira(-480, 640, t, { seed: 42, cor: '#6E8F55', tronco: '#8E7452' }) + C.arbusto(-300, 1.3, '#6E8F55'));
+  // mastro com a bandeira: francesa sobe, depois troca pela portuguesa
+  const sobeFr = prog(t, 73.6, 74.3), troca = prog(t, 76.5, 77.4);
+  let mastro = tubo([P(0, 0), P(0, -420)], 7, '#5E3B22', 2);
+  const yb = t < 76.5 ? lerp(-200, -420, E.out(sobeFr)) : lerp(-420, -200, E.in(prog(troca, 0, 0.5)));
+  if (troca < 0.5) mastro += g(tr(0, yb), C.bandeiraHist('fr', t, 0.7).replace(/<path d="M0 -8L0 260"[^>]*\/>/, ''));
+  else mastro += g(tr(0, lerp(-200, -420, E.out(prog(troca, 0.5, 1)))), C.bandeiraHist('pt', t, 0.7));
+  s += L(cam, 0.4, g(tr(25, 0), mastro));
+  const fr = idle(t, 21, { brow: 'feliz', boca: 'sorriso', bD: { o: 150, c: 10 }, maoD: 'aberta', look: { x: 0.6, y: -0.6 } });
+  const frX = t < 75.6 ? -70 : lerp(-70, -240, E.io(prog(t, 75.6, 76.6)));
+  s += L(cam, 0, pessoa(B.FRANCES, fr, frX));
+  if (t > 75.6) { const pt = idle(t, 22, { brow: 'desconfiado', boca: 'leve', bE: { o: lerp(12, 120, prog(t, 76.4, 76.8)), c: 30 }, maoE: 'aponta', look: { x: -0.7 } });
+    s += L(cam, 0, pessoa(B.PORTUGUES, pt, lerp(330, 115, E.out(prog(t, 75.6, 76.6))))); }
+  const l1 = prog(t, 74.3, 74.6), l2 = prog(t, 77.26, 77.6);
+  if (l1 > 0 && t < 76.4) s += g(`translate(540 470) scale(${f(E.back(l1))})`, C.etiqueta(0, 0, 'FRANCESES', { tam: 50, cor: '#2E58A6', borda: '#C8D8F5' }));
+  if (l2 > 0) s += g(`translate(540 470) scale(${f(E.back(l2))})`, C.etiqueta(0, 0, 'PORTUGUESES', { tam: 50, cor: '#A33A2E', borda: '#F5CFC8' }));
+  // papel antigo (sépia + textura)
+  s = `<g filter="url(#sepia)">${s}</g><defs><filter id="sepia"><feColorMatrix type="matrix" values=".75 .35 .1 0 0  .3 .7 .1 0 0  .2 .3 .5 0 0  0 0 0 1 0"/></filter></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#papel)" opacity=".5"/>` + C.brilhoRadial(540, 960, 1300, '#000', 0).replace('stop-opacity="0"/></radialGradient>', 'stop-opacity=".0"/></radialGradient>');
+  return s;
+});
+
+// ---------------- S15 · 78,40–86,30 · influências indígenas, africanas e europeias → cultura única
+cena(78.4, 86.3, 'flash', t => {
+  const cam = cam0(0, 1760, kf(t, [[78.4, 3.8], [86.3, 4.2, 'sine']]));
+  const une = prog(t, 83.6, 84.6), festa = prog(t, 84.4, 85.0);
+  let s = C.gradV([[0, festa > 0 ? '#2A1F5E' : '#F6E7C8'], [1, festa > 0 ? '#7A2F6A' : '#EFD3A0']], 0, 0, W, H);
+  if (festa > 0) for (let i = 0; i < 18; i++) { const a = rad(i * 20 + t * 25); s += `<path d="M540 760L${f(540 + Math.cos(a) * 1500)} ${f(760 + Math.sin(a) * 1500)}L${f(540 + Math.cos(a + 0.11) * 1500)} ${f(760 + Math.sin(a + 0.11) * 1500)}Z" fill="${['#E2463C', '#F4C430', '#2FA35A', '#2D7FD0'][i % 4]}" opacity="${f(0.35 * festa)}"/>`; }
+  s += chao(cam, [[0, festa > 0 ? '#3A2650' : '#D8B47A'], [1, festa > 0 ? '#24173A' : '#C49A5E']]);
+  // três medalhões
+  const itens = [
+    { t0: 80.76, nome: 'INDÍGENA', cor: '#E07A3A', x: 230, y: 560, icon: s2 => g(tr(0, 0, s2), cocar(t)) },
+    { t0: 81.82, nome: 'AFRICANA', cor: '#E3B23C', x: 540, y: 470, icon: s2 => g(tr(0, 0, s2), tambor(t)) },
+    { t0: 82.68, nome: 'EUROPEIA', cor: '#2D5DA8', x: 850, y: 560, icon: s2 => g(tr(0, 0, s2), azulejoIcon()) },
+  ];
+  for (const it of itens) {
+    const k = prog(t, it.t0, it.t0 + 0.35);
+    if (k <= 0) continue;
+    const x = lerp(it.x, 540, E.in(une)), y = lerp(it.y, 640, E.in(une)), sc = E.back(k) * (1 - une * 0.6);
+    if (une >= 1) continue;
+    s += g(`translate(${f(x)} ${f(y)}) scale(${f(sc)})`, circ(0, 0, 118, '#FFFFFF', 6) + circ(0, 0, 104, it.cor, 4) + it.icon(1) + C.etiqueta(0, 168, it.nome, { tam: 34, cor: it.cor }));
+  }
+  if (festa > 0) {
+    const sc = E.back(festa);
+    s += g(`translate(540 600) scale(${f(sc)})`, circ(0, 0, 190, '#FFFFFF', 7) + `<circle r="176" fill="url(#mosaico)" stroke="${OL}" stroke-width="5"/>` + g(tr(0, 120, 0.55), C.boi(t)) + C.etiqueta(0, 290, 'CULTURA ÚNICA', { tam: 54, cor: '#E2463C', borda: '#FFD9D0' }));
+    const r = rng(21); for (let i = 0; i < 40; i++) { const k = ((t - 84.4) * 0.6 + r()) % 1, x = r() * W, c = ['#E2463C', '#F4C430', '#2FA35A', '#2D7FD0', '#F08BB0'][i % 5];
+      s += `<rect x="${f(x + Math.sin(t * 3 + i) * 30)}" y="${f(-50 + k * 1500)}" width="14" height="22" fill="${c}" transform="rotate(${f(t * 200 + i * 40)} ${f(x)} ${f(-50 + k * 1500)})"/>`; }
+  }
+  const pose = idle(t, 3, { brow: 'feliz', boca: festa > 0 ? 'sorriso' : 'leve', abre: 0.9, look: { x: t < 81.6 ? -0.7 : t < 82.5 ? 0 : t < 83.5 ? 0.7 : 0, y: -0.9 },
+    bE: { o: festa > 0 ? 150 : 14, c: festa > 0 ? 20 : -10 }, bD: { o: festa > 0 ? 150 : 14, c: festa > 0 ? 20 : -10 }, maoE: festa > 0 ? 'aberta' : 'relax', maoD: festa > 0 ? 'aberta' : 'relax', pulo: festa > 0 ? Math.max(0, Math.sin(t * 8)) * 6 : 0 });
+  s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+  return s + `<defs><pattern id="mosaico" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#F4F1EA"/><path d="M30 4L56 30L30 56L4 30Z" fill="#2D5DA8"/><circle cx="30" cy="30" r="9" fill="#F4C430"/><path d="M0 0h12L0 12ZM60 0h-12L60 12ZM0 60h12L0 48ZM60 60h-12L60 48Z" fill="#E2463C"/></pattern></defs>` + hud('MARANHÃO', 1);
+});
+function cocar(t) {   // cocar de penas (artesanato) — objeto, não pessoa
+  let s = '';
+  for (let i = 0; i < 9; i++) { const a = rad(-160 + i * 17.5), c = ['#E2463C', '#F4C430', '#2FA35A'][i % 3];
+    s += g(`rotate(${f(a * 180 / Math.PI + 90)})`, forma(`M0 10C-14 -20 -12 -60 0 -78C12 -60 14 -20 0 10Z`, c, 2.4) + `<path d="M0 6V-70" stroke="${OL}" stroke-width="1.6"/>`); }
+  return g('translate(0 26)', s + forma(`M-56 6Q0 -20 56 6V26Q0 4 -56 26Z`, '#8C5A35', 2.4) + [...Array(5)].map((_, i) => circ(-36 + i * 18, 14, 4, '#F4F1EA', 1.2)).join(''));
+}
+function tambor(t) {   // tambor de crioula
+  const b = Math.abs(Math.sin(t * 9)) * 3;
+  return forma(`M-40 -70H40L30 70H-30Z`, '#8C5A35', 3) + elip(0, -70, 40, 12, '#F1E2C4', 3) + `<path d="M-38 -56L28 60M38 -56L-28 60" stroke="#E2463C" stroke-width="5"/>` +
+    [-1, 1].map(sd => tubo([P(sd * 30, -120 - b), P(sd * 8, -80)], 6, '#6B4428', 2)).join('');
+}
+function azulejoIcon() {
+  let s = '';
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) s += g(tr(-40 + i * 80, -40 + j * 80), forma(`M-38 -38H38V38H-38Z`, '#F4F1EA', 2.4) + forma(`M0 -30L30 0L0 30L-30 0Z`, '#2D5DA8', 1.6) + circ(0, 0, 8, '#F4F1EA', 1.2));
+  return s;
+}
+
+// ---------------- S16 · 86,30–89,75 · "E aí, você trocaria seu estado pelo Maranhão?"
+cena(86.3, 89.75, 'corte', t => {
+  const cam = cam0(0, 1800, kf(t, [[86.3, 5.4], [89.75, 6.0, 'sine']]));
+  let s = C.gradV([[0, '#FFE08A'], [1, '#F6B84B']], 0, 0, W, H);
+  // balança: SEU ESTADO x MARANHÃO
+  const tilt = Math.sin(t * 2.2) * 9;
+  let bal = tubo([P(0, 0), P(0, -120)], 6, '#6B7079', 2) + g(`translate(0 -120) rotate(${f(tilt)})`, tubo([P(-150, 0), P(150, 0)], 6, '#6B7079', 2) +
+    [-1, 1].map(sd => g(`translate(${sd * 150} 0) rotate(${f(-tilt)})`, `<path d="M0 0L-40 70M0 0L40 70" stroke="#6B7079" stroke-width="3"/>` + forma(`M-55 70H55Q40 92 0 92Q-40 92 -55 70Z`, '#B8BEC6', 2) +
+      C.etiqueta(0, 64, sd < 0 ? 'SEU ESTADO' : 'MARANHÃO', { tam: 16, cor: sd < 0 ? '#2D7FD0' : '#E2463C' }))).join(''));
+  s += g(`translate(540 690) scale(1.6)`, bal);
+  const olha = prog(t, 87.3, 87.6);
+  const pose = idle(t, 3, { brow: olha > 0.5 ? 'desconfiado' : 'pensando', boca: olha > 0.5 ? 'leve' : 'reta', look: { x: lerp(0.7, 0, olha), y: lerp(-0.8, 0, olha) },
+    bD: { o: 25, c: -150 }, maoD: 'punho', bE: { o: 30, c: -70 }, maoE: 'punho', headRot: lerp(5, -3, olha) });
+  s += L(cam, 0, g(tr(0, 0), B.boneco(B.VOCE, pose).svg));
+  return s + hud('MARANHÃO', 1);
+});
+
+// ---------------- S17 · 89,75–95,20 · CTA: "Comente onde nasceu e siga o perfil, porque seu estado pode ser o próximo!"
+cena(89.75, 95.2, 'whip', t => {
+  const cam = cam0(0, 1760, 4.0);
+  let s = C.gradV([[0, '#2D7FD0'], [1, '#62B4F0']], 0, 0, W, H);
+  // mapa ao fundo com pins pulsando ("seu estado pode ser o próximo")
+  const mk = prog(t, 92.4, 93.0);
+  let m = C.mapaBrasil(15, { outros: 1, destaque: 1, corBR: '#7CC68A' });
+  if (mk > 0) for (const [lo, la, i] of [[-51, -14, 0], [-43, -20, 1], [-60, -10, 2], [-38, -8, 3], [-52, -28, 4], [-64, -4, 5]]) {
+    const p = C.geo(lo, la, 15), k = E.bounce(prog(t, 92.5 + i * 0.12, 92.9 + i * 0.12));
+    if (k > 0) m += g(tr(p.x, p.y - (1 - k) * 80, 1.1), C.pin(0, 0, 1, ['#E2463C', '#F4C430', '#2FA35A', '#F08BB0', '#7A4FA0', '#FF8A3D'][i]) + C.txt(0, -40, '?', 26, OL));
+  }
+  s += g(`translate(540 ${f(kf(t, [[89.75, 1400], [90.3, 730, 'out']]))}) scale(0.85)`, `<g opacity=".95">${m}</g>`);
+  if (mk > 0) s += g(`translate(540 470) scale(${f(E.back(prog(t, 93.6, 94.0)))})`, C.etiqueta(0, 0, 'PRÓXIMO?', { tam: 64, cor: '#E2463C', borda: '#FFD9D0' }));
+  // balão de comentário e botão seguir (genéricos)
+  const some = 1 - prog(t, 92.3, 92.6), ck = prog(t, 89.9, 90.25) * some, sk = prog(t, 91.3, 91.6) * some, aperta = prog(t, 91.6, 91.8);
+  if (ck > 0) s += g(`translate(250 560) scale(${f(E.back(ck))})`, forma(`M-120 -70H120V50H-30L-70 90V50H-120Z`, '#FFFFFF', 6) + [0, 1, 2].map(i => circ(-50 + i * 50, -10 - Math.max(0, Math.sin(t * 8 - i)) * 8, 12, '#2D7FD0', 0)).join(''));
+  if (sk > 0) s += g(`translate(810 560) scale(${f(E.back(sk) * (1 - Math.sin(Math.PI * aperta) * 0.12))})`, forma(`M-150 -55H150V55H-150Z`, aperta > 0.5 ? '#2FA35A' : '#E2463C', 6).replace('stroke-linejoin="round"', 'stroke-linejoin="round" rx="20"') + C.txt(0, 22, aperta > 0.5 ? '✓ SEGUINDO' : '+ SEGUIR', 56, '#FFF'));
+  const pose = idle(t, 3, { brow: 'feliz', boca: 'sorriso', abre: 0.8,
+    bE: { o: ck > 0 && t < 91.2 ? 140 : 14, c: ck > 0 && t < 91.2 ? 10 : -10 }, maoE: t < 91.2 ? 'aponta' : 'relax',
+    bD: { o: t > 91.2 && t < 92.3 ? 140 : t >= 93.9 ? 150 + Math.sin(t * 9) * 15 : 14, c: t > 91.2 ? 10 : -10 }, maoD: t > 91.2 && t < 92.3 ? 'aponta' : t >= 93.9 ? 'aberta' : 'relax',
+    look: { x: t < 91.2 ? -0.7 : t < 92.3 ? 0.7 : 0, y: t < 92.3 ? -0.8 : 0 }, virar: t < 91.2 ? -0.2 : t < 92.3 ? 0.2 : 0 });
+  s += L(cam, 0, pessoa(B.VOCE, pose, 0, { tag: 'MARANHÃO', tagCor: '#E2463C' }));
+  return s + hud(t > 92.4 ? 'SEU ESTADO?' : 'MARANHÃO', 1, t > 92.4 ? '#FFFFFF' : '#FFD23F');
+});
+
+export const CENAS = S;
+export const DURACAO = 95.2;
