@@ -40,3 +40,25 @@
 - Reenquadramento geral: personagens ~700 px, rostos acima da faixa de legenda.
 - Ajustes de posição: termômetro, placa São Luís, neon, quadro de renda, close de salário, panorama, cena histórica, CTA.
 - Validação `--validar`: locomoção 0 px de deslizamento, extensão máx. 96,3 %, 0 joelhos invertidos.
+
+## Revisão v2 — refinamento cinematográfico (2026-12-14)
+- Novo módulo `cenas/ambiente.js`:
+  - Luz: raios volumétricos, gradação de cor por cena, névoa, filtros de luz (noite, fogo).
+  - Profundidade: desfoque de profundidade em três níveis.
+  - Atmosfera: partículas (poeira, brasas, areia ao vento, chuva), bokeh, estrelas, lua, fogos.
+  - Vida no cenário: pássaros, gaivotas, pombos, galinhas, gato, cachorro, capim e árvores ao vento, varal, fios com passarinhos, multidão dançando.
+  - Objetos de cena: vasos, floreiras, lampiões, cerca, cortinas, tapete, prateleiras, ventilador, poças, pedrinhas.
+- Câmera na mão sutil e determinística em todas as cenas (`cam0` com deriva por `wob`).
+- Texturas globais definidas (`#textura` de reboco, que antes era referenciado sem existir, `#txAreia`, `#txMadeira`). Casas ganharam telhas e reboco no modelo mestre.
+- Correção de ordem de desenho: objetos de 1–3 m de profundidade (cerca, animais, vasos, fachada da loja, casa da família) agora são desenhados depois do plano do chão e pousam na própria linha de chão.
+- Cenas reconstruídas ou enriquecidas: todas as 17. Destaques:
+  - S1/S16: sala completa, reutilizada desfocada no fechamento para dar continuidade.
+  - S2: quadro de cortiça e rota do pin.
+  - S4: festa noturna com fogueira e brasas.
+  - S5: cozinha com azulejos.
+  - S9: sala do quadro de renda.
+  - S10: loja com toldo, close com bokeh, rua de terra com cerca e galinhas.
+  - S11: rua noturna com cone de luz, viela com reflexos da sirene.
+  - S12: pesca ao entardecer com reflexo do sol.
+  - S15: palco com chita.
+- Personagens, narração, legendas, trilha e SFX inalterados. Validação (`--validar`): 0 erros de locomoção e escala.

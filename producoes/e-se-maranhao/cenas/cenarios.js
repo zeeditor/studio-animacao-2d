@@ -111,7 +111,14 @@ export function casaSimples(x, w, { cor = '#E9A96B', telhado = '#A8483A', h = 30
   const x0 = x - w / 2;
   let s = cel(`M${f(x0)} 0V${-h}H${f(x0 + w)}V0Z`, cor, shade(cor, -0.18), { lx: -10, ly: 0, ow: OW });
   if (reboco) for (const [a, b, c] of [[0.15, -0.55, 40], [0.7, -0.3, 55], [0.45, -0.8, 30]]) s += `<path d="M${f(x0 + a * w)} ${f(b * h)}h${c}l-8 14h${-c + 14}z" fill="#B88B67" opacity=".7"/>`;
-  s += forma(`M${f(x0 - 25)} ${-h + 4}L${f(x)} ${-h - 110}L${f(x0 + w + 25)} ${-h + 4}Z`, telhado, OW);
+  s += `<rect x="${f(x0)}" y="${-h}" width="${f(w)}" height="${h}" fill="url(#textura)"/>` + `<path d="M${f(x0)} -16H${f(x0 + w)}" stroke="${shade(cor, -0.3)}" stroke-width="10" opacity=".35"/>`;
+  const tel = `M${f(x0 - 25)} ${-h + 4}L${f(x)} ${-h - 110}L${f(x0 + w + 25)} ${-h + 4}Z`, ct = uid('tl');
+  s += cel(tel, telhado, shade(telhado, -0.2), { lx: 18, ly: 0, ow: OW });
+  let telhas = '';
+  for (let i = 1; i < 6; i++) { const yy = -h - 110 + i * 22, k = i * 22 / 114, xa = x - (w / 2 + 25) * k, xb = x + (w / 2 + 25) * k;
+    telhas += `M${f(xa)} ${yy}`; for (let xx = xa; xx < xb - 10; xx += 22) telhas += `q11 7 22 0`; }
+  s += `<clipPath id="${ct}"><path d="${tel}"/></clipPath><path d="${telhas}" clip-path="url(#${ct})" fill="none" stroke="${shade(telhado, -0.35)}" stroke-width="2.2" opacity=".7"/>`;
+  s += `<path d="M${f(x0 - 25)} ${-h + 4}H${f(x0 + w + 25)}" stroke="${OL}" stroke-width="3"/>` + `<rect x="${f(x0)}" y="${-h + 4}" width="${f(w)}" height="14" fill="#1c1720" opacity=".18"/>`;
   if (comPorta) s += forma(`M${f(x0 + w * 0.22 - 45)} 0V-210H${f(x0 + w * 0.22 + 45)}V0Z`, shade(cor, -0.45), OW) + circ(x0 + w * 0.22 + 28, -105, 3, '#E8C15A', 1);
   if (janela) { const jx = x0 + w * 0.68; s += forma(`M${f(jx - 50)} -105V-215H${f(jx + 50)}V-105Z`, '#5E7F95', OW) + `<path d="M${f(jx)} -105V-215M${f(jx - 50)} -160H${f(jx + 50)}" stroke="${OL}" stroke-width="2"/>`; }
   return s;
@@ -133,9 +140,11 @@ export function predio(x, w, h, t = 0, { cor = '#5C7FA6', vidro = '#A9D3F0', noi
   let s = cel(`M${f(x0)} 0V${-h}H${f(x0 + w)}V0Z`, cor, shade(cor, -0.2), { lx: -14, ly: 0, ow: OW });
   const cols = Math.max(2, Math.round(w / 55)), rows = Math.round(h / 300);
   for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
-    const on = noite ? r() < luz : true;
+    let on = noite ? r() < luz : true; const vira = r();
+    if (noite && vira < 0.1 && Math.sin(t * 0.9 + i * 3 + j * 5) > 0.3) on = !on;
     const c = noite ? (on ? '#FFD97A' : '#2B3550') : vidro;
     s += `<rect x="${f(x0 + 12 + j * (w - 24) / cols)}" y="${f(-h + 30 + i * 300)}" width="${f((w - 24) / cols - 12)}" height="200" fill="${c}" opacity="${noite && on ? 0.95 : 1}"/>`;
+    if (!noite) s += `<path d="M${f(x0 + 16 + j * (w - 24) / cols)} ${f(-h + 40 + i * 300)}l40 0l-40 60z" fill="#FFFFFF" opacity=".35"/>`;
   }
   return s;
 }

@@ -5,6 +5,7 @@ import { resetUid, clamp, E, f, rng } from './util.js';
 import { CENAS, DURACAO, CAMINHADAS, MUNDO } from './cenas.js';
 import { BLOCOS } from './legendas.js';
 import * as B from './boneco.js';
+import { DEFS_AMB, setT } from './ambiente.js';
 
 const palco = document.getElementById('palco'), leg = document.getElementById('leg'), grao = document.getElementById('grao');
 const TR = 0.32;   // duração das transições
@@ -13,6 +14,7 @@ const DEFS = `<defs><pattern id="papel" width="240" height="240" patternUnits="u
   `</pattern><filter id="whip" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="40 0"/></filter></defs>`;
 
 function desenha(t) {
+  setT(t);
   const i = CENAS.findIndex(c => t >= c.ini && t < c.fim);
   const c = CENAS[i < 0 ? CENAS.length - 1 : i];
   const lt = t - c.ini, prev = CENAS[(i < 0 ? CENAS.length - 1 : i) - 1];
@@ -29,7 +31,7 @@ function desenha(t) {
   if (c.entrada === 'puff' && lt < 0.25) s += `<rect width="1080" height="1920" fill="#FFFFFF" opacity="${f(0.7 * (1 - lt / 0.25))}"/>`;
   // fade final
   if (t > DURACAO - 0.5) s += `<rect width="1080" height="1920" fill="#000" opacity="${f(clamp((t - (DURACAO - 0.5)) / 0.5) * 0.9)}"/>`;
-  return DEFS + s;
+  return DEFS + DEFS_AMB + s;
 }
 
 let blocoAtual = null;
