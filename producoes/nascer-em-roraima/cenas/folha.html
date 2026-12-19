@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#e9dcc0}</style></head><body>
+<svg id="s" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+import { pessoa, FICHAS, EXP, bebe, figurante } from './personagem.js';
+import { registrarCena, pronto } from '/lib/web/cena.js';
+const el = document.getElementById('s');
+registrarCena({ duration: 1, seek: t => {
+  let o = '<rect width="1080" height="1920" fill="#e9dcc0"/>';
+  const L = [['garoto',150,'neutro'],['mae',400,'sorriso'],['pai',660,'neutro'],['amiga',900,'feliz']];
+  for (const [k,x,e] of L) o += pessoa(FICHAS[k], {x, y: 860, s: 1, exp: EXP[e], armL:{a:20,e:10}, armR:{a:150,e:30,mao:'aberta'}}, t);
+  const M = [['menino_ve',150,'curioso'],['mae_ve',400,'preocupado'],['anciao',660,'triste']];
+  for (const [k,x,e] of M) o += pessoa(FICHAS[k], {x, y: 1700, s: 1, exp: EXP[e]}, t);
+  o += bebe(900, 1500, 1.2, {});
+  el.innerHTML = o;
+}});
+pronto();
+</script></body></html>
