@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(../assets/fontes/Anton-Regular.ttf)}
+html,body{margin:0;background:#222}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import { PERS, desenhar, geo, poseCaminhada } from './personagem.js';
+import { criarPassos, passosRegulares } from '/lib/web/locomocao.js';
+import { textoC } from './util.js';
+await document.fonts.load('40px Anton');
+const c = document.getElementById('c').getContext('2d');
+c.fillStyle = '#efe3c8'; c.fillRect(0, 0, 1080, 1920);
+c.fillStyle = '#d9c9a5'; c.fillRect(0, 700, 1080, 30);
+const exprs = [{}, { boca: 'sorriso', sob: 0.2 }, { boca: 'risada', sobY: .1 }, { boca: 'triste', sob: .8 }, { boca: 'o', olhoS: 1.15, sobY: .15, pupila: .8 }, { boca: 'ondulada', sob: -.6, suor: 1, corado: 1 }];
+desenhar(c, PERS.pai, { x: 200, y: 700, bracos: { D: { a: 2.5, b: 0.4 } }, expr: { boca: 'sorriso' } });
+desenhar(c, PERS.mae, { x: 520, y: 700, bracos: { E: { a: 0.5, b: 1.6 } }, expr: { boca: 'sorriso' }, olhar: { x: -.6, y: 0 } });
+desenhar(c, PERS.davi, { x: 850, y: 700, bracos: { E: { a: 2.6, b: -1.9 } }, expr: { boca: 'aberta', sobY: .1 }, olhar: { x: .5, y: -.4 } });
+exprs.forEach((e, i) => { c.save(); c.translate(110 + i * 172, 950); c.scale(.85, .85); const g = geo(PERS.davi);
+  desenhar(c, PERS.davi, { x: 0, y: g.cabecaC + 40 - 316 + 316, expr: e, t: 1 }); c.restore(); });
+// tira de caminhada
+const d = PERS.davi, g = geo(d), L = 76, T = 0.42;
+const passos = passosRegulares({ inicio: 0, comprimento: L, periodo: T, t0: 0, de: -3, ate: 12, pes: ['N', 'F'] });
+const pes = criarPassos(passos, g.peGeo, { balanco: T * 0.8, saida: 0.12, angSaida: 0.5, elevacao: 22, frente: 1 });
+for (let i = 0; i < 8; i++) { const t = 1 + i * T * 2 / 8; const w = poseCaminhada(d, pes, t, { x0: 0, L, T, t0: 0 });
+  c.save(); c.translate(70 + i * 128 - w.qx, 1500); c.scale(.8, .8);
+  desenhar(c, d, { x: 0, y: 0, frente: 1, pernas: w.pernas, bracos: { E: { a: -0.35 * w.swing * -1, b: .3 }, D: { a: 0.35 * w.swing, b: .3 } }, t }); c.restore(); }
+for (const [k, n] of [['pai', 200], ['mae', 520], ['davi', 850]]) textoC(c, PERS[k].nome.toUpperCase(), n, 790, { tam: 50 });
+window.__pronto = true; window.__cena = { width: 1080, height: 1920, fps: 30, duration: 1, seek() {} };
+</script></body></html>

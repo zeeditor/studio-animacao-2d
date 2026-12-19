@@ -1,0 +1,1892 @@
+[
+{
+"palavras": [
+{
+"inicio": 0.0,
+"fim": 0.14,
+"texto": "E",
+"cor": null
+},
+{
+"inicio": 0.14,
+"fim": 0.32,
+"texto": "se",
+"cor": null
+},
+{
+"inicio": 0.32,
+"fim": 0.64,
+"texto": "você",
+"cor": null
+},
+{
+"inicio": 0.64,
+"fim": 1.08,
+"texto": "nascesse",
+"cor": null
+}
+],
+"inicio": 0.0,
+"fim": 1.04,
+"texto": "E se você nascesse"
+},
+{
+"palavras": [
+{
+"inicio": 1.08,
+"fim": 1.26,
+"texto": "no",
+"cor": null
+},
+{
+"inicio": 1.26,
+"fim": 1.66,
+"texto": "Mato",
+"cor": "am"
+},
+{
+"inicio": 1.66,
+"fim": 2.34,
+"texto": "Grosso,",
+"cor": "am"
+}
+],
+"inicio": 1.04,
+"fim": 2.46,
+"texto": "no Mato Grosso,"
+},
+{
+"palavras": [
+{
+"inicio": 2.5,
+"fim": 2.64,
+"texto": "como",
+"cor": null
+},
+{
+"inicio": 2.64,
+"fim": 3.04,
+"texto": "seria",
+"cor": null
+},
+{
+"inicio": 3.04,
+"fim": 3.16,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 3.16,
+"fim": 3.3,
+"texto": "sua",
+"cor": null
+},
+{
+"inicio": 3.3,
+"fim": 3.58,
+"texto": "vida?",
+"cor": "am"
+}
+],
+"inicio": 2.46,
+"fim": 3.93,
+"texto": "como seria a sua vida?"
+},
+{
+"palavras": [
+{
+"inicio": 4.14,
+"fim": 4.46,
+"texto": "Logo",
+"cor": null
+},
+{
+"inicio": 4.46,
+"fim": 4.7,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 4.7,
+"fim": 4.98,
+"texto": "cara,",
+"cor": null
+}
+],
+"inicio": 4.1,
+"fim": 5.2,
+"texto": "Logo de cara,"
+},
+{
+"palavras": [
+{
+"inicio": 5.24,
+"fim": 5.4,
+"texto": "você",
+"cor": null
+},
+{
+"inicio": 5.4,
+"fim": 5.62,
+"texto": "teria",
+"cor": null
+},
+{
+"inicio": 5.62,
+"fim": 5.86,
+"texto": "que",
+"cor": null
+},
+{
+"inicio": 5.86,
+"fim": 6.2,
+"texto": "aprender",
+"cor": null
+}
+],
+"inicio": 5.2,
+"fim": 6.16,
+"texto": "você teria que aprender"
+},
+{
+"palavras": [
+{
+"inicio": 6.2,
+"fim": 6.48,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 6.48,
+"fim": 6.9,
+"texto": "conviver",
+"cor": null
+},
+{
+"inicio": 6.9,
+"fim": 7.12,
+"texto": "com",
+"cor": null
+},
+{
+"inicio": 7.12,
+"fim": 7.24,
+"texto": "o",
+"cor": null
+},
+{
+"inicio": 7.24,
+"fim": 7.5,
+"texto": "calor",
+"cor": "vm"
+},
+{
+"inicio": 7.5,
+"fim": 8.5,
+"texto": "intenso,",
+"cor": "vm"
+}
+],
+"inicio": 6.16,
+"fim": 8.58,
+"texto": "a conviver com o calor intenso,"
+},
+{
+"palavras": [
+{
+"inicio": 8.62,
+"fim": 9.38,
+"texto": "principalmente",
+"cor": null
+},
+{
+"inicio": 9.38,
+"fim": 9.58,
+"texto": "em",
+"cor": null
+},
+{
+"inicio": 9.58,
+"fim": 10.18,
+"texto": "Cuiabá,",
+"cor": "am"
+}
+],
+"inicio": 8.58,
+"fim": 10.3,
+"texto": "principalmente em Cuiabá,"
+},
+{
+"palavras": [
+{
+"inicio": 10.34,
+"fim": 10.48,
+"texto": "onde",
+"cor": null
+},
+{
+"inicio": 10.48,
+"fim": 10.72,
+"texto": "as",
+"cor": null
+},
+{
+"inicio": 10.72,
+"fim": 11.36,
+"texto": "temperaturas",
+"cor": null
+},
+{
+"inicio": 11.36,
+"fim": 11.68,
+"texto": "podem",
+"cor": null
+}
+],
+"inicio": 10.3,
+"fim": 11.64,
+"texto": "onde as temperaturas podem"
+},
+{
+"palavras": [
+{
+"inicio": 11.68,
+"fim": 12.42,
+"texto": "ultrapassar",
+"cor": null
+},
+{
+"inicio": 12.42,
+"fim": 12.64,
+"texto": "os",
+"cor": null
+},
+{
+"inicio": 12.64,
+"fim": 13.14,
+"texto": "40",
+"cor": "vm"
+},
+{
+"inicio": 13.14,
+"fim": 13.94,
+"texto": "graus.",
+"cor": "vm"
+}
+],
+"inicio": 11.64,
+"fim": 13.98,
+"texto": "ultrapassar os 40 graus."
+},
+{
+"palavras": [
+{
+"inicio": 14.02,
+"fim": 14.34,
+"texto": "Você",
+"cor": null
+},
+{
+"inicio": 14.34,
+"fim": 14.84,
+"texto": "nasceria",
+"cor": null
+},
+{
+"inicio": 14.84,
+"fim": 14.98,
+"texto": "no",
+"cor": null
+},
+{
+"inicio": 14.98,
+"fim": 15.64,
+"texto": "terceiro",
+"cor": "am"
+}
+],
+"inicio": 13.98,
+"fim": 15.6,
+"texto": "Você nasceria no terceiro"
+},
+{
+"palavras": [
+{
+"inicio": 15.64,
+"fim": 16.08,
+"texto": "maior",
+"cor": "am"
+},
+{
+"inicio": 16.08,
+"fim": 16.46,
+"texto": "estado",
+"cor": null
+},
+{
+"inicio": 16.46,
+"fim": 16.66,
+"texto": "do",
+"cor": null
+},
+{
+"inicio": 16.66,
+"fim": 17.06,
+"texto": "Brasil,",
+"cor": null
+}
+],
+"inicio": 15.6,
+"fim": 17.4,
+"texto": "maior estado do Brasil,"
+},
+{
+"palavras": [
+{
+"inicio": 17.44,
+"fim": 17.58,
+"texto": "em",
+"cor": null
+},
+{
+"inicio": 17.58,
+"fim": 17.74,
+"texto": "uma",
+"cor": null
+},
+{
+"inicio": 17.74,
+"fim": 18.1,
+"texto": "região",
+"cor": null
+},
+{
+"inicio": 18.1,
+"fim": 18.44,
+"texto": "onde",
+"cor": null
+},
+{
+"inicio": 18.44,
+"fim": 18.64,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 18.64,
+"fim": 19.14,
+"texto": "Amazônia,",
+"cor": "vd"
+}
+],
+"inicio": 17.4,
+"fim": 19.36,
+"texto": "em uma região onde a Amazônia,"
+},
+{
+"palavras": [
+{
+"inicio": 19.4,
+"fim": 19.62,
+"texto": "o",
+"cor": null
+},
+{
+"inicio": 19.62,
+"fim": 20.04,
+"texto": "Cerrado",
+"cor": "am"
+},
+{
+"inicio": 20.04,
+"fim": 20.26,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 20.26,
+"fim": 20.48,
+"texto": "o",
+"cor": null
+},
+{
+"inicio": 20.48,
+"fim": 20.96,
+"texto": "Pantanal",
+"cor": "ci"
+}
+],
+"inicio": 19.36,
+"fim": 20.92,
+"texto": "o Cerrado e o Pantanal"
+},
+{
+"palavras": [
+{
+"inicio": 20.96,
+"fim": 21.38,
+"texto": "se",
+"cor": null
+},
+{
+"inicio": 21.38,
+"fim": 21.98,
+"texto": "encontram.",
+"cor": null
+}
+],
+"inicio": 20.92,
+"fim": 22.18,
+"texto": "se encontram."
+},
+{
+"palavras": [
+{
+"inicio": 22.22,
+"fim": 22.7,
+"texto": "Dependendo",
+"cor": null
+},
+{
+"inicio": 22.7,
+"fim": 22.86,
+"texto": "da",
+"cor": null
+},
+{
+"inicio": 22.86,
+"fim": 23.3,
+"texto": "cidade",
+"cor": null
+}
+],
+"inicio": 22.18,
+"fim": 23.26,
+"texto": "Dependendo da cidade"
+},
+{
+"palavras": [
+{
+"inicio": 23.3,
+"fim": 23.62,
+"texto": "onde",
+"cor": null
+},
+{
+"inicio": 23.62,
+"fim": 24.32,
+"texto": "crescesse,",
+"cor": null
+}
+],
+"inicio": 23.26,
+"fim": 24.46,
+"texto": "onde crescesse,"
+},
+{
+"palavras": [
+{
+"inicio": 24.5,
+"fim": 24.6,
+"texto": "sua",
+"cor": null
+},
+{
+"inicio": 24.6,
+"fim": 25.0,
+"texto": "família",
+"cor": "am"
+},
+{
+"inicio": 25.0,
+"fim": 25.42,
+"texto": "poderia",
+"cor": null
+},
+{
+"inicio": 25.42,
+"fim": 25.98,
+"texto": "trabalhar",
+"cor": null
+}
+],
+"inicio": 24.46,
+"fim": 25.94,
+"texto": "sua família poderia trabalhar"
+},
+{
+"palavras": [
+{
+"inicio": 25.98,
+"fim": 26.86,
+"texto": "diretamente",
+"cor": null
+},
+{
+"inicio": 26.86,
+"fim": 27.1,
+"texto": "com",
+"cor": null
+},
+{
+"inicio": 27.1,
+"fim": 27.3,
+"texto": "o",
+"cor": null
+},
+{
+"inicio": 27.3,
+"fim": 28.16,
+"texto": "agronegócio,",
+"cor": "am"
+}
+],
+"inicio": 25.94,
+"fim": 28.12,
+"texto": "diretamente com o agronegócio,"
+},
+{
+"palavras": [
+{
+"inicio": 28.16,
+"fim": 28.44,
+"texto": "já",
+"cor": null
+},
+{
+"inicio": 28.44,
+"fim": 28.54,
+"texto": "que",
+"cor": null
+},
+{
+"inicio": 28.54,
+"fim": 28.74,
+"texto": "o",
+"cor": null
+},
+{
+"inicio": 28.74,
+"fim": 29.04,
+"texto": "estado",
+"cor": null
+},
+{
+"inicio": 29.04,
+"fim": 29.3,
+"texto": "é",
+"cor": null
+},
+{
+"inicio": 29.3,
+"fim": 29.46,
+"texto": "um",
+"cor": null
+},
+{
+"inicio": 29.46,
+"fim": 29.66,
+"texto": "dos",
+"cor": null
+}
+],
+"inicio": 28.12,
+"fim": 29.62,
+"texto": "já que o estado é um dos"
+},
+{
+"palavras": [
+{
+"inicio": 29.66,
+"fim": 30.3,
+"texto": "maiores",
+"cor": null
+},
+{
+"inicio": 30.3,
+"fim": 30.84,
+"texto": "produtores",
+"cor": null
+},
+{
+"inicio": 30.84,
+"fim": 31.14,
+"texto": "de",
+"cor": null
+}
+],
+"inicio": 29.62,
+"fim": 31.1,
+"texto": "maiores produtores de"
+},
+{
+"palavras": [
+{
+"inicio": 31.14,
+"fim": 31.64,
+"texto": "soja,",
+"cor": "am"
+},
+{
+"inicio": 31.9,
+"fim": 32.24,
+"texto": "milho",
+"cor": "am"
+},
+{
+"inicio": 32.24,
+"fim": 32.46,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 32.46,
+"fim": 33.02,
+"texto": "algodão",
+"cor": "am"
+}
+],
+"inicio": 31.1,
+"fim": 32.98,
+"texto": "soja, milho e algodão"
+},
+{
+"palavras": [
+{
+"inicio": 33.02,
+"fim": 33.14,
+"texto": "do",
+"cor": null
+},
+{
+"inicio": 33.14,
+"fim": 33.58,
+"texto": "país.",
+"cor": null
+}
+],
+"inicio": 32.98,
+"fim": 33.94,
+"texto": "do país."
+},
+{
+"palavras": [
+{
+"inicio": 33.98,
+"fim": 34.18,
+"texto": "Em",
+"cor": null
+},
+{
+"inicio": 34.18,
+"fim": 34.46,
+"texto": "algumas",
+"cor": null
+},
+{
+"inicio": 34.46,
+"fim": 34.98,
+"texto": "cidades,",
+"cor": null
+}
+],
+"inicio": 33.94,
+"fim": 35.2,
+"texto": "Em algumas cidades,"
+},
+{
+"palavras": [
+{
+"inicio": 35.24,
+"fim": 35.38,
+"texto": "você",
+"cor": null
+},
+{
+"inicio": 35.38,
+"fim": 35.72,
+"texto": "veria",
+"cor": null
+},
+{
+"inicio": 35.72,
+"fim": 36.32,
+"texto": "fazendas",
+"cor": null
+},
+{
+"inicio": 36.32,
+"fim": 37.56,
+"texto": "gigantescas,",
+"cor": "am"
+}
+],
+"inicio": 35.2,
+"fim": 37.57,
+"texto": "você veria fazendas gigantescas,"
+},
+{
+"palavras": [
+{
+"inicio": 37.8,
+"fim": 38.14,
+"texto": "máquinas",
+"cor": null
+},
+{
+"inicio": 38.14,
+"fim": 38.82,
+"texto": "agrícolas",
+"cor": null
+},
+{
+"inicio": 38.82,
+"fim": 39.64,
+"texto": "milionárias",
+"cor": "am"
+}
+],
+"inicio": 37.76,
+"fim": 39.6,
+"texto": "máquinas agrícolas milionárias"
+},
+{
+"palavras": [
+{
+"inicio": 39.64,
+"fim": 40.0,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 40.0,
+"fim": 40.72,
+"texto": "caminhonetes",
+"cor": null
+},
+{
+"inicio": 40.72,
+"fim": 41.0,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 41.0,
+"fim": 41.38,
+"texto": "luxo",
+"cor": "am"
+}
+],
+"inicio": 39.6,
+"fim": 41.34,
+"texto": "e caminhonetes de luxo"
+},
+{
+"palavras": [
+{
+"inicio": 41.38,
+"fim": 42.0,
+"texto": "circulando",
+"cor": null
+},
+{
+"inicio": 42.0,
+"fim": 42.36,
+"texto": "pelas",
+"cor": null
+},
+{
+"inicio": 42.36,
+"fim": 42.94,
+"texto": "ruas.",
+"cor": null
+}
+],
+"inicio": 41.34,
+"fim": 43.02,
+"texto": "circulando pelas ruas."
+},
+{
+"palavras": [
+{
+"inicio": 43.06,
+"fim": 43.42,
+"texto": "Mas",
+"cor": null
+},
+{
+"inicio": 43.42,
+"fim": 43.78,
+"texto": "toda",
+"cor": null
+},
+{
+"inicio": 43.78,
+"fim": 44.04,
+"texto": "essa",
+"cor": null
+},
+{
+"inicio": 44.04,
+"fim": 44.72,
+"texto": "riqueza",
+"cor": "am"
+}
+],
+"inicio": 43.02,
+"fim": 44.68,
+"texto": "Mas toda essa riqueza"
+},
+{
+"palavras": [
+{
+"inicio": 44.72,
+"fim": 44.94,
+"texto": "não",
+"cor": "vm"
+},
+{
+"inicio": 44.94,
+"fim": 45.56,
+"texto": "significa",
+"cor": null
+},
+{
+"inicio": 45.56,
+"fim": 45.92,
+"texto": "que",
+"cor": null
+},
+{
+"inicio": 45.92,
+"fim": 46.28,
+"texto": "todos",
+"cor": null
+}
+],
+"inicio": 44.68,
+"fim": 46.24,
+"texto": "não significa que todos"
+},
+{
+"palavras": [
+{
+"inicio": 46.28,
+"fim": 46.6,
+"texto": "tenham",
+"cor": null
+},
+{
+"inicio": 46.6,
+"fim": 46.88,
+"texto": "uma",
+"cor": null
+},
+{
+"inicio": 46.88,
+"fim": 47.1,
+"texto": "vida",
+"cor": null
+},
+{
+"inicio": 47.1,
+"fim": 47.86,
+"texto": "confortável.",
+"cor": null
+}
+],
+"inicio": 46.24,
+"fim": 48.12,
+"texto": "tenham uma vida confortável."
+},
+{
+"palavras": [
+{
+"inicio": 48.16,
+"fim": 48.44,
+"texto": "Você",
+"cor": null
+},
+{
+"inicio": 48.44,
+"fim": 48.86,
+"texto": "também",
+"cor": null
+},
+{
+"inicio": 48.86,
+"fim": 49.24,
+"texto": "poderia",
+"cor": null
+},
+{
+"inicio": 49.24,
+"fim": 49.78,
+"texto": "enfrentar",
+"cor": null
+}
+],
+"inicio": 48.12,
+"fim": 49.74,
+"texto": "Você também poderia enfrentar"
+},
+{
+"palavras": [
+{
+"inicio": 49.78,
+"fim": 50.0,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 50.0,
+"fim": 50.66,
+"texto": "desigualdade",
+"cor": "vm"
+},
+{
+"inicio": 50.66,
+"fim": 51.16,
+"texto": "social,",
+"cor": "vm"
+}
+],
+"inicio": 49.74,
+"fim": 51.52,
+"texto": "a desigualdade social,"
+},
+{
+"palavras": [
+{
+"inicio": 51.56,
+"fim": 51.74,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 51.74,
+"fim": 52.08,
+"texto": "violência",
+"cor": "vm"
+},
+{
+"inicio": 52.08,
+"fim": 52.62,
+"texto": "urbana,",
+"cor": "vm"
+}
+],
+"inicio": 51.52,
+"fim": 53.0,
+"texto": "a violência urbana,"
+},
+{
+"palavras": [
+{
+"inicio": 53.04,
+"fim": 53.22,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 53.22,
+"fim": 53.46,
+"texto": "falta",
+"cor": null
+},
+{
+"inicio": 53.46,
+"fim": 53.8,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 53.8,
+"fim": 54.64,
+"texto": "infraestrutura",
+"cor": "am"
+}
+],
+"inicio": 53.0,
+"fim": 54.6,
+"texto": "a falta de infraestrutura"
+},
+{
+"palavras": [
+{
+"inicio": 54.64,
+"fim": 54.84,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 54.84,
+"fim": 55.08,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 55.08,
+"fim": 55.68,
+"texto": "dificuldade",
+"cor": null
+},
+{
+"inicio": 55.68,
+"fim": 56.0,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 56.0,
+"fim": 56.32,
+"texto": "conseguir",
+"cor": null
+}
+],
+"inicio": 54.6,
+"fim": 56.28,
+"texto": "e a dificuldade de conseguir"
+},
+{
+"palavras": [
+{
+"inicio": 56.32,
+"fim": 57.0,
+"texto": "atendimento",
+"cor": "am"
+},
+{
+"inicio": 57.0,
+"fim": 57.44,
+"texto": "médico",
+"cor": "am"
+}
+],
+"inicio": 56.28,
+"fim": 57.4,
+"texto": "atendimento médico"
+},
+{
+"palavras": [
+{
+"inicio": 57.44,
+"fim": 57.7,
+"texto": "em",
+"cor": null
+},
+{
+"inicio": 57.7,
+"fim": 58.22,
+"texto": "regiões",
+"cor": null
+},
+{
+"inicio": 58.22,
+"fim": 58.5,
+"texto": "mais",
+"cor": null
+},
+{
+"inicio": 58.5,
+"fim": 59.22,
+"texto": "afastadas.",
+"cor": null
+}
+],
+"inicio": 57.4,
+"fim": 59.6,
+"texto": "em regiões mais afastadas."
+},
+{
+"palavras": [
+{
+"inicio": 59.64,
+"fim": 59.88,
+"texto": "Durante",
+"cor": null
+},
+{
+"inicio": 59.88,
+"fim": 60.06,
+"texto": "os",
+"cor": null
+},
+{
+"inicio": 60.06,
+"fim": 60.34,
+"texto": "meses",
+"cor": null
+},
+{
+"inicio": 60.34,
+"fim": 60.7,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 60.7,
+"fim": 61.04,
+"texto": "seca,",
+"cor": "am"
+}
+],
+"inicio": 59.6,
+"fim": 61.2,
+"texto": "Durante os meses de seca,"
+},
+{
+"palavras": [
+{
+"inicio": 61.24,
+"fim": 61.38,
+"texto": "as",
+"cor": null
+},
+{
+"inicio": 61.38,
+"fim": 61.92,
+"texto": "queimadas",
+"cor": "vm"
+},
+{
+"inicio": 61.92,
+"fim": 62.36,
+"texto": "poderiam",
+"cor": null
+},
+{
+"inicio": 62.36,
+"fim": 62.7,
+"texto": "deixar",
+"cor": null
+}
+],
+"inicio": 61.2,
+"fim": 62.66,
+"texto": "as queimadas poderiam deixar"
+},
+{
+"palavras": [
+{
+"inicio": 62.7,
+"fim": 62.88,
+"texto": "o",
+"cor": null
+},
+{
+"inicio": 62.88,
+"fim": 63.06,
+"texto": "céu",
+"cor": null
+},
+{
+"inicio": 63.06,
+"fim": 63.72,
+"texto": "coberto",
+"cor": null
+},
+{
+"inicio": 63.72,
+"fim": 63.94,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 63.94,
+"fim": 64.48,
+"texto": "fumaça",
+"cor": "am"
+}
+],
+"inicio": 62.66,
+"fim": 64.44,
+"texto": "o céu coberto de fumaça"
+},
+{
+"palavras": [
+{
+"inicio": 64.48,
+"fim": 64.74,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 64.74,
+"fim": 65.1,
+"texto": "tornar",
+"cor": null
+},
+{
+"inicio": 65.1,
+"fim": 65.48,
+"texto": "até",
+"cor": null
+},
+{
+"inicio": 65.48,
+"fim": 65.58,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 65.58,
+"fim": 66.32,
+"texto": "respiração",
+"cor": null
+}
+],
+"inicio": 64.44,
+"fim": 66.28,
+"texto": "e tornar até a respiração"
+},
+{
+"palavras": [
+{
+"inicio": 66.32,
+"fim": 67.22,
+"texto": "desconfortável.",
+"cor": null
+}
+],
+"inicio": 66.28,
+"fim": 67.54,
+"texto": "desconfortável."
+},
+{
+"palavras": [
+{
+"inicio": 67.58,
+"fim": 67.72,
+"texto": "Na",
+"cor": null
+},
+{
+"inicio": 67.72,
+"fim": 68.58,
+"texto": "alimentação,",
+"cor": null
+}
+],
+"inicio": 67.54,
+"fim": 68.64,
+"texto": "Na alimentação,"
+},
+{
+"palavras": [
+{
+"inicio": 68.68,
+"fim": 68.98,
+"texto": "seria",
+"cor": null
+},
+{
+"inicio": 68.98,
+"fim": 69.42,
+"texto": "comum",
+"cor": null
+},
+{
+"inicio": 69.42,
+"fim": 70.02,
+"texto": "encontrar",
+"cor": null
+}
+],
+"inicio": 68.64,
+"fim": 69.98,
+"texto": "seria comum encontrar"
+},
+{
+"palavras": [
+{
+"inicio": 70.02,
+"fim": 70.44,
+"texto": "peixe",
+"cor": "am"
+},
+{
+"inicio": 70.44,
+"fim": 70.66,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 70.66,
+"fim": 71.04,
+"texto": "rio,",
+"cor": null
+}
+],
+"inicio": 69.98,
+"fim": 71.26,
+"texto": "peixe de rio,"
+},
+{
+"palavras": [
+{
+"inicio": 71.3,
+"fim": 71.56,
+"texto": "arroz",
+"cor": null
+},
+{
+"inicio": 71.56,
+"fim": 71.78,
+"texto": "com",
+"cor": null
+},
+{
+"inicio": 71.78,
+"fim": 72.08,
+"texto": "pequi",
+"cor": "am"
+}
+],
+"inicio": 71.26,
+"fim": 72.04,
+"texto": "arroz com pequi"
+},
+{
+"palavras": [
+{
+"inicio": 72.08,
+"fim": 72.5,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 72.5,
+"fim": 73.06,
+"texto": "farofa",
+"cor": "am"
+},
+{
+"inicio": 73.06,
+"fim": 73.28,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 73.28,
+"fim": 73.56,
+"texto": "banana.",
+"cor": "am"
+}
+],
+"inicio": 72.04,
+"fim": 73.9,
+"texto": "e farofa de banana."
+},
+{
+"palavras": [
+{
+"inicio": 73.94,
+"fim": 74.12,
+"texto": "Nos",
+"cor": null
+},
+{
+"inicio": 74.12,
+"fim": 74.52,
+"texto": "momentos",
+"cor": null
+},
+{
+"inicio": 74.52,
+"fim": 74.74,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 74.74,
+"fim": 75.2,
+"texto": "lazer,",
+"cor": null
+}
+],
+"inicio": 73.9,
+"fim": 75.42,
+"texto": "Nos momentos de lazer,"
+},
+{
+"palavras": [
+{
+"inicio": 75.46,
+"fim": 75.58,
+"texto": "você",
+"cor": null
+},
+{
+"inicio": 75.58,
+"fim": 76.0,
+"texto": "poderia",
+"cor": null
+},
+{
+"inicio": 76.0,
+"fim": 76.5,
+"texto": "conhecer",
+"cor": null
+}
+],
+"inicio": 75.42,
+"fim": 76.46,
+"texto": "você poderia conhecer"
+},
+{
+"palavras": [
+{
+"inicio": 76.5,
+"fim": 77.36,
+"texto": "cachoeiras,",
+"cor": "ci"
+}
+],
+"inicio": 76.46,
+"fim": 77.66,
+"texto": "cachoeiras,"
+},
+{
+"palavras": [
+{
+"inicio": 77.7,
+"fim": 78.0,
+"texto": "rios",
+"cor": null
+},
+{
+"inicio": 78.0,
+"fim": 78.88,
+"texto": "cristalinos,",
+"cor": "ci"
+}
+],
+"inicio": 77.66,
+"fim": 79.2,
+"texto": "rios cristalinos,"
+},
+{
+"palavras": [
+{
+"inicio": 79.24,
+"fim": 79.38,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 79.38,
+"fim": 79.78,
+"texto": "Chapada",
+"cor": "am"
+},
+{
+"inicio": 79.78,
+"fim": 79.96,
+"texto": "dos",
+"cor": "am"
+},
+{
+"inicio": 79.96,
+"fim": 80.66,
+"texto": "Guimarães",
+"cor": "am"
+}
+],
+"inicio": 79.2,
+"fim": 80.62,
+"texto": "a Chapada dos Guimarães"
+},
+{
+"palavras": [
+{
+"inicio": 80.66,
+"fim": 80.86,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 80.86,
+"fim": 81.06,
+"texto": "as",
+"cor": null
+},
+{
+"inicio": 81.06,
+"fim": 81.68,
+"texto": "paisagens",
+"cor": null
+},
+{
+"inicio": 81.68,
+"fim": 82.86,
+"texto": "impressionantes",
+"cor": null
+}
+],
+"inicio": 80.62,
+"fim": 82.82,
+"texto": "e as paisagens impressionantes"
+},
+{
+"palavras": [
+{
+"inicio": 82.86,
+"fim": 83.04,
+"texto": "do",
+"cor": null
+},
+{
+"inicio": 83.04,
+"fim": 83.56,
+"texto": "Pantanal.",
+"cor": "ci"
+}
+],
+"inicio": 82.82,
+"fim": 83.52,
+"texto": "do Pantanal."
+},
+{
+"palavras": [
+{
+"inicio": 83.56,
+"fim": 84.28,
+"texto": "Sua",
+"cor": null
+},
+{
+"inicio": 84.28,
+"fim": 84.82,
+"texto": "realidade",
+"cor": null
+},
+{
+"inicio": 84.82,
+"fim": 85.16,
+"texto": "seria",
+"cor": null
+},
+{
+"inicio": 85.16,
+"fim": 85.7,
+"texto": "marcada",
+"cor": null
+}
+],
+"inicio": 83.52,
+"fim": 85.66,
+"texto": "Sua realidade seria marcada"
+},
+{
+"palavras": [
+{
+"inicio": 85.7,
+"fim": 85.96,
+"texto": "pelo",
+"cor": null
+},
+{
+"inicio": 85.96,
+"fim": 86.8,
+"texto": "contraste",
+"cor": "am"
+},
+{
+"inicio": 86.8,
+"fim": 86.98,
+"texto": "entre",
+"cor": null
+}
+],
+"inicio": 85.66,
+"fim": 86.94,
+"texto": "pelo contraste entre"
+},
+{
+"palavras": [
+{
+"inicio": 86.98,
+"fim": 87.18,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 87.18,
+"fim": 87.6,
+"texto": "riqueza",
+"cor": "am"
+},
+{
+"inicio": 87.6,
+"fim": 87.86,
+"texto": "do",
+"cor": null
+},
+{
+"inicio": 87.86,
+"fim": 88.66,
+"texto": "agronegócio,",
+"cor": "am"
+}
+],
+"inicio": 86.94,
+"fim": 88.94,
+"texto": "a riqueza do agronegócio,"
+},
+{
+"palavras": [
+{
+"inicio": 88.98,
+"fim": 89.18,
+"texto": "a",
+"cor": null
+},
+{
+"inicio": 89.18,
+"fim": 89.68,
+"texto": "diversidade",
+"cor": "vd"
+},
+{
+"inicio": 89.68,
+"fim": 90.14,
+"texto": "natural",
+"cor": "vd"
+}
+],
+"inicio": 88.94,
+"fim": 90.1,
+"texto": "a diversidade natural"
+},
+{
+"palavras": [
+{
+"inicio": 90.14,
+"fim": 90.56,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 90.56,
+"fim": 90.82,
+"texto": "os",
+"cor": null
+},
+{
+"inicio": 90.82,
+"fim": 91.18,
+"texto": "problemas",
+"cor": "vm"
+},
+{
+"inicio": 91.18,
+"fim": 91.7,
+"texto": "sociais.",
+"cor": "vm"
+}
+],
+"inicio": 90.1,
+"fim": 92.05,
+"texto": "e os problemas sociais."
+},
+{
+"palavras": [
+{
+"inicio": 92.28,
+"fim": 92.4,
+"texto": "E",
+"cor": null
+},
+{
+"inicio": 92.4,
+"fim": 92.7,
+"texto": "aí,",
+"cor": null
+}
+],
+"inicio": 92.24,
+"fim": 92.94,
+"texto": "E aí,"
+},
+{
+"palavras": [
+{
+"inicio": 92.98,
+"fim": 93.16,
+"texto": "você",
+"cor": null
+},
+{
+"inicio": 93.16,
+"fim": 93.66,
+"texto": "gostaria",
+"cor": null
+},
+{
+"inicio": 93.66,
+"fim": 93.82,
+"texto": "de",
+"cor": null
+},
+{
+"inicio": 93.82,
+"fim": 94.16,
+"texto": "nascer",
+"cor": null
+}
+],
+"inicio": 92.94,
+"fim": 94.12,
+"texto": "você gostaria de nascer"
+},
+{
+"palavras": [
+{
+"inicio": 94.16,
+"fim": 94.3,
+"texto": "no",
+"cor": null
+},
+{
+"inicio": 94.3,
+"fim": 94.54,
+"texto": "Mato",
+"cor": "am"
+},
+{
+"inicio": 94.54,
+"fim": 95.1,
+"texto": "Grosso?",
+"cor": "am"
+}
+],
+"inicio": 94.12,
+"fim": 95.26,
+"texto": "no Mato Grosso?"
+},
+{
+"palavras": [
+{
+"inicio": 95.3,
+"fim": 95.68,
+"texto": "Comenta",
+"cor": "am"
+},
+{
+"inicio": 95.68,
+"fim": 96.02,
+"texto": "qual",
+"cor": null
+},
+{
+"inicio": 96.02,
+"fim": 96.5,
+"texto": "estado",
+"cor": null
+}
+],
+"inicio": 95.26,
+"fim": 96.46,
+"texto": "Comenta qual estado"
+},
+{
+"palavras": [
+{
+"inicio": 96.5,
+"fim": 96.82,
+"texto": "você",
+"cor": null
+},
+{
+"inicio": 96.82,
+"fim": 97.0,
+"texto": "quer",
+"cor": null
+},
+{
+"inicio": 97.0,
+"fim": 97.26,
+"texto": "ver",
+"cor": null
+},
+{
+"inicio": 97.26,
+"fim": 97.54,
+"texto": "na",
+"cor": null
+},
+{
+"inicio": 97.54,
+"fim": 97.92,
+"texto": "próxima",
+"cor": null
+},
+{
+"inicio": 97.92,
+"fim": 98.32,
+"texto": "parte",
+"cor": null
+}
+],
+"inicio": 96.46,
+"fim": 98.28,
+"texto": "você quer ver na próxima parte"
+},
+{
+"palavras": [
+{
+"inicio": 98.32,
+"fim": 98.74,
+"texto": "e",
+"cor": null
+},
+{
+"inicio": 98.74,
+"fim": 99.02,
+"texto": "segue",
+"cor": "am"
+},
+{
+"inicio": 99.02,
+"fim": 99.26,
+"texto": "o",
+"cor": null
+},
+{
+"inicio": 99.26,
+"fim": 99.56,
+"texto": "perfil",
+"cor": "am"
+}
+],
+"inicio": 98.28,
+"fim": 99.52,
+"texto": "e segue o perfil"
+},
+{
+"palavras": [
+{
+"inicio": 99.56,
+"fim": 99.9,
+"texto": "para",
+"cor": null
+},
+{
+"inicio": 99.9,
+"fim": 100.08,
+"texto": "não",
+"cor": null
+},
+{
+"inicio": 100.08,
+"fim": 100.42,
+"texto": "perder",
+"cor": null
+}
+],
+"inicio": 99.52,
+"fim": 101.02,
+"texto": "para não perder"
+}
+]
