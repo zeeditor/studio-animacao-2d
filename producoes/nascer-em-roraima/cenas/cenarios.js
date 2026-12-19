@@ -1,6 +1,7 @@
 // Pintores de cenário (SVG procedural, estilo cartoon chapado com contorno escuro e luz motivada).
 import { P, lerp, clamp, f, closedPath, openPath, rng, noise1 } from './util.js';
 import { OL, forma, circ, elip, tubo } from './personagem.js';
+import * as D from './detalhes.js';
 
 let gid = 0;
 export const gidReset = () => { gid = 0; };
@@ -125,9 +126,17 @@ export function predio(x, by, w, h, cor, corS, { janelas = true, placa = null, t
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
       const wx = x + (i + 0.5) * (w / cols) - 28, wy = by - h + 40 + j * 150;
       if (porta && j === rows - 1 && i === Math.floor(cols / 2)) continue;
-      s += `<rect x="${f(wx)}" y="${f(wy)}" width="56" height="70" rx="4" fill="${r() > 0.3 ? '#9fd0e6' : '#f8e7a0'}" stroke="${OL}" stroke-width="${ow * 0.8}"/><path d="M${f(wx + 28)} ${f(wy)}v70" stroke="${OL}" stroke-width="3"/>`;
+      const cort = ['#f4d6a0', '#e8a0a0', '#a8d0b0', '#f4f1ea', '#c9b8e8'][Math.floor(r() * 5)];
+      s += D.janela(wx - 6, wy, 68, 78, { cortina: cort, luz: r() > 0.85 ? 1 : 0, ow: ow * 0.8, grade: r() > 0.7 });
+      const q = r();
+      if (q > 0.78) s += D.arCond(wx + 30, wy - 26, 0.7);
+      else if (q < 0.16 && j < rows - 1) s += `<rect x="${f(wx - 14)}" y="${f(wy + 74)}" width="96" height="12" fill="#8a8f96" stroke="${OL}" stroke-width="3"/>` + D.vaso(wx + 30, wy + 76, 0.45, 0, seed * 7 + i + j, '#c0673a');
     }
   }
+  // textura do reboco + rodapé
+  { const r2 = rng(seed + 99); for (let i = 0; i < 6; i++) s += `<ellipse cx="${f(x + r2() * w)}" cy="${f(by - r2() * h)}" rx="${f(20 + r2() * 40)}" ry="${f(6 + r2() * 10)}" fill="#000" opacity=".04"/>`; }
+  s += `<rect x="${f(x)}" y="${f(by - 26)}" width="${f(w)}" height="26" fill="${corS}" stroke="${OL}" stroke-width="${ow * 0.8}"/>`;
+  if (h > 500 && seed % 2) s += D.caixaDagua(x + w * 0.25, by - h - 14, 0.9);
   if (porta) s += `<rect x="${f(x + w / 2 - porta.w / 2)}" y="${f(by - porta.h)}" width="${f(porta.w)}" height="${f(porta.h)}" fill="${porta.cor || '#6b4a35'}" stroke="${OL}" stroke-width="${ow}"/><circle cx="${f(x + w / 2 + porta.w * 0.32)}" cy="${f(by - porta.h * 0.48)}" r="5" fill="#f2c14e"/>`;
   if (toldo) {
     const ty = by - (porta ? porta.h + 26 : h * 0.55);
@@ -195,9 +204,19 @@ export function ondas(x0, x1, y, t, cor = '#ffffff', op = 0.5, amp = 6, passo = 
 export function casa(x, by, w, hp, cor, corS, telhado = '#b5553c', { porta = null, janela = true, ow = 5 } = {}) {
   let s = forma(`M${f(x)} ${f(by)}V${f(by - hp)}H${f(x + w)}V${f(by)}z`, cor, ow);
   s += `<rect x="${f(x + w * 0.75)}" y="${f(by - hp)}" width="${f(w * 0.25)}" height="${f(hp)}" fill="${corS}" opacity=".4"/>`;
-  s += forma(`M${f(x - 30)} ${f(by - hp)}L${f(x + w * 0.5)} ${f(by - hp - hp * 0.42)}L${f(x + w + 30)} ${f(by - hp)}z`, telhado, ow);
+  s += `<rect x="${f(x)}" y="${f(by - hp * 0.12)}" width="${f(w)}" height="${f(hp * 0.12)}" fill="${corS}" opacity=".7"/>`;
+  s += `<rect x="${f(x)}" y="${f(by - hp)}" width="${f(w)}" height="${f(hp * 0.08)}" fill="#000" opacity=".12"/>`;
+  const tp = `M${f(x - 30)} ${f(by - hp)}L${f(x + w * 0.5)} ${f(by - hp - hp * 0.42)}L${f(x + w + 30)} ${f(by - hp)}z`, tc = id('tc');
+  s += forma(tp, telhado, ow) + `<clipPath id="${tc}"><path d="${tp}"/></clipPath><g clip-path="url(#${tc})">`;
+  for (let i = 1; i < 6; i++) s += `<path d="M${f(x - 40)} ${f(by - hp - hp * 0.42 * i / 6)}H${f(x + w + 40)}" stroke="#000" stroke-width="${f(Math.max(2, hp * 0.012))}" opacity=".18"/>`;
+  for (let i = 0; i < 18; i++) s += `<path d="M${f(x - 30 + i * (w + 60) / 18)} ${f(by - hp - hp * 0.5)}V${f(by - hp)}" stroke="#000" stroke-width="2" opacity=".08"/>`;
+  s += `<path d="M${f(x + w * 0.5)} ${f(by - hp - hp * 0.42)}L${f(x + w + 30)} ${f(by - hp)}H${f(x + w * 0.5)}z" fill="#000" opacity=".12"/></g>` + forma(tp, 'none', ow);
   if (porta) s += `<rect x="${f(x + w * 0.2)}" y="${f(by - porta.h)}" width="${f(porta.w)}" height="${f(porta.h)}" fill="#7a4f36" stroke="${OL}" stroke-width="${ow}"/><circle cx="${f(x + w * 0.2 + porta.w * 0.8)}" cy="${f(by - porta.h * 0.5)}" r="5" fill="#f2c14e"/>`;
-  if (janela) s += `<rect x="${f(x + w * 0.58)}" y="${f(by - hp * 0.72)}" width="${f(w * 0.26)}" height="${f(hp * 0.3)}" fill="#9fd0e6" stroke="${OL}" stroke-width="${ow}"/><path d="M${f(x + w * 0.71)} ${f(by - hp * 0.72)}v${f(hp * 0.3)}" stroke="${OL}" stroke-width="3"/>`;
+  if (porta) s += `<rect x="${f(x + w * 0.2 - 14)}" y="${f(by - 8)}" width="${f(porta.w + 28)}" height="14" fill="#cfc2a8" stroke="${OL}" stroke-width="${ow * 0.8}"/>`;
+  if (janela) {
+    s += D.janela(x + w * 0.58, by - hp * 0.72, w * 0.26, hp * 0.3, { ow, grade: true });
+    s += `<rect x="${f(x + w * 0.58 - w * 0.07)}" y="${f(by - hp * 0.72)}" width="${f(w * 0.065)}" height="${f(hp * 0.3)}" fill="${telhado}" stroke="${OL}" stroke-width="${ow * 0.7}"/><rect x="${f(x + w * 0.845)}" y="${f(by - hp * 0.72)}" width="${f(w * 0.065)}" height="${f(hp * 0.3)}" fill="${telhado}" stroke="${OL}" stroke-width="${ow * 0.7}"/>`;
+  }
   return s;
 }
 /** maloca (habitação tradicional circular com cobertura de palha) */

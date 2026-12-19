@@ -402,7 +402,8 @@ export function pessoa(F, p, t = 0) {
   const geo = { shY, hipY, pL: bl.pun, pR: br.pun, cabeca: P(hcx, hcy), r };
   const extraTras = p.extraTras ? p.extraTras(F, geo) : '';
   const extra = p.extra ? p.extra(F, geo) : '';
-  const corpo = (tras ? bl.s + br.s : '') + extraTras + body + headG + (tras ? '' : bl.s + br.s) + extra;
+  const extraMeio = p.extraMeio ? p.extraMeio(F, geo) : '';   // objeto abraçado: entre o tronco e os braços
+  const corpo = (tras ? bl.s + br.s : '') + extraTras + body + headG + extraMeio + (tras ? '' : bl.s + br.s) + extra;
   out += `<g transform="rotate(${f(p.lean || 0)} 0 0) translate(0 ${f(H * (1 - sq))}) scale(${f(1 / Math.sqrt(sq))} ${f(sq)})">${corpo}</g>`;
   return `<g transform="translate(${f(p.x || 0)} ${f(p.y || 0)}) scale(${f(s * flip)} ${f(s)})">${out}</g>`;
 }

@@ -1,6 +1,7 @@
 // Tomadas 12–25 (54,6 s – fim)
 import { pessoa, FICHAS, EXP, mixExp, figurante, OL, forma, circ, elip, tubo } from './personagem.js';
 import * as C from './cenarios.js';
+import * as D from './detalhes.js';
 import { E, chaves, pisca, respira, cam, pop, interrogacao, vinheta, linhasEnfase, tremor, lerp, clamp, prog, smooth, smoother, easeOut, easeInOut, rng, f, P, backOut } from './comum.js';
 import { MUNDO } from './tomadas1.js';
 
@@ -13,6 +14,10 @@ function t12(lt, t) {
   const z = lerp(1.0, 1.12, E(T, 54.6, 57.08, easeInOut));
   let s = `<g transform="${cam(540, 900, z)}">`;
   s += C.gradV([[0, '#f2c98b'], [1, '#d99c5a']], -200, -300, 1480, 2500);
+  // fundo desfocado: a mesma sala de jantar (janela, rede, luminária) fora de foco
+  s += `<g filter="url(#desfoque)"><rect x="40" y="60" width="300" height="380" rx="12" fill="#2b3a6b"/><rect x="620" y="300" width="420" height="24" fill="#8a5a36"/><rect x="-200" y="1250" width="1480" height="900" fill="#b57a45"/></g>`;
+  s += D.bokeh(10, 121, T, { x0: -100, y0: -100, w: 1300, h: 1100, op: 0.28 });
+  s += C.radial(540, 100, 700, [[0, '#fff3c4', 0.4], [1, '#fff3c4', 0]]);
   s += `<rect x="-200" y="-300" width="1480" height="2500" fill="#1b2440" opacity="${f(k * 0.75)}"/>`;
   s += pessoa(G, { x: 540, y: 2150, s: 2.55, exp: mixExp('sorriso', 'preocupado', E(T, 55.3, 55.9)), blink: pisca(T, 14), bob: respira(T, 14, 1.5),
     look: { x: chaves(T, [[54.6, 0], [55.6, -0.5], [56.4, 0.2]]), y: lerp(0, 0.3, k) }, headTilt: lerp(0, -5, k), turn: lerp(0, -0.12, k), suor: E(T, 56.1, 56.5) }, T);
@@ -30,12 +35,25 @@ function t13(lt, t) {
   let s = C.gradV([[0, '#e98b54'], [0.45, '#f6c27c'], [0.62, '#f8deaa'], [1, '#d6b36a']]);
   s += C.sol(760, 780, 90, '#fff1c4', '#ffb35c');
   s += `<g transform="${cam(540, 1000, z)}">`;
+  s += `<path d="M-400 930Q-100 820 200 900Q450 800 700 890Q1000 820 1500 900V1000H-400z" fill="#c79a8a" opacity=".55"/>`;
   s += `<path d="M-400 900Q0 840 400 880Q800 850 1500 890V1000H-400z" fill="#a69a8a" opacity=".7"/>`;
   s += `<rect x="-400" y="960" width="2000" height="1200" fill="#cdb05c"/>`;
+  s += D.texturaChao(-400, 1600, 970, 2100, 131, { cor: '#8a7330', op: 0.14, n: 120, pedras: '#a8874a', tufos: '#a8933f' });
+  for (const [x, y, h, sd] of [[-150, 1150, 110, 1], [240, 1010, 40, 2], [880, 1040, 60, 3], [1180, 1220, 140, 4], [100, 1500, 200, 5]]) s += D.cupinzeiro(x, y, h, sd);
   // estrada em perspectiva até o horizonte
   s += `<path d="M520 962L560 962L1200 2100L-120 2100z" fill="#4b4f57" stroke="${OL}" stroke-width="6"/>`;
   for (let i = 0; i < 12; i++) { const u = ((i / 12 + T * 0.12) % 1), y = 962 + Math.pow(u, 2.2) * 1140, w = 2 + Math.pow(u, 2.2) * 30; s += `<rect x="${f(540 - w / 2)}" y="${f(y)}" width="${f(w)}" height="${f(w * 2.4)}" fill="#f6e9a8"/>`; }
   for (const [x, h, sd] of [[-200, 260, 1], [200, 160, 2], [900, 220, 3], [1250, 300, 4], [80, 110, 5]]) s += C.caimbe(x, 960 + h * 0.4, h, T, sd + 200);
+  // cerca de arame e postes de energia acompanhando a estrada em perspectiva (ponto de fuga 540, 962)
+  for (const lado of [-1, 1]) {
+    let pt = [];
+    for (let i = 0; i < 14; i++) { const u = Math.pow((i + 0.6) / 14, 2.2), y = 962 + u * 1140, x = 540 + lado * (30 + u * 900), h = 6 + u * 150; s += `<rect x="${f(x - h * 0.05)}" y="${f(y - h)}" width="${f(Math.max(2, h * 0.1))}" height="${f(h)}" fill="#7b5a3c" stroke="${OL}" stroke-width="${f(Math.max(1, u * 4))}"/>`; pt.push([x, y, h]); }
+    for (let k = 0; k < 3; k++) s += `<path d="${pt.map(([x, y, h], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y - h * (0.35 + k * 0.25))}`).join('')}" stroke="#5b5b5b" stroke-width="2" fill="none" opacity=".7"/>`;
+  }
+  { let pts = []; for (let i = 0; i < 7; i++) { const u = Math.pow((i + 0.4) / 7, 2.2), y = 962 + u * 1140, x = 540 + (60 + u * 1500), h = 20 + u * 900; s += D.poste(x, y, h, { ow: Math.max(1.5, u * 5) }); pts.push(P(x + h * 0.0, y - h * 0.9)); }
+    for (let i = 0; i < pts.length - 1; i++) s += D.fios(pts[i], pts[i + 1], 2, 10 + i * 6, '#3a3a3a', 2); }
+  s += D.placaSeta(-60, 1700, 1.4);
+  s += D.aves(T, 5, 300, 700, { vel: 40, s: 0.7, seed: 13 });
   s += C.capim(-300, 1400, 1300, 60, T, 21, '#b89f4a', '#9a8238', 40, 1);
   // caminhão minúsculo cruzando a imensidão (lateral) — perto do horizonte
   s += C.caminhao(trX, 985, 0.16, 1, T);
@@ -73,8 +91,12 @@ function t14(lt, t) {
       s += `<g transform="translate(${x + 40} ${y + 50}) scale(${f(0.9 + k * 0.25)})"><rect x="-38" y="-20" width="76" height="40" rx="6" fill="${k > 0 ? '#ffe3e0' : '#fffbe6'}" stroke="${OL}" stroke-width="4"/><text x="${k > 0 ? -8 : 0}" y="12" text-anchor="middle" font-family="Anton" font-size="28" fill="${k > 0 ? '#c0392b' : '#333'}">R$</text>${k > 0 ? `<path d="M22 ${f(10 - k * 4)}v-24m-9 9l9 -9l9 9" stroke="#c0392b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</g>`;
     }
   }
+  for (const x of [180, 540, 900]) s += D.luzTeto(x, 150, 200, 1);
   s += `<rect x="0" y="1360" width="1080" height="600" fill="#d8dedd"/>`;
-  for (let i = 0; i < 8; i++) s += `<path d="M${i * 160} 1360L${i * 160 - 120} 1920" stroke="#c3cbca" stroke-width="5"/>`;
+  s += D.piso(0, 1080, 1360, 1920, 540, 10, 6, '#b5bfbe', 0.8, 4);
+  s += D.reflexo(300, 1720, 160, 22, '#2a9d8f', 0.18) + D.reflexo(650, 1735, 110, 18, '#e8613a', 0.18) + D.reflexo(540, 1450, 500, 30, '#fff', 0.35);
+  // ponta de gôndola com caixas e cesta no corredor
+  s += `<g transform="translate(110 1370)">${forma('M-80 0V-140H80V0z', '#c9a26e', 5)}<path d="M-80 -70H80M0 -140V0" stroke="#8a6a44" stroke-width="4"/>${forma('M-60 -140V-230H60V-140z', '#d9b47e', 5)}</g>`;
   // carrinho, mãe e garoto
   const susto = E(T, 62.8, 63.1);
   s += pessoa(FICHAS.mae, { x: 300, y: 1700, s: 1.05, exp: mixExp('neutro', 'surpreso', susto), blink: pisca(T, 15), look: { x: 0.3, y: -0.5 }, turn: 0.2, headTilt: susto * -4,
@@ -95,14 +117,25 @@ function t15(lt, t) {
   let s = `<g transform="${cam(540, cy, z)}">`;
   s += C.gradV([[0, '#8aa9c4'], [1, '#c9d6de']], -300, -300, 1680, 2500);
   s += C.nuvem(200 + T * 5, 300, 1, '#e8eef2') + C.nuvem(800 + T * 3, 420, 0.8, '#e8eef2');
+  // prédios mais altos ao fundo (perspectiva aérea) e fiação
+  s += `<g opacity=".55">` + C.predio(-300, 1500 - MUNDO.m(3.6) + 10, 460, 700, '#a9b6c2', '#8796a3', { seed: 151 }) + C.predio(560, 1500 - MUNDO.m(3.6) + 10, 520, 820, '#b4bec8', '#8796a3', { seed: 152 }) + `</g>`;
   // lojas fechadas (porta de enrolar)
   for (const [x, cor] of [[-260, '#d5c7a4'], [330, '#c7b6a6'], [920, '#b9c4b0']]) {
     s += C.predio(x, 1500, 560, MUNDO.m(3.6), cor, '#00000033', { janelas: false, seed: x });
     s += `<rect x="${x + 60}" y="${f(1500 - MUNDO.m(2.6))}" width="440" height="${f(MUNDO.m(2.6))}" fill="#9aa1a8" stroke="${OL}" stroke-width="6"/>`;
     for (let i = 1; i < 14; i++) s += `<path d="M${x + 60} ${f(1500 - MUNDO.m(2.6) + i * MUNDO.m(2.6) / 14)}h440" stroke="#7f868d" stroke-width="4"/>`;
     s += `<rect x="${x + 250}" y="1470" width="60" height="16" rx="4" fill="#555"/>`;
+    // papéis colados na porta de aço e marquise
+    s += `<g transform="rotate(${(x % 7) - 3} ${x + 160} ${f(1500 - MUNDO.m(1.7))})">${forma(`M${x + 120} ${f(1500 - MUNDO.m(1.9))}h90v110h-90z`, '#f4f1ea', 4)}<path d="M${x + 135} ${f(1500 - MUNDO.m(1.9) + 30)}h60M${x + 135} ${f(1500 - MUNDO.m(1.9) + 55)}h45" stroke="#9aa5a8" stroke-width="6"/></g>`;
+    s += `<rect x="${x + 30}" y="${f(1500 - MUNDO.m(2.75))}" width="500" height="26" fill="#6d7680" stroke="${OL}" stroke-width="5"/>`;
   }
+  s += D.poste(1240, 1500, 1300) + D.fios(P(-400, 330), P(1240 + 26, 330), 3, 60);
   s += `<rect x="-400" y="1500" width="1900" height="600" fill="#cfc6b3"/><rect x="-400" y="1500" width="1900" height="14" fill="#b0a690"/>`;
+  s += D.piso(-400, 1500, 1514, 2100, 540, 12, 5, '#b0a690', 0.7, 4) + D.texturaChao(-400, 1500, 1520, 2000, 153, { cor: '#6b6250', op: 0.1, n: 50, pedras: '#a89c84' });
+  s += D.lixeira(120, 1530, 1.0, '#5b6066');
+  // folha de papel rolando com o vento e pombos ciscando
+  { const u = ((T - 65.08) * 0.22) % 1, px = lerp(-100, 1200, u), py = 1600 + Math.abs(Math.sin(T * 4)) * -40; s += `<g transform="translate(${f(px)} ${f(py)}) rotate(${f(T * 200)})">${forma('M-22 -16L24 -20L20 16L-18 20z', '#f4f1ea', 3)}</g>`; }
+  for (const [x, sd] of [[860, 0], [950, 1.7]]) { const bic = Math.max(0, Math.sin(T * 3 + sd)) * 12; s += `<g transform="translate(${x} 1590)">${elip(0, -26, 30, 20, '#8e959c', 4)}<g transform="rotate(${f(bic)} 22 -36)">${circ(26, -44, 12, '#6d747b', 4)}<path d="M36 -44l10 3l-10 3" fill="#f2c14e" stroke="${OL}" stroke-width="2"/></g><path d="M-6 -8v8M6 -8v8" stroke="#d98a6a" stroke-width="4"/></g>`; }
   // pai com currículo, desanima
   const des = E(T, 68.6, 69.4);
   s += pessoa(FICHAS.pai, { x: 540, y: 1560, s: 1, exp: mixExp('neutro', 'triste', des), blink: pisca(T, 17), bob: respira(T, 17, 2) + des * 14, look: { x: chaves(T, [[65.1, -0.7], [66.3, 0.7], [67.4, 0]]), y: lerp(0, 0.6, des) },
@@ -128,6 +161,8 @@ function t16(lt, t) {
   let a = C.gradV([[0, '#4fb2ea'], [1, '#bfe6f6']]) + C.sol(200, 260, 60);
   a += C.casa(60, 1250, 460, 380, '#f7f2e6', '#d8cfbd', '#3d4b5c', { porta: { w: 90, h: 190 } }) + `<rect x="80" y="${1250 - 380 - 160}" width="420" height="170" fill="#f7f2e6" stroke="${OL}" stroke-width="5"/><rect x="120" y="${1250 - 380 - 130}" width="100" height="90" fill="#9fd0e6" stroke="${OL}" stroke-width="5"/><rect x="300" y="${1250 - 380 - 130}" width="160" height="90" fill="#9fd0e6" stroke="${OL}" stroke-width="5"/>`;
   a += `<rect x="-20" y="1250" width="600" height="700" fill="#7cc26a"/>` + forma('M60 1330H480V1440H60z', '#5ec8ef', 6) + C.ondas(70, 470, 1380, T, '#fff', 0.7, 5, 60);
+  a += D.cercaRipas(-20, 560, 1250, 110, { cor: '#f4f1ea', corS: '#d8cfbd' });
+  a += D.arbusto(80, 1250, 200, T, 302) + D.flores(0, 520, 1300, 14, T, 303) + C.carro(380, 1520, 0.9, '#2980b9', 1, 0);
   a += C.buriti(520, 1250, 380, T, 301);
   // lado direito: casa simples de madeira
   let b = C.gradV([[0, '#9aa7b0'], [1, '#d4d0c4']]);
@@ -136,6 +171,9 @@ function t16(lt, t) {
   b += forma('M610 960L800 860L990 960z', '#8d8f93', 6) + `<rect x="700" y="1090" width="80" height="160" fill="#5a3e2a" stroke="${OL}" stroke-width="5"/><rect x="830" y="1030" width="90" height="70" fill="#3b4a5a" stroke="${OL}" stroke-width="5"/>`;
   b += `<rect x="560" y="1250" width="600" height="700" fill="#b9a27a"/>`;
   for (let i = 0; i < 5; i++) b += `<circle cx="${620 + i * 110}" cy="${1300 + (i % 2) * 40}" r="${10 + i % 3 * 4}" fill="#8a7553"/>`;
+  b += D.texturaChao(560, 1160, 1260, 1900, 304, { cor: '#6b5638', op: 0.18, n: 50, pedras: '#8a7553' }) + D.reflexo(900, 1420, 110, 22, '#8fa3b0', 0.7);
+  b += `<rect x="985" y="980" width="12" height="270" fill="#7b5a3c" stroke="${OL}" stroke-width="3"/>` + D.varal(640, 991, 1000, T);
+  { let cr = ''; for (let i = 0; i < 7; i++) cr += `<path d="M${600 + i * 80} 1250l${((i % 3) - 1) * 6} -${90 + (i % 3) * 18}" stroke="#8a6a44" stroke-width="16" stroke-linecap="round"/>`; b += `<g opacity=".95">${cr}<path d="M590 1190H1160" stroke="#8a6a44" stroke-width="8"/></g>`; }
   const dv = lerp(1080, 540, k);
   s += `<defs><clipPath id="esq"><path d="M0 0H${f(dv + 120)}L${f(dv - 120)} 1920H0z"/></clipPath><clipPath id="dir"><path d="M${f(dv + 120)} 0H1080V1920H${f(dv - 120)}z"/></clipPath></defs>`;
   s += `<g clip-path="url(#esq)">${a}</g><g clip-path="url(#dir)">${b}</g>`;
@@ -161,6 +199,10 @@ function t17(lt, t) {
   s += `<rect x="150" y="600" width="22" height="870" fill="#2b2f3a" stroke="${OL}" stroke-width="5"/><path d="M160 610q60 -40 140 -10" stroke="#2b2f3a" stroke-width="16" fill="none"/>` + C.radial(300, 620, 420, [[0, '#ffe7a0', 0.6], [1, '#ffe7a0', 0]]);
   s += `<path d="M300 620L80 1460H560z" fill="#ffe7a0" opacity=".12"/>`;
   s += `<rect x="-100" y="1460" width="1300" height="600" fill="#2a2d3c"/>`;
+  // asfalto molhado com reflexos das janelas e do poste
+  s += D.reflexo(300, 1560, 220, 30, '#ffe7a0', 0.22) + D.reflexo(700, 1620, 160, 18, '#f6d86b', 0.15) + D.reflexo(180, 1760, 140, 16, '#f6d86b', 0.12);
+  for (let i = 0; i < 9; i++) s += `<path d="M${80 + i * 120} ${1500 + (i % 3) * 60}v${40 + (i % 2) * 40}" stroke="#f6d86b" stroke-width="10" opacity=".12" stroke-linecap="round"/>`;
+  s += D.fios(P(160, 640), P(1200, 600), 3, 70, '#0d0f1c', 3) + D.lixeira(1000, 1480, 1.0, '#3b3f46');
   // luz de sirene refletida (sem mostrar violência explícita)
   s += `<rect width="1080" height="1920" fill="${sir ? '#ff2a2a' : '#2a6bff'}" opacity="${f(0.16 + 0.06 * Math.sin(T * 28))}"/>`;
   s += C.radial(sir ? 1080 : 0, 1200, 900, [[0, sir ? '#ff3b3b' : '#3b7bff', 0.55], [1, '#000', 0]]);
@@ -176,6 +218,7 @@ function t17(lt, t) {
 }
 
 /* ================= 18. SAÚDE ESPECIALIZADA — espera ================= */
+const luzes = () => D.luzTeto(200, 30, 220, 1.2) + D.luzTeto(820, 30, 220, 1.2);
 function t18(lt, t) {
   const T = 73.42 + lt;
   const z = lerp(0.95, 1.08, E(T, 73.42, 75.6));
@@ -186,7 +229,13 @@ function t18(lt, t) {
   s += circ(820, 430, 110, '#fff', 8) + `<path d="M820 430L${f(820 + Math.cos(T * 9) * 80)} ${f(430 + Math.sin(T * 9) * 80)}" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M820 430L${f(820 + Math.cos(T * 0.8) * 55)} ${f(430 + Math.sin(T * 0.8) * 55)}" stroke="${OL}" stroke-width="12" stroke-linecap="round"/>`;
   for (let i = 0; i < 12; i++) s += `<circle cx="${f(820 + Math.cos(i * Math.PI / 6) * 90)}" cy="${f(430 + Math.sin(i * Math.PI / 6) * 90)}" r="5" fill="${OL}"/>`;
   s += `<g transform="translate(240 430)">${forma('M-90 -90H90V90H-90z', '#fff', 7)}<path d="M-25 -60H25V-25H60V25H25V60H-25V25H-60V-25H-25z" fill="#e74c3c" stroke="${OL}" stroke-width="5"/></g>`;
+  // porta do consultório, mural de avisos, bebedouro e planta; luz fria do teto
+  s += forma('M470 760H650V1160H470z', '#8fc1c7', 6) + `<rect x="500" y="790" width="120" height="90" fill="#dff3f6" stroke="${OL}" stroke-width="4"/><circle cx="630" cy="980" r="9" fill="#d0d6d8" stroke="${OL}" stroke-width="3"/>`;
+  s += `<rect x="380" y="560" width="260" height="150" rx="8" fill="#c9a26e" stroke="${OL}" stroke-width="6"/>` + [[400, 580, '#f4f1ea'], [470, 575, '#f6e3a1'], [545, 585, '#bfe6ff'], [420, 640, '#f6e3a1'], [520, 640, '#f4f1ea']].map(([x, y, c], i) => `<g transform="rotate(${((i % 3) - 1) * 3} ${x + 30} ${y + 30})">${forma(`M${x} ${y}h62v55h-62z`, c, 3)}<circle cx="${x + 31}" cy="${y + 6}" r="5" fill="#e74c3c"/></g>`).join('');
+  s += luzes();
   s += `<rect x="-300" y="1160" width="1680" height="1100" fill="#c9d4d6"/>`;
+  s += D.piso(-300, 1380, 1160, 2200, 540, 14, 7, '#b3c1c4', 0.8, 4) + D.reflexo(540, 1240, 600, 30, '#fff', 0.4);
+  s += `<g transform="translate(1010 1170)">${forma('M-40 0V-200H40V0z', '#e9f1ee', 5)}${forma('M-34 -200V-300Q0 -320 34 -300V-200z', '#9fd8f2', 5)}<rect x="-16" y="-170" width="32" height="20" fill="#5b6066"/></g>` + D.vaso(-60, 1170, 1.3, T, 181, '#2a9d8f');
   // fila de cadeiras com pacientes
   const fig = [0, 3, 5, 1];
   fig.forEach((n, i) => {
@@ -214,12 +263,19 @@ function t19(lt, t) {
   for (let L = 0; L < 2; L++) for (let i = 0; i < 9; i++) s += C.arvoreFloresta(-80 + i * 150 + L * 70, 880 + L * 70, 520 - L * 80, T, i + L * 30 + 300, [['#1f5e35', '#184e2c', '#256b3d'], ['#2a8048', '#22703d', '#34925a']][L]);
   // margem desmatada (garimpo)
   s += forma('M-100 960Q300 900 600 950Q800 900 1180 960V1060H-100z', '#b98d5a', 6);
+  s += D.texturaChao(-100, 1180, 960, 1050, 191, { cor: '#6b4a2e', op: 0.25, n: 40, pedras: '#8a6a44' });
+  for (const [x, y, sc] of [[80, 990, 0.9], [300, 965, 0.7], [470, 990, 1], [930, 985, 0.8], [1060, 1000, 0.9]]) s += D.toco(x, y, sc);
+  s += tubo([P(560, 1010), P(820, 980)], 26, '#6b4a2e', 5) + `<circle cx="560" cy="1010" r="13" fill="#c9a26e" stroke="${OL}" stroke-width="4"/>`;
+  s += `<path d="M640 960l40 -60l40 60" stroke="#5b6066" stroke-width="8" fill="none"/><path d="M620 960h120" stroke="#5b6066" stroke-width="8"/>`;
+  s += D.aves(T, 6, 100, 620, { vel: 120, s: 0.8, seed: 19 });
   // rio
   s += `<rect x="-100" y="1040" width="1300" height="900" fill="${rio(kc)}"/>`;
   s += C.ondas(-100, 1200, 1150, T, '#fff', 0.5 * (1 - kc) + 0.15) + C.ondas(-100, 1200, 1350, T + 0.5, '#fff', 0.5 * (1 - kc) + 0.15) + C.ondas(-100, 1200, 1600, T + 1, '#fff', 0.45 * (1 - kc) + 0.15);
   // pluma de lama saindo da balsa
   const bx = 720;
   for (let i = 0; i < 9; i++) { const u = ((T * 0.25 + i / 9) % 1); s += `<ellipse cx="${f(bx - 60 - u * 900)}" cy="${f(1180 + u * 260 + Math.sin(i) * 30)}" rx="${f(60 + u * 160)}" ry="${f(22 + u * 50)}" fill="#8a5a2e" opacity="${f(0.55 * (1 - u) * E(T, 76.0, 77.0))}"/>`; }
+  // reflexo da floresta e da balsa na água
+  s += `<rect x="-100" y="1040" width="1300" height="60" fill="#1f5e35" opacity="${f(0.25 * (1 - kc))}"/>` + D.reflexo(720, 1230, 230, 26, '#2a2d30', 0.3);
   // balsa de garimpo
   s += `<g transform="translate(${bx} ${f(1150 + Math.sin(T * 2) * 6)})">` + forma('M-200 0H220L190 60H-170z', '#7a7f87', 6) + forma('M-140 0V-150H40V0z', '#c9a227', 6) + forma('M60 0V-90H180V0z', '#5f6a72', 6) +
     `<rect x="-120" y="-130" width="60" height="50" fill="#3b4a5a" stroke="${OL}" stroke-width="4"/><path d="M180 -40L300 100" stroke="#3b3f46" stroke-width="22"/><path d="M-40 -150V-230" stroke="#3b3f46" stroke-width="22"/>` +
@@ -244,12 +300,16 @@ function t20(lt, t) {
   s += C.nuvem(100 + T * 5, 260, 1.2, '#c2c7cc') + C.nuvem(700 + T * 4, 380, 1.0, '#b6bcc2');
   for (let i = 0; i < 8; i++) s += C.arvoreFloresta(-200 + i * 200, 900, 420, T, i + 500, ['#2c5b3a', '#234c30', '#356a45']);
   s += `<rect x="-400" y="890" width="1900" height="400" fill="#a99368"/>`;
+  s += D.texturaChao(-400, 1500, 900, 1290, 201, { cor: '#6b5638', op: 0.16, n: 70, pedras: '#8a7553', tufos: '#7f8f4a' });
+  s += D.bananeira(-40, 1150, 380, T, 202) + D.bananeira(1060, 1120, 340, T, 203);
   s += C.maloca(220, 1180, 360, 340, T) + C.maloca(820, 1150, 300, 280, T);
+  s += D.fumaca(520, 1160, T, 1.2, '#c9c4bc', 0.45, 2) + D.fogueira(520, 1215, 0.55, T);
   // placa TERRA INDÍGENA (sinalização oficial é parte da paisagem) + cerca
   s += `<g transform="translate(1000 1300)"><rect x="-8" y="-260" width="18" height="260" fill="#6b4f3a" stroke="${OL}" stroke-width="5"/>${forma('M-130 -330H130V-220H-130z', '#f2e6c4', 6)}<text x="0" y="-258" text-anchor="middle" font-family="Anton" font-size="46" fill="#7a2e12">TERRA INDÍGENA</text></g>`;
   // rio barrento em primeiro plano
   s += `<rect x="-400" y="1300" width="1900" height="900" fill="#9c6e3c"/>` + C.ondas(-400, 1500, 1380, T, '#d9b98a', 0.5) + C.ondas(-400, 1500, 1600, T + 0.4, '#d9b98a', 0.4);
   s += `<path d="M-400 1300Q540 1270 1500 1300" stroke="${OL}" stroke-width="6" fill="none"/>`;
+  s += D.canoa(150 + Math.sin(T * 0.3) * 20, 1470, 1.1, T) + D.reflexo(150, 1500, 180, 14, '#5a3a1c', 0.35);
   const tri = E(T, 82.4, 83.2);
   s += pessoa(FICHAS.anciao, { x: 400, y: 1300, s: 0.85, exp: mixExp('preocupado', 'triste', tri), blink: pisca(T, 50), look: { x: 0.3, y: 0.7 }, headTilt: lerp(0, 6, tri), bob: respira(T, 50, 2), lagrima: E(T, 83.4, 85.2), armL: { a: 15, e: 5 }, armR: { a: 30, e: 50 } }, T);
   s += pessoa(FICHAS.amiga, { x: 610, y: 1310, s: 0.78, exp: EXP.triste, blink: pisca(T, 51), look: { x: -0.4, y: 0.6 }, turn: -0.2, armL: { a: 30, e: 50 }, armR: { a: 14, e: 6 } }, T);
@@ -270,14 +330,17 @@ function t21(lt, t) {
   s += `<rect width="1080" height="1920" fill="#4aa3e0" opacity="${f(E(T, 85.38, 87))}"/>`;
   s += `<g transform="${cam(540, cy, z)}">`;
   s += C.gradV([[0, '#5bb0ea'], [1, '#cfeaf6']], -600, -1200, 2300, 2400);
-  s += C.sol(160, 120, 80);
+  s += C.sol(160, 120, 80) + D.raios(160, 120, 0.95, 5, 1500, T, { cor: '#fff3c4', op: 0.1, larg: 80, esp: 170 });
   s += C.nuvem(-100 + T * 6, -200, 1.4) + C.nuvem(900 - T * 4, -60, 1.1);
   s += C.tepui(560, 950, 1300, 900, T, { cachoeiras: 3 });
   s += C.neblina(820, T, 0.7, 7, 1400);
   s += `<path d="M-600 1000Q0 900 540 980Q1100 900 1700 990V2400H-600z" fill="#7fae5a" stroke="${OL}" stroke-width="6"/>`;
   for (let i = 0; i < 7; i++) s += C.caimbe(-300 + i * 280, 1080 + (i % 2) * 40, 220, T, 600 + i, '#4f8a3a', '#3b6e2c');
+  s += D.cercaArame(-600, 1700, 1160, 70, 150, { ow: 3 }) + D.cupinzeiro(-120, 1240, 120, 21) + D.cupinzeiro(1150, 1260, 150, 22);
   s += `<rect x="-600" y="1500" width="2300" height="900" fill="#cdb45c"/>`;
+  s += D.texturaChao(-600, 1700, 1510, 2300, 211, { cor: '#8a7330', op: 0.15, n: 110, pedras: '#a8874a', tufos: '#a8933f' }) + D.flores(-500, 1600, 1560, 30, T, 212);
   s += C.capim(-500, 1600, 1500, 70, T, 61, '#b89f4a', '#9a8238', 40);
+  s += D.aves(T, 5, 100, 300, { vel: 50, s: 1, seed: 21 }) + D.particulas(T, 22, 213, { x0: -400, y0: 200, w: 1900, h: 1400, cor: '#fff3c4', op: 0.5, vx: 10, vy: -6 });
   const m = E(T, 89.9, 90.4);
   s += pessoa(G, { x: 540, y: 1700, s: 1.0, exp: mixExp('sorriso', 'maravilha', E(T, 86.4, 86.9)), blink: pisca(T, 22), look: { x: 0, y: lerp(-0.2, -1, E(T, 86.3, 86.9)) }, headTilt: 0, bob: respira(T, 22, 2) - m * 10 * (1 - E(T, 90.4, 90.9)),
     armL: { a: lerp(12, 50, m), e: lerp(6, 30, m), mao: m > 0.5 ? 'aberta' : 'punho' }, armR: { a: lerp(12, 50, m), e: lerp(6, 30, m), mao: m > 0.5 ? 'aberta' : 'punho' } }, T);
@@ -298,6 +361,8 @@ function t22(lt, t) {
   s += C.neblina(1300, T * 2, 0.8, 9, 1300) + C.neblina(780, T * 1.5, E(T, 95.0, 95.8) * 0.85, 11, 1300);
   s += `<path d="M-200 1480Q540 1420 1300 1490V2200H-200z" fill="#3f7d3a" stroke="${OL}" stroke-width="6"/>`;
   for (let i = 0; i < 9; i++) s += C.arvoreFloresta(-120 + i * 160, 1560, 260, T, 700 + i);
+  s += C.neblina(1560, T * 1.2, 0.35, 13, 1300);
+  s += D.folhaGrande(-120, 2080, 520, 30, T, 221, '#2c7a3e', '#1d5a2c') + D.folhaGrande(1200, 2080, 480, -32, T, 222, '#2c7a3e', '#1d5a2c') + D.bananeira(1140, 1880, 420, T, 223);
   // aves
   for (let i = 0; i < 4; i++) { const x = ((T * 60 + i * 260) % 1400) - 150, y = 520 + i * 60 + Math.sin(T * 2 + i) * 20, w = Math.sin(T * 10 + i) * 10; s += `<path d="M${f(x - 22)} ${f(y - w)}Q${f(x - 10)} ${f(y - 10)} ${f(x)} ${f(y)}Q${f(x + 10)} ${f(y - 10)} ${f(x + 22)} ${f(y - w)}" stroke="${OL}" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
   // garoto pequeno em baixo, maravilhado (escala real: tepui gigantesco)
@@ -329,6 +394,9 @@ function t23(lt, t) {
   let s = C.gradV([[0, '#f08a4b'], [0.5, '#f7c77a'], [1, '#e5b45f']]);
   s += C.sol(540, 900, 140, '#fff1c4', '#ffb35c');
   s += `<path d="M-100 1100Q540 1040 1180 1100V1920H-100z" fill="#c9a24e" stroke="${OL}" stroke-width="6"/>`;
+  s += `<path d="M-100 1100Q200 1020 450 1080Q700 1000 1180 1090V1110H-100z" fill="#a8866a" opacity=".55"/>`;
+  s += D.texturaChao(-100, 1180, 1120, 1920, 231, { cor: '#7a5a2a', op: 0.15, n: 100, pedras: '#a8874a', tufos: '#a8933f' });
+  s += D.cupinzeiro(330, 1180, 110, 23) + D.cupinzeiro(760, 1170, 80, 24) + D.aves(T, 6, 200, 760, { vel: 40, s: 0.8, seed: 23 });
   s += C.buriti(120, 1110, 520, T, 990) + C.caimbe(920, 1110, 300, T, 991);
   s += C.capim(-100, 1180, 1500, 50, T, 93, '#b08f3e', '#8f7432', 40);
   const zoom = E(T, 97.0, 98.8, easeInOut);
@@ -357,11 +425,23 @@ function t24(lt, t) {
   s += C.sol(760, 880, 110, '#ffe3a8', '#ff9c5a');
   let cid = '';
   const cores = ['#5a4a7a', '#6a5584', '#4e416e'];
-  for (let i = 0; i < 10; i++) cid += `<rect x="${-100 + i * 140}" y="${f(980 - (i % 3) * 60 - (i % 2) * 40)}" width="${120 + (i % 2) * 20}" height="400" fill="${cores[i % 3]}" stroke="${OL}" stroke-width="5"/>`;
+  // estrelas surgindo no alto do céu e aves voltando ao ninho
+  for (let i = 0; i < 30; i++) s += `<circle cx="${(i * 137) % 1080}" cy="${(i * 53) % 420}" r="${1.5 + (i % 3)}" fill="#fff" opacity="${f((0.3 + 0.4 * Math.abs(Math.sin(T * 1.5 + i))) * (i % 4 ? 1 : 0.5))}"/>`;
+  s += D.aves(T, 6, 100, 700, { vel: 35, s: 0.9, seed: 24, cor: '#2a1d2e' });
+  // silhueta da cidade: prédios com caixa d'água, antenas e janelas acendendo
+  const r24 = rng(240);
+  for (let i = 0; i < 10; i++) {
+    const x = -100 + i * 140, w = 120 + (i % 2) * 20, y = 980 - (i % 3) * 60 - (i % 2) * 40;
+    cid += `<rect x="${x}" y="${f(y)}" width="${w}" height="400" fill="${cores[i % 3]}" stroke="${OL}" stroke-width="5"/>`;
+    if (i % 3 === 0) cid += `<path d="M${x + w / 2} ${f(y)}v-60M${x + w / 2 - 16} ${f(y - 40)}h32" stroke="${OL}" stroke-width="4"/>`; else if (i % 3 === 1) cid += D.caixaDagua(x + w * 0.3, y, 0.45);
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) { const lit = r24() > 0.45; const on = lit ? 0.55 + 0.45 * Math.sin(T * (0.5 + r24()) + i + r) : 0; cid += `<rect x="${x + 14 + c * 36}" y="${f(y + 26 + r * 44)}" width="20" height="26" fill="${lit ? '#ffd86b' : '#3a2f52'}" opacity="${f(lit ? Math.max(0.35, on) : 0.8)}"/>`; }
+  }
   s += cid;
-  for (let i = 0; i < 30; i++) s += `<rect x="${f(-80 + (i * 47) % 1300)}" y="${f(1020 + (i * 37) % 200)}" width="14" height="18" fill="#ffd86b" opacity="${f(0.5 + 0.5 * Math.sin(T * 2 + i))}"/>`;
   s += C.buriti(80, 1200, 520, T, 1001, '#2e4a3a', '#243b2e') + C.buriti(1000, 1200, 470, T, 1002, '#2e4a3a', '#243b2e');
   s += `<rect x="-200" y="1200" width="1500" height="900" fill="#b98a55"/><rect x="-200" y="1200" width="1500" height="16" fill="#9a7044"/>`;
+  s += D.texturaChao(-200, 1300, 1220, 2100, 241, { cor: '#6b4a2a', op: 0.14, n: 80, pedras: '#9a7044', tufos: '#7f8f4a' });
+  s += D.poste(-40, 1210, 900, { luz: 0.6 + 0.4 * E(T, 104.5, 106), cor: '#5b5468' }) + C.radial(140, 485, 260, [[0, '#ffe7a0', 0.35], [1, '#ffe7a0', 0]]) + D.banco(880, 1215, 0.9, '#8a5a36');
+  s += D.particulas(T, 18, 242, { y0: 300, h: 1300, cor: '#ffe3a8', op: 0.4, vx: 8, vy: -6 });
   // garoto: pergunta → aponta comentários → segue
   const shrug = E(T, 104.9, 105.3) * (1 - E(T, 106.3, 106.6));
   const aponta = E(T, 106.5, 106.9) * (1 - E(T, 109.6, 109.9));
