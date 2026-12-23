@@ -34,17 +34,52 @@ export const alpha = (a, fn) => { if (a <= 0) return; c.save(); c.globalAlpha *=
 export const blend = (m, a, fn) => { c.save(); c.globalCompositeOperation = m; c.globalAlpha *= a; fn(); c.restore(); };
 export const lg = (x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach((s, i) => Array.isArray(s) ? g.addColorStop(s[0], s[1]) : g.addColorStop(i / (st.length - 1), s)); return g; };
 export const glow = (x, y, r, col, a = 1, m = 'screen') => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(.4, rgba(col, a * .4)); g.addColorStop(1, rgba(col, 0)); c.save(); c.globalCompositeOperation = m; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); };
-// caixa com volume: lado em sombra, luz no topo
-export const box = (x, y, w, h, col, r = 4, lw = 6, sh = .16) => {
-  c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = col; c.fill(); c.clip();
-  rect(x + w * .8, y, w * .2, h, rgba('#1a0f2a', sh)); rect(x, y, w, Math.min(8, h * .1), 'rgba(255,255,255,.22)'); c.restore();
+// texturas procedurais (ladrilháveis) aplicadas como padrão: acompanham o objeto, não a tela
+const TX = {};
+const ruido = (n, fx, fy, sd) => { const g = new Float32Array(fx * fy); for (let i = 0; i < g.length; i++) g[i] = rnd(i * 1.7 + sd); const out = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * fx, v = y / n * fy, a = Math.floor(u), b = Math.floor(v), p = io(u - a), q = io(v - b), A = a % fx, B = (a + 1) % fx, C = b % fy, D = (b + 1) % fy; out[y * n + x] = lerp(lerp(g[C * fx + A], g[C * fx + B], p), lerp(g[D * fx + A], g[D * fx + B], p), q); } return out; };
+const mkTex = (nome, oct, forca, corte = 0) => { const n = 512, cv = createCanvas(n, n), x = cv.getContext('2d'), im = x.createImageData(n, n), L = oct.map(([fx, fy, w], i) => [ruido(n, fx, fy, i * 91 + nome.length * 7), w]), tot = oct.reduce((a, o) => a + o[2], 0); for (let i = 0; i < n * n; i++) { let v = 0; for (const [q, w] of L) v += q[i] * w; v = (v / tot - .5) * 2; if (corte) v = Math.sign(v) * Math.max(0, Math.abs(v) - corte) / (1 - corte); const k = v > 0 ? 255 : 0; im.data[i * 4] = v > 0 ? 255 : 30; im.data[i * 4 + 1] = v > 0 ? 246 : 14; im.data[i * 4 + 2] = v > 0 ? 224 : 52; im.data[i * 4 + 3] = Math.min(255, Math.abs(v) * forca); } x.putImageData(im, 0, 0); TX[nome] = cv; };
+mkTex('pintura', [[5, 5, 1], [11, 11, .8], [29, 29, .5], [90, 90, .35]], 330);
+mkTex('pincel', [[3, 22, 1], [7, 60, .9], [16, 140, .6]], 330, .06);
+mkTex('fibra', [[26, 2, 1], [70, 4, .9], [150, 7, .6]], 300, .05);
+mkTex('reboco', [[8, 8, .7], [60, 60, .6], [170, 170, .8]], 340, .08);
+const PT = {};
+export const tex = (nome, a = .3) => { if (a <= 0) return; c.save(); c.globalAlpha *= a; c.fillStyle = PT[nome] ??= c.createPattern(TX[nome], 'repeat'); c.fill(); c.restore(); };
+export const texR = (x, y, w, h, nome, a, k = 1) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.scale(k, k); c.beginPath(); c.rect(x / k, y / k, w / k, h / k); tex(nome, a); c.restore(); };
+// caixa com volume: textura, luz no topo e à esquerda, sombra lateral e oclusão na base
+export const box = (x, y, w, h, col, r = 4, lw = 6, sh = .2) => {
+  c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = col; c.fill(); if (w * h > 5000) tex('reboco', .30); c.clip();
+  c.fillStyle = lg(x, 0, x + w, 0, [[0, 'rgba(255,240,205,.16)'], [.3, 'rgba(255,255,255,0)'], [.74, 'rgba(26,12,48,0)'], [.78, `rgba(26,12,48,${sh * .8})`], [1, `rgba(26,12,48,${sh * 1.4})`]]); c.fillRect(x, y, w, h);
+  if (h > 60) { c.fillStyle = lg(0, y, 0, y + h, [[0, 'rgba(255,255,255,.10)'], [.35, 'rgba(255,255,255,0)'], [.72, 'rgba(26,12,48,0)'], [1, 'rgba(26,12,48,.26)']]); c.fillRect(x, y, w, h); }
+  rect(x, y, w, Math.min(7, h * .1), 'rgba(255,255,255,.28)'); c.restore();
   c.beginPath(); c.roundRect(x, y, w, h, r); fs(null, lw);
 };
 export const text = (s, x, y, size, f, lw = 0, st = OUT, al = 'center') => { c.font = `${size}px Anton`; c.textAlign = al; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (lw) { c.lineWidth = lw; c.strokeStyle = st; c.strokeText(s, x, y); } c.fillStyle = f; c.fillText(s, x, y); };
 // câmera: camadas com paralaxe p (0 = infinito, 1 = plano da ação, >1 = primeiro plano)
 export const cam = { x: 0, y: 0, z: 1, r: 0 };
 export const setCam = (x = 0, y = 0, z = 1, r = 0) => Object.assign(cam, { x, y, z, r });
-export const layer = (p, fn) => { const z = 1 + (cam.z - 1) * (p < 1 ? .35 + .65 * p : p); c.save(); c.translate(W / 2, H / 2); c.rotate(cam.r); c.scale(z, z); c.translate(-W / 2 - cam.x * p, -H / 2 - cam.y * p); fn(); c.restore(); };
+export const AMB = {}; // luz e atmosfera da cena corrente (ver luz.js)
+export const EX = { lista: [], fez: new Set() }; // elementos de cenário adicionais {p, f}, inseridos na ordem de profundidade
+const novo = () => { const k = createCanvas(W, H); return k.getContext('2d'); };
+const BL = [novo(), novo()]; let emBlur = 0;
+const mira = (p, x = cam.x) => { const z = 1 + (cam.z - 1) * (p < 1 ? .35 + .65 * p : p), T = G.T, q = Math.min(p, 1.4); c.translate(W / 2, H / 2); c.rotate(cam.r + S(T * .53) * .0018 * q); c.scale(z * 1.012, z * 1.012); c.translate(-W / 2 - x * p + S(T * .71) * 5 * q, -H / 2 - cam.y * p + S(T * .93 + 1) * 4 * q); };
+export const comBlur = (px, fn) => { if (!px || emBlur) return fn(); const main = c, k = BL[0]; emBlur = 1; k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, W, H); k.setTransform(main.getTransform()); c = k; fn(); c = main; emBlur = 0; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = `blur(${px}px)`; c.drawImage(k.canvas, 0, 0); c.filter = 'none'; c.restore(); };
+const desenhaL = (p, fn) => { const b = p > 1.12 ? 5 * (p - .85) * (AMB.dof ?? 1) : p >= .02 && p <= .3 ? 1.6 * (AMB.dof ?? 1) : 0; comBlur(b, () => { c.save(); mira(p); fn(); c.restore(); }); if (p >= .1 && p < .75 && AMB.ha) { c.save(); mira(p); c.fillStyle = lg(0, 760, 0, 1440, [[0, rgba(AMB.haze, 0)], [.62, rgba(AMB.haze, AMB.ha * (1 - p))], [1, rgba(AMB.haze, AMB.ha * (1 - p) * .55)]]); c.fillRect(-1500, 700, 8000, 780); c.restore(); } };
+export const extras = (ate, dentro = false) => { for (const e of EX.lista) if (!EX.fez.has(e) && e.p <= ate && (e.p !== 1 || dentro)) { EX.fez.add(e); if (e.p === 1) e.f(); else desenhaL(e.p, e.f); } };
+export const layer = (p, fn) => { extras(p - .0001); desenhaL(p, fn); };
+// plano da ação com o personagem acompanhado pela câmera (mesmo zoom e respiração do chão)
+export const tela = fn => { extras(1, true); c.save(); mira(1, 0); fn(); c.restore(); };
+// ───────── luz: volume, contraluz e sombra projetada a partir da silhueta real
+const LA = novo(), LB = novo(); let emLuz = 0;
+export const iluminar = (fx, fy, s, fn, { larg = 440, alt = 900, sombra = 1 } = {}) => {
+  if (emLuz || !AMB.key) return fn(); const main = c, M = main.getTransform(), X = M.a * fx + M.c * fy + M.e, Y = M.b * fx + M.d * fy + M.f, q = Math.hypot(M.a, M.b) * s;
+  const x0 = Math.max(0, Math.floor(X - larg * q)), x1 = Math.min(W, Math.ceil(X + larg * q)), y0 = Math.max(0, Math.floor(Y - alt * q)), y1 = Math.min(H, Math.ceil(Y + 70 * q)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return fn();
+  const A = AMB, id = k => { k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; }; emLuz = 1; id(LA); LA.clearRect(x0, y0, w, h); LA.save(); LA.beginPath(); LA.rect(x0, y0, w, h); LA.clip(); LA.setTransform(M); c = LA; const ret = fn(); c = main; LA.restore(); emLuz = 0; id(LA);
+  const lx = A.lado; main.save(); main.setTransform(1, 0, 0, 1, 0, 0);
+  if (sombra && A.so > 0) { id(LB); LB.clearRect(x0, y0, w, h); LB.drawImage(LA.canvas, x0, y0, w, h, x0, y0, w, h); LB.globalCompositeOperation = 'source-in'; LB.fillStyle = A.sc; LB.fillRect(x0, y0, w, h); main.save(); main.setTransform(1, 0, lx * A.sk, -A.sl, -lx * A.sk * Y, Y + A.sl * Y); main.globalAlpha = A.so * sombra; main.filter = 'blur(4px)'; const hh = Math.max(1, Math.min(h, Y - y0)); main.drawImage(LB.canvas, x0, y0, w, hh, x0, y0, w, hh); main.filter = 'none'; main.restore(); }
+  LA.globalCompositeOperation = 'source-atop'; const hw = 120 * q, g = LA.createLinearGradient(X + lx * hw, Y - 560 * q, X - lx * hw, Y - 120 * q); g.addColorStop(0, rgba(A.key, A.ka)); g.addColorStop(.45, rgba(A.key, 0)); g.addColorStop(.55, rgba(A.sh, 0)); g.addColorStop(1, rgba(A.sh, A.sa)); LA.fillStyle = g; LA.fillRect(x0, y0, w, h);
+  if (A.ra > 0) { const d1 = clamp(7 * q, 3, 13), d2 = d1 + clamp(4.4 * q, 2.5, 7.5); id(LB); LB.clearRect(x0, y0, w, h); LB.drawImage(LA.canvas, x0, y0, w, h, x0 - lx * d1, y0 + d1 * .7, w, h); LB.globalCompositeOperation = 'destination-out'; LB.drawImage(LA.canvas, x0, y0, w, h, x0 - lx * d2, y0 + d2 * .7, w, h); LB.globalCompositeOperation = 'source-in'; LB.fillStyle = A.rim; LB.fillRect(x0, y0, w, h); LA.globalAlpha = A.ra * .62; LA.drawImage(LB.canvas, x0, y0, w, h, x0, y0, w, h); }
+  id(LA); main.drawImage(LA.canvas, x0, y0, w, h, x0, y0, w, h); main.restore(); return ret;
+};
 
 // ───────────── PERSONAGENS ─────────────
 const AD = { hr: 94, tw: 72, hw: 60, th: 188, leg: 244, al: 86, lw: 40, lg: 50, foot: 1.12 };
@@ -81,7 +116,7 @@ const hairBack = {
 const hats = {
   chapeu: (r, d, sw) => { // chapéu campeiro com barbicacho
     const h = d.hatc || '#6b4424';
-    ell(0, -r * .62, r * 1.52, r * .3, h, 6); c.beginPath(); c.moveTo(-r * .8, -r * .66); c.bezierCurveTo(-r * .86, -r * 1.5, -r * .4, -r * 1.56, 0, -r * 1.4); c.bezierCurveTo(r * .4, -r * 1.56, r * .86, -r * 1.5, r * .8, -r * .66); c.quadraticCurveTo(0, -r * .44, -r * .8, -r * .66); fs(h);
+    ell(0, -r * .44, r * .92, r * .2, 'rgba(50,14,50,.24)', 0); ell(0, -r * .62, r * 1.52, r * .3, h, 6); c.beginPath(); c.moveTo(-r * .8, -r * .66); c.bezierCurveTo(-r * .86, -r * 1.5, -r * .4, -r * 1.56, 0, -r * 1.4); c.bezierCurveTo(r * .4, -r * 1.56, r * .86, -r * 1.5, r * .8, -r * .66); c.quadraticCurveTo(0, -r * .44, -r * .8, -r * .66); fs(h);
     c.beginPath(); c.moveTo(-r * .82, -r * .84); c.quadraticCurveTo(0, -r * .6, r * .82, -r * .84); c.lineTo(r * .8, -r * .66); c.quadraticCurveTo(0, -r * .42, -r * .8, -r * .66); c.closePath(); fs(dk(h, .5), 4);
     curve([-r * .5, -r * 1.18, -r * .3, -r * 1.36, -r * .06, -r * 1.24], 6, lt(h, .25));
   },
@@ -107,7 +142,7 @@ export const CAST = {
 };
 const face = (d, p, r) => {
   const tn = p.turn ?? 0, fx = tn * r * .3, fy = (p.nod ?? 0) * r * .16;
-  const lx = p.lx ?? tn * .5, ly = p.ly ?? 0;
+  const mk = Math.floor(G.T * .8 + d.seed * .37), sac = seg(G.T * .8 + d.seed * .37 - mk, 0, .12), mx1 = lerp(rnd(mk + d.seed * 7) - .5, rnd(mk + 1 + d.seed * 7) - .5, sac); const lx = (p.lx ?? tn * .5) + mx1 * .3, ly = (p.ly ?? 0) + (rnd(Math.floor(mk / 2) + d.seed) - .5) * .12;
   const per = 2.7 + rnd(d.seed) * 1.6, ph = (G.T + rnd(d.seed + 9) * 5) % per;
   const bl = p.closed ? 1 : ph < .16 ? S(ph / .16 * Math.PI) : 0;
   if (p.blush !== 0) for (const i of [-1, 1]) ell(fx + i * r * .56, fy + r * .32, r * .17, r * .1, rgba('#ff5a5a', .28 * (p.blush ?? 1)), 0);
@@ -117,15 +152,16 @@ const face = (d, p, r) => {
     const ex = fx + i * r * .33 * (1 - Math.abs(tn) * .1), ey = fy - r * .04, a = r * .235 * big * (i * tn < 0 ? 1 : 1 - Math.abs(tn) * .16), b = r * .285 * big;
     if (bl > .8) { curve([ex - a, ey + 4, ex, ey + b * (p.closed && p.smile > 0 ? -.55 : .5), ex + a, ey + 4], 7); }
     else {
-      c.save(); c.beginPath(); c.ellipse(ex, ey, a, b * (1 - bl * .85), 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.clip();
+      c.save(); c.beginPath(); c.ellipse(ex, ey, a, b, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.clip();
       rect(ex - a, ey - b, a * 2, b * .38, 'rgba(60,50,110,.14)');
       const px = ex + lx * a * .42, py = ey + ly * b * .42, pr = r * .138 * (p.pup ?? 1);
       ell(px, py, pr, pr * 1.1, '#120c14', 0); ell(px - pr * .32, py - pr * .42, pr * .4, pr * .44, '#fff', 0); ell(px + pr * .38, py + pr * .42, pr * .18, pr * .18, 'rgba(255,255,255,.85)', 0);
+      if (bl > .02) { rect(ex - a, ey - b, a * 2, b * 2 * bl, dk(d.skin, .06)); line([[ex - a, ey - b + b * 2 * bl], [ex + a, ey - b + b * 2 * bl]], 7); }
       if (lid > 0) { c.save(); c.translate(ex, ey - b); c.rotate(br * i * -.3); rect(-a * 1.6, -b, a * 3.2, b + b * 2 * lid, d.skin); line([[-a * 1.6, b * 2 * lid], [a * 1.6, b * 2 * lid]], 6); c.restore(); }
-      c.restore(); ell(ex, ey, a, b * (1 - bl * .85), null, 6);
+      c.restore(); ell(ex, ey, a, b, null, 6);
       if (d.fem) line([[ex + i * a * .85, ey - b * .5], [ex + i * a * 1.25, ey - b * .8]], 6);
     }
-    const by = ey - b - r * .1 - (p.browY ?? 0) * r * .12, bw = r * .2;
+    const by = ey - b - r * .1 - (p.browY ?? 0) * r * .12 + bl * r * .03 - S(G.T * 1.1 + d.seed) * r * .012, bw = r * .2;
     line([[ex - bw, by + i * br * r * .1 * -1], [ex, by - r * .035], [ex + bw, by + i * br * r * .1 * 1].map((v, k) => v)].map((q, k) => k === 0 ? [q[0], by + (i < 0 ? -br : br) * r * .11] : k === 2 ? [q[0], by + (i < 0 ? br : -br) * r * .11] : q), r * (d.fem ? .06 : .085), d.velho ? '#d4d2da' : dk(d.hair, .25));
   }
   curve([fx + tn * 8 - r * .05, fy + r * .22, fx + tn * r * .16 + r * .02, fy + r * .32, fx + tn * 8 + r * .07, fy + r * .23], 5, dk(d.skin, .45));
@@ -145,7 +181,8 @@ const shoe = (d, side, ang = 0) => { // side: 0 frontal (±1 abertura em side.o)
 const shoeF = (d, i) => { c.save(); c.scale(d.foot, d.foot); c.beginPath(); c.moveTo(-18, -20); c.lineTo(18, -20); c.bezierCurveTo(24 + i * 10, 0, 34 + i * 10, 22, 14 + i * 8, 22); c.lineTo(-14 + i * 8, 22); c.bezierCurveTo(-34 + i * 10, 22, -24 + i * 10, 0, -18, -20); fs(d.shoe); curve([-14 + i * 6, 6, i * 8, -2, 14 + i * 6, 6], 4, dk(d.shoe, .45)); c.restore(); };
 export const ANK = 20;
 /** Desenha um personagem. Origem no chão. Ver parâmetros em uso nas cenas. */
-export function ch(name, p = {}) {
+export function ch(name, p = {}) { const d = CAST[name], s = p.s ?? 1, x = p.x ?? 540, y = p.y ?? 1600; { const q = d.seed * 1.7, n = (f, k) => S(G.T * f + q + k) * .6 + S(G.T * f * 1.73 + q * 2.1 + k) * .4, br = o => o && !o.to && typeof o.a === 'number' ? { ...o, a: o.a + n(1.3, o.a) * .035, b: (o.b ?? 0) + n(1.6, 2 + o.a) * .055 } : o; p = { ...p, tilt: (p.tilt ?? 0) + n(.9, 0) * .024, lean: (p.lean ?? 0) + n(.7, 1) * .010, turn: clamp((p.turn ?? 0) + n(.6, 3) * .05, -1, 1), aL: br(p.aL), aR: br(p.aR) }; for (const k of ['aL', 'aR']) if (p[k] === undefined) delete p[k]; } if (p.shadow !== 0) { const u = clamp(1 - (p.jump ?? 0) / 260, .45, 1); ell(x, y + 6, 1.25 * d.tw * s * 1.25 * u, 15 * s * u, 'rgba(18,8,30,.34)', 0); ell(x, y + 5, .85 * d.tw * s * 1.25 * u, 9 * s * u, 'rgba(18,8,30,.30)', 0); } return iluminar(x, y, s, () => chBase(name, { ...p, shadow: 0 }), { sombra: p.shadow === 0 ? 0 : 1 }); }
+function chBase(name, p = {}) {
   const d = { ...CAST[name], ...(p.over || {}) }, s = p.s ?? 1, T = G.T, r = d.hr;
   const br = S(T * 2.1 + d.seed * 1.7), wind = p.wind ?? .25, bob = (p.bob ?? 0) + br * 1.2;
   const shiv = p.shiver ? S(T * 62) * 2.2 * p.shiver : 0;
@@ -215,6 +252,8 @@ export function ch(name, p = {}) {
     if (d.style === 'vestido') { curve([-24, -th, 0, -th + 40, 24, -th], 6, '#f7e7c4'); rect(-t, -16, t * 2, 18, '#f0c25a'); line([[-t, -17], [t, -17]], 4); }
     if (d.style === 'camisa') { if (d.fem && !d.stripes) curve([-24, -th, 0, -th + 36, 24, -th], 7, lt(d.top, .5)); else if (!d.stripes) curve([-22, -th, 0, -th + 30, 22, -th], 9, d.gola || dk(d.top, .3)); }
     c.fillStyle = lg(-t, 0, t, 0, [[0, 'rgba(255,255,255,.10)'], [.45, 'rgba(255,255,255,0)'], [1, 'rgba(25,10,50,.24)']]); c.fillRect(-t - 10, -th - 10, t * 2 + 20, th + 40);
+    for (const [a, b, e] of [[-.86, -.3, -.5], [.8, -.22, .42], [-.7, -.1, -.3]]) curve([a * t, th * b, (a + e) / 2 * t, th * (b - .04), e * t, th * (b + .07)], 5, 'rgba(40,14,50,.16)');
+    c.fillStyle = lg(0, -th, 0, -th * .62, ['rgba(40,14,50,.30)', 'rgba(40,14,50,0)']); c.fillRect(-t, -th, t * 2, th * .4); body(); tex('pintura', .16);
     c.restore(); body(); fs(null, 6);
     if (p.front) p.front(d);
   });
