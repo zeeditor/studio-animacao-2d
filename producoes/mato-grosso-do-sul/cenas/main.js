@@ -1,6 +1,6 @@
 let PREV=null;
-function filtroPlano(p,t){const D=p.b-p.a;c.save();K.x=K.y=0;K.z=1;T=p.a+t;c.lineJoin=c.lineCap='round';p.fn(t,cl(t/D),D);c.restore()}
-function grade(q){c.save();const v=c.createRadialGradient(540,860,620,540,960,1240);v.addColorStop(0,'rgba(20,8,30,0)');v.addColorStop(1,'rgba(20,8,30,.46)');rect(0,0,W,H,v);rect(0,1250,W,670,lg(0,1250,0,1920,'rgba(20,8,30,0)','rgba(20,8,30,.3)'));c.restore()}
+function filtroPlano(p,t){const D=p.b-p.a;c.save();K.x=K.y=0;K.z=1;T=p.a+t;LZ={...LZ0};c.lineJoin=c.lineCap='round';p.fn(t,cl(t/D),D);c.restore()}
+function grade(){acabamento(T)}
 function borrao(dx){const o=PREV.getContext('2d');o.globalAlpha=1;o.drawImage(c.canvas,0,0);const n=9;for(let i=1;i<=n;i++){c.globalAlpha=1/(i+1);const k=(i/n-.5)*dx;c.drawImage(PREV,k,0);c.drawImage(PREV,k-Math.sign(k||1)*W,0)}c.globalAlpha=1}
 const VERM=new Set(),AM=new Set();
 function legendas(t){for(const b of LEG){if(t<b.a-.02||t>b.b)continue;c.save();const FS=92;c.font=FS+'px Anton';c.letterSpacing='1.5px';c.textBaseline='alphabetic';c.lineJoin='round';const sp=24;const sai=1-rg(t,b.b-.1,b.b);c.globalAlpha=sai;

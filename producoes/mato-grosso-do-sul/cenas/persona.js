@@ -24,13 +24,13 @@ function cabeloTras(sp,t){const h=sp.cab;
  if(sp.cabelo==='liso'){const w=sn(t,.25)*4;sv(`M-88-50C-112 10-104 80-${100-w} 128L${100+w} 128C104 80 112 10 88-50Z`,ESC(h,.2),6)}
  if(sp.cabelo==='flor'){ell(0,-104,46,36,ESC(h,.15),6)}
  if(sp.cabelo==='coque'){ell(6,-112,44,38,h,6);sv('M-16-116C0-134 30-130 32-108',null,4,'rgba(80,70,110,.4)')}
- if(sp.cabelo==='puffs')for(const s of[-1,1])g(()=>copa(s*86,-74,52,h,6,s+3),0,0,1,sn(t,.5,s*.1)*.03)}
+ if(sp.cabelo==='puffs')for(const s of[-1,1])g(()=>copaSimples(s*86,-74,52,h,6,s+3),0,0,1,sn(t,.5,s*.1)*.03)}
 function cabeloFrente(sp,t,tu){const h=sp.cab,hi='rgba(255,220,180,.2)',o=tu*10;
  switch(sp.cabelo){
- case'menino':{const w=sn(t,.4)*5;sv(`M${-12+o}-104C${-22+o}-140 ${6+w}-158 ${26+w}-150C${20+w}-138 ${22+w}-124 ${30+o}-106Z`,h,6);sv(`M-95-6C-116-62-88-116-24-120C16-142 66-122 74-104C104-86 112-40 95-4C90-24 86-38 76-50C${66+o}-36 ${54+o}-32 ${42+o}-30C${48+o}-42 ${46+o}-52 ${42+o}-60C${22+o}-38 ${-4+o}-30 ${-28+o}-32C${-20+o}-42 ${-18+o}-52 ${-20+o}-62C${-40+o}-42 -66-34-80-34C-88-26-92-16-95-6Z`,h,6);sv('M-62-88C-40-108-8-110 14-104',null,7,hi);sv('M38-100C56-94 70-82 76-70',null,6,hi);break}
- case'mae':sv(`M-92 8C-112-62-80-120-6-120C76-122 112-62 92 10C88-26 72-52 ${40+o}-66C${8+o}-34 -58-26-78-24C-86-14-90-2-92 8Z`,h,6);sv('M-64-86C-40-106-4-108 20-102',null,7,hi);break;
+ case'menino':{const w=sn(t,.4)*5;sv(`M${-12+o}-104C${-22+o}-140 ${6+w}-158 ${26+w}-150C${20+w}-138 ${22+w}-124 ${30+o}-106Z`,h,6);sv(`M-95-6C-116-62-88-116-24-120C16-142 66-122 74-104C104-86 112-40 95-4C90-24 86-38 76-50C${66+o}-36 ${54+o}-32 ${42+o}-30C${48+o}-42 ${46+o}-52 ${42+o}-60C${22+o}-38 ${-4+o}-30 ${-28+o}-32C${-20+o}-42 ${-18+o}-52 ${-20+o}-62C${-40+o}-42 -66-34-80-34C-88-26-92-16-95-6Z`,h,6);sv('M-62-88C-40-108-8-110 14-104',null,7,hi);sv('M38-100C56-94 70-82 76-70',null,6,hi);for(const m of[`M${-6+o}-108C${-20+o}-92 ${-26+o}-76 ${-24+o}-60`,`M${26+o}-108C${40+o}-94 ${46+o}-80 ${44+o}-62`,'M-52-104C-72-86-80-66-82-46','M62-92C78-74 86-54 86-34',`M${8+o}-110C${10+o}-96 ${6+o}-80 ${-2+o}-64`])sv(m,null,3,'rgba(16,6,10,.42)');sv(`M${-40+o}-98C${-50+o}-86 ${-54+o}-74 ${-54+o}-62`,null,3,'rgba(255,214,170,.2)');break}
+ case'mae':sv(`M-92 8C-112-62-80-120-6-120C76-122 112-62 92 10C88-26 72-52 ${40+o}-66C${8+o}-34 -58-26-78-24C-86-14-90-2-92 8Z`,h,6);sv('M-64-86C-40-106-4-108 20-102',null,7,hi);for(const m of[`M${-10+o}-116C${-34+o}-98 -66-74 -80-40`,`M${14+o}-116C${50+o}-104 80-78 84-36`,`M${2+o}-114C${-10+o}-94 ${-30+o}-66 -58-44`,`M${20+o}-112C${36+o}-98 ${50+o}-82 ${56+o}-64`])sv(m,null,3,'rgba(16,6,10,.38)');break;
  case'pai':case'curto':sv(`M-92-4C-104-66-74-112 0-114C74-112 104-66 92-4C88-22 84-36 74-52C40-66-40-66-74-52C-84-36-88-22-92-4Z`,h,6);sv('M-58-88C-34-102 6-104 30-98',null,6,hi);break;
- case'coque':sv(`M-90 0C-104-62-74-112 0-112C74-112 104-62 90 0C84-30 62-56 0-62C-62-56-84-30-90 0Z`,h,6);sv('M-60-80C-36-98 0-100 24-96',null,5,'rgba(90,80,120,.35)');break;
+ case'coque':sv(`M-90 0C-104-62-74-112 0-112C74-112 104-62 90 0C84-30 62-56 0-62C-62-56-84-30-90 0Z`,h,6);sv('M-60-80C-36-98 0-100 24-96',null,5,'rgba(90,80,120,.35)');for(const m of['M-30-108C-54-90-72-66-78-36','M0-110C-12-94-36-74-60-52','M10-110C30-96 52-76 66-50','M34-106C58-88 74-64 80-34'])sv(m,null,3,'rgba(90,80,120,.4)');break;
  case'puffs':sv(`M-90-4C-104-66-70-114 0-114C70-114 104-66 90-4C82-34 60-54 0-58C-60-54-82-34-90-4Z`,h,6);ln([[0,-112],[0,-60]],3,'rgba(255,220,200,.3)');for(const s of[-1,1])ell(s*70,-70,10,14,'#ff7fa8',4);break;
  case'liso':sv(`M-92 14C-108-62-72-116 0-116C72-116 108-62 92 14C86-20 74-42 62-54L-62-54C-74-42-86-20-92 14Z`,h,6);for(let i=-2;i<3;i++)ln([[i*20,-102+Math.abs(i)*5],[i*24,-58]],2.5,'rgba(255,255,255,.12)');break;
  case'flor':sv(`M-90 0C-104-62-74-114 0-114C74-114 104-62 90 0C84-30 60-52 4-90C-54-54-84-30-90 0Z`,h,6);g(()=>{for(let i=0;i<5;i++)ell(Math.cos(i*1.257)*15,Math.sin(i*1.257)*15,12,12,'#ff4f6d',4);ell(0,0,8,8,'#ffd257',3)},68,-78);break}}
@@ -50,9 +50,9 @@ function rosto(sp,ex,tu,look,t,seed,over={}){const o=tu*22;
   if(!sp.sombra)for(const s of[-1,1])ell(s*50+o,34,18,11,'rgba(240,80,70,.3)',0);
   if(sp.barba)sv(`M-92-2C-80 24-60 30-34 ${28}C-14 20 14 20 34 28C60 30 80 24 92-2L100 100L-100 100Z`,ESC(sp.cab,.1),5)});
  const blink=(()=>{const q=(t+seed*1.7)%(3.1+hsh(seed)*1.7);return q<.15?Math.sin(q/.15*Math.PI):0})();
- const L=Math.max(over.lid??ex.l,blink);
+ const L=Math.max(over.lid??ex.l,blink);ex={...ex,by:ex.by+blink*5+sn(t,.19,seed)*1.6};
  for(const s of[-1,1]){const ex0=s*36+o,sq=1-Math.max(0,s*tu)*.2,R=27;c.save();c.translate(ex0,2);c.scale(sq,1);
-  const p=new Path2D();p.ellipse(0,0,R,R*1.08,0,0,7);c.fillStyle='#fff';c.fill(p);clip(p,()=>{ell(0,-R*1.1,R*1.2,R*.7,'rgba(80,60,120,.18)',0);const lx=look[0]*10,ly=look[1]*10;ell(lx,ly,17,18,sp.iris,0);ell(lx,ly,12.5,13.5,'#120a0e',0);ell(lx+5,ly-7,6,6.5,'#fff',0);ell(lx-6,ly+7,2.8,2.8,'rgba(255,255,255,.8)',0);
+  const p=new Path2D();p.ellipse(0,0,R,R*1.08,0,0,7);c.fillStyle='#fff';c.fill(p);clip(p,()=>{ell(0,-R*1.1,R*1.2,R*.7,'rgba(80,60,120,.18)',0);const lx=look[0]*10,ly=look[1]*10;ell(lx,ly,17,18,sp.iris,0);ell(lx,ly+8,12,9,claro(sp.iris,.2),0);ell(lx,ly-1,12,12.5,'#120a0e',0);ell(lx+5,ly-7,6,6.5,'#fff',0);ell(lx-6,ly+7,2.8,2.8,'rgba(255,255,255,.8)',0);
    if(L>.02){const ya=-R*1.2+L*R*2.35;sv(`M-40-60L40-60L40 ${ya}Q0 ${ya+9} -40 ${ya}Z`,ESC(sp.pele,.12),5)}});c.lineWidth=6;c.strokeStyle=OL;c.stroke(p);
   if(sp.cilios)for(let i=0;i<2;i++)ln([[s*(R-3-i*7),-14-i*8],[s*(R+9-i*5),-23-i*10]],5);c.restore();
   g(()=>sv('M-22 3Q0-9 22 3',null,sp.cabelo==='menino'?11:10,sp.cab==='#d5d3da'?'#a9a5b4':ESC(sp.cab,.1)),ex0,-42+ex.by,1,-ex.b*s)}
@@ -98,7 +98,7 @@ function andar(sp,s,{x0,v,t0=0,run=0,amp=run?.92:.6}){const dir=Math.sign(v)||1,
 let PID=0;
 function pers(sp,x,y,s,q={}){ if(typeof sp==='string')sp=FICHAS[sp]; if(q.sp)sp={...sp,...q.sp};
  const t=q.t??T,seed=sp.leg*.013+sp.hr*.1+(q.seed||0),tu=q.turn||0,ex=typeof q.ex==='string'?EX[q.ex]:(q.ex||EX.neutro);
- const lk=q.look||[sn(t,.11,seed)*.25,sn(t,.07,seed)*.12];const br=sn(t,.27,seed);const w=q.walk;let bob=0,ph=0;
+ const lk0=q.look||[sn(t,.11,seed)*.25,sn(t,.07,seed)*.12],sc=t*.74+seed*3.7,sf=Math.floor(sc),sk=io((sc-sf)*9),sj=n=>[(hsh(n+seed)-.5)*.2,(hsh(n*3+seed)-.5)*.13],lk=[0,1].map(i=>cl(lk0[i]+lp(sj(sf-1)[i],sj(sf)[i],sk),-1,1));const br=sn(t,.27,seed);const w=q.walk;let bob=0,ph=0;
  const HIP=sp.leg+0;let hip=HIP;
  if(w){ph=w.ph(t);const b=Math.cos(ph*Math.PI*2);hip=sp.leg*(w.run?.86:.915)-b*(w.run?14:4)}
  if(q.sit)hip=q.sit; if(q.crouch)hip=HIP*(1-q.crouch);
@@ -106,13 +106,13 @@ function pers(sp,x,y,s,q={}){ if(typeof sp==='string')sp=FICHAS[sp]; if(q.sp)sp=
  c.save();c.translate(x,y);c.scale(s,s);
  if(!q.noShadow&&q.legs!==false)shadow(0,3,sp.tw*(q.jump?.6:.95),15,.3);
  c.translate(0,-(q.jump||0));c.scale(1/Math.sqrt(sq),sq);
- const lean=(q.lean||0)+(w?w.dir*(w.run?.14:.035)+sn(ph,.5)*.012:sn(t,.13,seed)*.008);
- const topG=()=>{c.translate(0,-hip);c.rotate(lean);};
+ const lean=(q.lean||0)+(w?w.dir*(w.run?.14:.035)+sn(ph,.5)*.012:sn(t,.13,seed)*.007-sn(t,.17,seed+.06)*.016);
+ const hX=w||q.sit||q.legs===false?0:sn(t,.17,seed)*sp.tw*.045;const topG=()=>{c.translate(hX,-hip);c.rotate(lean);};
  const headXY=()=>{c.translate(tu*5,-sp.tor-sp.hr*.86-br*1.5);c.rotate((q.tilt||0)+sn(t,.17,seed+.3)*.02+(w?sn(ph,1)*.018:0));const k=sp.hr/88;c.scale(k,k)};
  c.save();topG();c.save();headXY();cabeloTras(sp,t);c.restore();c.restore();
  // braço de trás (caminhada)
  const sh=sp.tw/2-4,shY=-sp.tor+22;
- const arm=(side)=>{const k=side<0?'aL':'aR';let h=q[k];let o=q[side<0?'oL':'oR']||{};if(!h){if(w){const a=sn(ph,.5,side>0?.25:-.25)*(w.run?1.05:.5);h=w.run?[w.dir*30+Math.sin(a)*sp.armL*.5,sp.armL*(.42-.2*Math.abs(Math.sin(a)))]:[side*10+Math.sin(a)*sp.armL*.62,sp.armL*.9*Math.cos(a*.8)];o={...o,eb:w.run?-0:0}}else h=[side*(20+br*1.5),sp.armL*.93]}c.save();topG();c.translate(side*sh,shY-br*1.2);braco(sp,side,h[0],h[1],o);c.restore()};
+ const arm=(side)=>{const k=side<0?'aL':'aR';let h=q[k];let o=q[side<0?'oL':'oR']||{};if(!h){if(w){const a=sn(ph,.5,side>0?.25:-.25)*(w.run?1.05:.5);h=w.run?[w.dir*30+Math.sin(a)*sp.armL*.5,sp.armL*(.42-.2*Math.abs(Math.sin(a)))]:[side*10+Math.sin(a)*sp.armL*.62,sp.armL*.9*Math.cos(a*.8)];o={...o,eb:w.run?-0:0}}else h=[side*(20+br*1.5),sp.armL*.93]}if(!w&&!o.hold)h=[h[0]+sn(t,.29,seed+side*.21)*3.5,h[1]+sn(t,.21,seed+side*.13)*4];c.save();topG();c.translate(side*sh,shY-br*1.2);braco(sp,side,h[0],h[1],o);c.restore()};
  const bk=w?-w.dir:0; if(w&&!q[bk<0?'aL':'aR'])arm(bk);
  // pernas
  if(q.legs!==false){const pc=sp.saia?sp.pele:(sp.curta?sp.pele:sp.cal);
@@ -124,14 +124,14 @@ function pers(sp,x,y,s,q={}){ if(typeof sp==='string')sp=FICHAS[sp]; if(q.sp)sp=
     perna(off,-hip,[k.x,k.y],[A.x,A.y],e.ang*w.dir,w.dir);c.restore();
     }}
   else if(q.sit){for(const u of[-1,1]){const k=[u*sp.tw*.34,-hip+14],a=[u*sp.tw*.3,-20];limb([[u*sp.tw*.24,-hip],k],sp.lw*1.2,sp.saia?sp.cal:sp.cal,6);perna(k[0],k[1]-2,[(k[0]+a[0])/2,(k[1]+a[1])/2],a,0,0)}}
-  else for(const u of[-1,1]){const cr=q.crouch||0,ax=u*sp.tw*(.26+(q.wide||0)+cr*.2),k=[u*sp.tw*(.24+cr*.5+(q.wide||0)*.5),-hip*.5-10],a=[ax,-18-(q.jump?0:0)];perna(u*sp.tw*.22,-hip,k,a,0,0)}}
+  else for(const u of[-1,1]){const cr=q.crouch||0,ax=u*sp.tw*(.26+(q.wide||0)+cr*.2),k=[u*sp.tw*(.24+cr*.5+(q.wide||0)*.5)+hX*.6,-hip*.5-10],a=[ax,-18-(q.jump?0:0)];perna(u*sp.tw*.22+hX,-hip,k,a,0,0)}}
  c.save();topG();const w2=sp.tw/2,H=sp.tor;
  // saia
  if(sp.saia){const big=sp.saia===2,l=sp.leg*(big?.72:.52),sw=(q.sway??0)+sn(t,.3,seed)*4+(w?sn(ph,.5)*8:0),W2=big?w2*(1.9+(q.giro||0)*.9):w2*1.34;const d=`M${-w2+6}-8C${-w2-10} ${l*.4} ${-W2+sw} ${l*.7} ${-W2+sw} ${l}Q${-W2*.4+sw} ${l+16} ${sw} ${l+8}T${W2+sw} ${l}C${W2+sw} ${l*.7} ${w2+10} ${l*.4} ${w2-6}-8Z`;if(!q.noSkirt){sv(d,lg(-W2,0,W2,0,mix(sp.cal,'#ffffff',.08),ESC(sp.cal,.28)),6);clip(P2(d),()=>{for(let i=-2;i<3;i++)ln([[i*w2*.36,8],[i*W2*.42+sw,l+8]],3,'rgba(20,10,30,.25)');if(big){for(const k of[.55,.78])sv(`M${-W2-20+sw} ${l*k}Q${sw} ${l*k+26} ${W2+20+sw} ${l*k}`,null,14,k>.6?'#2c5fb8':'#ffffff')}})}}
  // tronco
  const d=`M${-w2+10} 6C${-w2-3} ${-H*.3} ${-w2-6} ${-H*.6} ${-w2+4} ${-H+16}C${-w2+12} ${-H-4} -24 ${-H-6} 0 ${-H-6}C24 ${-H-6} ${w2-12} ${-H-4} ${w2-4} ${-H+16}C${w2+6} ${-H*.6} ${w2+3} ${-H*.3} ${w2-10} 6Q0 12 ${-w2+10} 6Z`;
  if(!q.noNeck)limb([[0,-H-16],[0,-H+4]],30,ESC(sp.pele,.12),6);
- sv(d,lg(-w2,-H,w2,0,mix(sp.cami,'#ffffff',.1),sp.cami,ESC(sp.cami,.16)),7);clip(P2(d),()=>{topo(sp,sp.tw,H);const p=new Path2D();p.rect(-200,-H-40,400,H+80);p.ellipse(-26,-H*.5,w2*1.16,H*.8,0,0,7);c.fillStyle='rgba(60,10,60,.17)';c.fill(p,'evenodd')});sv(d,null,6);
+ sv(d,lg(-w2,-H,w2,0,mix(sp.cami,'#ffffff',.1),sp.cami,ESC(sp.cami,.16)),7);clip(P2(d),()=>{topo(sp,sp.tw,H);const p=new Path2D();p.rect(-200,-H-40,400,H+80);p.ellipse(-26,-H*.5,w2*1.16,H*.8,0,0,7);c.fillStyle='rgba(60,10,60,.17)';c.fill(p,'evenodd');ell(tu*8,-H+2,w2*.86,24,'rgba(50,8,50,.24)',0);const fo=sn(t,.27,seed)*2;for(const[a,b,cx,cy,x2,y2]of[[-w2+4,-H*.34,-w2*.4,-H*.24+fo,-w2*.1,-H*.3],[w2-4,-H*.26,w2*.4,-H*.14+fo,w2*.06,-H*.2],[-w2+4,-H*.12,-w2*.5,-H*.03,-w2*.2,-H*.1],[w2*.72,-H*.8,w2*.5,-H*.62,w2*.62,-H*.5]])sv(`M${a} ${b}Q${cx} ${cy} ${x2} ${y2}`,null,4.5,'rgba(50,8,50,.1)');sv(`M${-w2*.72} ${-H*.78}Q${-w2*.5} ${-H*.6} ${-w2*.66} ${-H*.46}`,null,5,'rgba(255,255,255,.17)')});sv(d,null,6);
  if(q.extra)q.extra(sp);
  // cabeça
  c.save();headXY();rosto(sp,ex,tu,lk,t,seed,q);cabeloFrente(sp,t,tu);if(q.chapeu!==null)chapeu({...sp,chapeu:q.chapeu||sp.chapeu},t);if(q.head)q.head();c.restore();

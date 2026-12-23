@@ -5,6 +5,16 @@
 - **Formato:** 1080x1920, 30 fps, 121 s, H.264 + AAC 48 kHz
 - **Áudio:** voz original do ElevenLabs; trilha e efeitos sintetizados em `audio/som.py`
 
+## Versão 2 (refinamento visual)
+
+Mesma narração, trilha, efeitos, legendas, cortes e CTA da versão 1; toda a imagem foi redesenhada.
+
+- `cenas/luz.js`: luz por cena (sombra própria em dois tons, contraluz, sombra projetada, reflexos, brilho, vinheta e grão).
+- `cenas/natureza.js`: céu, nuvens, árvores, palmeiras, matas, chão, capim, água e folhagem de primeiro plano.
+- `cenas/cenario.js`: fazenda, Pantanal, cidade, casas, cozinha, noite e mapa.
+- `cenas/adereco.js`: objetos e ambientes específicos (varanda, venda, fábrica, beco, depósito, delegacia, gruta, leito do rio, fogo).
+- `cenas/persona.js`: respiração, troca de peso, microdesvios do olhar, mechas, dobras de roupa; identidade preservada.
+
 ## Créditos dos dados
 
 - Mapa dos estados: @svg-maps/brazil (CC BY 4.0). Países: world-atlas / Natural Earth. Fonte: Anton (OFL).
