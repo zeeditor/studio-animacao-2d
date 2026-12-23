@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Anton;src:url(../assets/fontes/Anton.woff2)}body{margin:0}canvas{display:block}</style><canvas id="k" width="1920" height="1500"></canvas>
+<script src="eng.js"></script><script src="rig.js"></script>
+<script type="module">import * as LOCO from '/lib/web/locomocao.js';window.LOCO=LOCO;c=document.getElementById('k').getContext('2d');
+await document.fonts.load('40px Anton');c.fillStyle='#dfe9e2';c.fillRect(0,0,1920,1500);
+const t=1;ch('menino',140,480,.78,{t,face:F.sorriso});ch('mae',360,480,.62,{t,face:F.feliz,turn:.4,R:{x:170,y:-480,h:'open'}});ch('pai',600,480,.62,{t,face:F.neutro,L:{x:-60,y:-300}});ch('avo',840,480,.62,{t,face:F.sorriso,R:{x:150,y:-420,h:'point'}});
+['ruiva','nego','loiro','nordestina','nortista','velha','sulista'].forEach((k,i)=>ch(k,1040+i*135,480,.5,{t,face:F.feliz}));
+for(let i=0;i<8;i++){ch('menino',110+i*150,960,.66,{t:i,walk:i*25,dir:1,turn:.6,face:F.neutro})}
+['homem','garimpo','vulto','vulto2'].forEach((k,i)=>ch(k,1340+i*150,960,.55,{t}));
+Object.keys(F).forEach((k,i)=>{c.save();c.beginPath();c.rect(i*160,1000,160,230);c.clip();ch('menino',80+i*160,1000+430,.8,{t,face:F[k],turn:i%3*.4-.4,semSombra:1});c.restore();txt(k,80+i*160,1215,22,'#fff',5)});
+bebe(150,1370,1,1);ch('menino',500,1490,.5,{t,L:{x:-120,y:-430,h:'open'},R:{x:110,y:-420,h:'thumb'},face:F.encanto,brilho:1});ch('mae',700,1490,.4,{t,sit:1});ch('pai',900,1490,.4,{t,dir:-1,walk:40,turn:-.6});
+window.__pronto=true;window.__cena={width:1920,height:1500,fps:30,duration:1,seek(){}};</script>
