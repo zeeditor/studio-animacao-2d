@@ -21,3 +21,11 @@ Paleta: dias saturados → sépia/vermelho (ferrovia) → festa → fumaça/lara
 1. `python3 roteiro/preparar.py brazil-states.geojson` (codeforamerica/click_that_hood)
 2. `python3 audio/som.py 4.5`
 3. na raiz do repo: `node producoes/vida-em-rondonia/cenas/render.mjs saida.mp4 0 3572 gpu`
+
+## Versão 2 — refino visual
+Áudio, texto e tempos das legendas, decupagem e desenho dos personagens inalterados.
+- `cenas/luz.js`: luz e sombra por personagem (volume, contorno de luz interno, sombra projetada na direção do sol), texturas pintadas, foco, gradação por plano, respiração de câmera, atuação secundária.
+- `cenas/props.js`: biblioteca de natureza, arquitetura e mobiliário.
+- `cenas/ambientes.js`: mata, rua, pasto, interiores, cozinha, mapa e áreas degradadas refeitos em 5 a 8 camadas; escala urbana corrigida (porta ≈ 490 px a 240 px/m).
+- `cenas/detalhes.js`: cenografia exclusiva por plano (`DR[início]`), água, fogo, primeiro plano desfocado.
+- Render da v2: `CRF=17 node producoes/vida-em-rondonia/cenas/render.mjs saida.mp4 0 3572 cpu`; o áudio é copiado sem recodificar da v1.
