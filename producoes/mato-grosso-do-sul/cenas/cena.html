@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Anton;src:url(../assets/fontes/anton-latin-400-normal.woff2)}html,body{margin:0;background:#000}canvas{display:block}</style>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script src="../assets/geo.js"></script><script src="legendas_dados.js"></script>
+<script type="module">import * as L from '../../../lib/web/locomocao.js';Object.assign(window,L);
+const files=['base','bichos','persona',...(new URLSearchParams(location.search).get('folha')?['folha']:['ambientes','planos1','planos2','main'])];
+for(const f of files)await new Promise((r,e)=>{const s=document.createElement('script');s.src=f+'.js';s.onload=r;s.onerror=e;document.body.append(s)});
+await document.fonts.load('40px Anton');await document.fonts.ready;window.__init();window.__pronto=true;</script>
