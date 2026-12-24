@@ -10,8 +10,8 @@ export function s1(t) {
     cidade('manha', cx, { seed: 1 }); E.haze(760, 1150, '#ffd9a0', .3); E.raios(760 - cx * .03, 640 - t * 26, t, '#ffe0a0', .16, 6, 1500, 1.9);
     E.guia(1140, cx * .6); E.rua(1160, 190, cx * .8, { c: '#5a5a6b' });
     const car = (fn, x0, v, y, s, r) => { const x = x0 + v * t - cx * .8; if (x > -700 && x < 1780) vc(() => fn(rotOf(abs(v) * t, s, r)), x, y, s, v < 0 ? -1 : 1); };
-    car(r => V.bus('#2f8f6a', { rot: r, t }), 1500, -190, 1214, 1.12, 47); car(r => V.car('hatch', '#ffb52a', { rot: r, t, taxi: 1 }), 700, -230, 1214, 1.2);
     npc('executivo', t, { x: 900 - cx * .9, y: 1160, h: 330, flip: -1, luz: 'manha' }, { act: 'walk' });
+    car(r => V.bus('#2f8f6a', { rot: r, t }), 1500, -190, 1214, 1.12, 47); car(r => V.car('hatch', '#ffb52a', { rot: r, t, taxi: 1 }), 700, -230, 1214, 1.2);
     car(r => V.car('sedan', '#d8554a', { rot: r, t }), -260, 330, 1322, 1.5); car(r => V.bike('#2f6fc0', { rot: r, t, who: CAST.atleta, helmet: '#ffc21f' }), 520, 250, 1318, 1.75, 33); car(r => V.car('suv', '#3f8f86', { rot: r, t }), -1500, 420, 1322, 1.5, 42);
     E.guia(1346, cx); E.calcada(1372, 560, cx); 
     at(1010 - cx, 0, 1, 0, () => { E.lampada(0, 1402, 640); }); at(2100 - cx, 0, 1, 0, () => E.lampada(0, 1402, 640)); E.tree(330 - cx, 1398, 2.05, '#5fae48', 3, sin(t * 1.3) * .015); E.tree(1560 - cx, 1398, 2.2, '#4f9f4a', 5, sin(t * 1.1 + 1) * .015);
