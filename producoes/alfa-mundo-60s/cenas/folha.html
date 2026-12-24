@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Anton;src:url(../assets/anton-latin-400-normal.woff2)}body{margin:0;font-family:Anton}</style><canvas id=c width=2200 height=1500></canvas>
+<script type=module>
+import {G} from './core.js'; import * as V from "./veh.js"; import {at,sh} from "./core.js"; import * as C from './char.js';
+await document.fonts.load('20px Anton');
+G.c=c.getContext('2d'); G.c.fillStyle='#cfe3ea'; G.c.fillRect(0,0,2200,1500);
+const m=new URLSearchParams(location.search).get('m')||'a';
+try{
+if(m=='a'){ let i=0; const ks=Object.keys(C.OUTFITS); for(const k of ks){ const x=130+(i%8)*280,y=640+(i/8|0)*700; const w=i%3==1?{...C.walk(.13*i+.5),ex:C.EX.feliz}:{...C.idle(i),ex:C.EX.sorriso}; if(i%3==2) w.armR=C.wave(.1); C.actor(C.HERO(k),w,1,{x,y,h:560}); i++; } }
+if(m=='b'){ let i=0; for(const k in C.EX){ const x=150+(i%6)*380,y=930+(i/6|0)*420; C.actor(C.HERO(),{...C.idle(i),ex:C.EX[k]},.4,{x,y:y,h:800,cut:760,shadow:0}); i++; } }
+if(m=='c'){ let i=0; for(const k in C.CAST){ const x=110+(i%9)*245,y=470+(i/9|0)*490; const s=C.CAST[k]; const p=i%4==1?C.walk(.3*i):C.idle(i); C.actor(s,{...p,ex:C.EX.feliz},1,{x,y,h:360}); i++; } }
+if(m=='w'){ for(let i=0;i<8;i++){ const t=.5+i*.0925; const w=C.walk(t); C.actor(C.HERO(),{...w,ex:C.EX.sorriso},t,{x:140+i*275,y:700,h:640}); const r=C.run(.5+i*.0675); C.actor(C.HERO('esporte'),{...r,ex:C.EX.determinado},t,{x:140+i*275,y:1420,h:640}); } }
+if(m=="v"){ const T=C.CAST; const L=[["fusca","#e9d3a6"],["hatch","#5f9a4f"],["sedan","#3f7fc4"],["suv","#4c5a66"],["esportivo","#e4322c"],["luxo","#23232c"]]; L.forEach(([k,c],i)=>at(200+(i%4)*460,230+(i/4|0)*250,.85,0,()=>V.car(k,c,{rot:i,t:1,old:i==0}))); at(1130,480,.85,0,()=>V.car("sedan","#fbfbf8",{livery:1,siren:1,rot:1,who:T.policial})); at(1580,480,.85,0,()=>V.van("amb",{rot:1,t:1})); ["lixo","bau","bombeiro","cacamba"].forEach((k,i)=>at(300+i*540,800,.75,0,()=>V.truck(k,{rot:i,t:1,lad:i==2?.15:0}))); at(130,1080,1.3,0,()=>V.bike("#2f6fc0",{rot:1,basket:1})); at(400,1080,1.3,0,()=>V.moto("pop",{rot:1,t:1})); at(720,1080,1.3,0,()=>V.moto("esportiva",{rot:2,who:T.loira})); at(1040,1080,1.3,0,()=>V.moto("policia",{t:1,who:T.policialF})); at(1600,1080,.8,0,()=>V.bus("#d8352f",{rot:1})); at(250,1400,1,0,()=>V.canoa([],{})); at(660,1400,.8,0,()=>V.lancha({})); at(1080,1400,.7,0,()=>V.iate({})); at(1560,1300,.6,0,()=>V.aviao("com",{})); at(1980,1320,.6,0,()=>V.aviao("jato",{})); }}catch(e){console.error(e.stack)}
+window.ok=1;
+</script>
