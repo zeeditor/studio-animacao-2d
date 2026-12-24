@@ -1,0 +1,22 @@
+// Montagem: tempos das cenas na narração, transições e legendas
+import * as B from './base2.mjs'; import * as V from './env.mjs'; import * as C1 from './cenas1.mjs'; import * as C2 from './cenas2.mjs'; import { LEG, DUR } from './voz.mjs';
+const { createCanvas, W, H, P, E, cl, io, outC, outB, lerp, tx, PI, sin, max, floor } = B;
+export const CENAS = [ // [início, função, transição de entrada, duração da transição]
+  [0, C1.s1], [4.1, C1.s2, 'whip', .3], [7.0, C1.s3, 'iris', .4], [11.05, C1.s4, 'whip', .3], [15.2, C1.s5, 'fade', .4], [17.45, C1.s6, 'corte'], [22.08, C1.s7, 'whip', .27], [25.05, C1.s8, 'fade', .5], [29.35, C1.s9, 'fade', .45], [34.0, C1.s10, 'iris', .4],
+  [36.8, C2.s11, 'fade', .45], [42.05, C2.s12, 'whip', .3], [44.8, C2.s13, 'corte'], [47.5, C2.s14, 'whip', .24], [51.95, C2.s15, 'whip', .24], [53.95, C2.s16, 'corte'], [55.5, C2.s17, 'whip', .24], [57.55, C2.s18, 'corte'], [61.75, C2.s19, 'fade', .45], [67.95, C2.s20, 'iris', .4], [72.35, C2.s21, 'fade', .45], [75.9, C2.s22, 'whip', .3], [79.2, C2.s23, 'fade', .45], [84.35, C2.s24, 'iris', .4], [89.65, C2.s25, 'whip', .27]];
+const o1 = createCanvas(W, H), k1 = o1.getContext('2d'), o2 = createCanvas(W, H), k2 = o2.getContext('2d');
+function cena(c, i, t) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = '#111'; c.fillRect(0, 0, W, H); CENAS[i][1](c, t - CENAS[i][0], t); c.restore(); }
+const KEY = { profissao: 1, ninguem: 2, ricos: 1, medicos: 1, empresarios: 1, governantes: 1, pobres: 2, pesados: 2, humilde: 1, coletor: 1, lixo: 1, vida: 2, andar: 1, empregado: 2, sonho: 1, medico: 1, medicina: 1, livros: 1, escondido: 2, anos: 1, prefeito: 1, inconsciente: 2, desespero: 2, nenhum: 2, abandonou: 1, multidao: 1, primeiros: 1, socorros: 1, surpresa: 1, consciencia: 1, talentos: 1, desperdicados: 2, fim: 2, lei: 2, formou: 1, gratuito: 1, hospital: 1, escolher: 1, futuro: 1, odeia: 2, comenta: 1, segue: 1, bizarras: 1, rua: 1, desfile: 1, historia: 1 };
+function legenda(c, t) {
+  const l = LEG.find(q => t >= q.ini && t < q.fim); if (!l) return; const k = E(t, l.ini, l.ini + .13, outB); c.save(); c.translate(540, 1590); c.scale(lerp(.8, 1, k), lerp(.8, 1, k)); c.globalAlpha = P(t, l.ini, l.ini + .06); c.font = '88px Anton'; c.textBaseline = 'middle'; c.textAlign = 'left'; const sp = 20;
+  const ws = l.pal.map(p => { const s = p.texto.replace(/[,.]$/, '').toUpperCase(), n = p.texto.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase(); return { s, w: c.measureText(s).width, k: KEY[n], on: t >= p.inicio - .05 }; }); const tot = ws.reduce((a, b) => a + b.w + sp, -sp); let ls = [ws]; if (tot > 860) { let bi = 1, bd = 1e9; for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).reduce((x, y) => x + y.w + sp, 0); if (Math.abs(a - tot / 2) < bd) { bd = Math.abs(a - tot / 2); bi = i; } } ls = [ws.slice(0, bi), ws.slice(bi)]; }
+  c.lineJoin = 'round'; ls.forEach((q, j) => { const w = q.reduce((a, b) => a + b.w + sp, -sp), f = Math.min(1, 940 / w); c.save(); c.translate(0, (j - (ls.length - 1) / 2) * 108); c.scale(f, f); for (const ps of [0, 1, 2]) { let x = -w / 2; for (const d of q) { if (ps === 0) { c.strokeStyle = 'rgba(10,5,20,.45)'; c.lineWidth = 26; c.strokeText(d.s, x, 8); } else if (ps === 1) { c.strokeStyle = '#120a14'; c.lineWidth = 22; c.strokeText(d.s, x, 0); } else { c.fillStyle = d.k === 1 ? '#ffd93b' : d.k === 2 ? '#ff5a50' : '#fff'; c.globalAlpha *= 1; c.fillText(d.s, x, 0); } x += d.w + sp; } } c.restore(); }); c.restore();
+}
+export function quadro(c, t) {
+  let i = CENAS.findLastIndex(s => t >= s[0] - 1e-6); const [t0, , tp, d = 0] = CENAS[i]; const k = d ? P(t, t0, t0 + d) : 1; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+  if (k >= 1 || !i) cena(c, i, t); else { cena(k1, i - 1, t); cena(k2, i, t);
+    if (tp === 'fade') { c.drawImage(o1, 0, 0); c.globalAlpha = io(k); c.drawImage(o2, 0, 0); c.globalAlpha = 1; }
+    else if (tp === 'iris') { c.drawImage(o1, 0, 0); c.save(); c.beginPath(); c.arc(540, 960, io(k) * 1180, 0, PI * 2); c.save(); c.clip(); c.drawImage(o2, 0, 0); c.restore(); c.lineWidth = 34 * (1 - k); c.strokeStyle = '#fff3c4'; c.stroke(); c.restore(); }
+    else { const q = io(k), n = 30, sp = sin(k * PI) * 130; for (let j = 0; j < n; j++) { c.globalAlpha = 1 / (j + 1); const x = -q * W + (j / (n - 1) - .5) * sp; c.drawImage(o1, x, 0); c.drawImage(o2, x + W, 0); if (x > 0) c.drawImage(o1, x - W, 0); if (x + W < 0) c.drawImage(o2, x + 2 * W, 0); } c.globalAlpha = 1; } }
+  V.moldura(c); legenda(c, t);
+}

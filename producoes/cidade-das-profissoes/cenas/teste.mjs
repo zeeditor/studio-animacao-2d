@@ -1,0 +1,15 @@
+import { createCanvas, W, H } from './base.mjs'; import { drawChar, mk, vivo, bebe, EXPR, OUT } from './char.mjs'; import fs from 'fs';
+const S='/tmp/claude-0/s/579082307066/scratchpad/';
+let cv=createCanvas(2000,1500),c=cv.getContext('2d');c.fillStyle='#bcd';c.fillRect(0,0,2000,1500);
+drawChar(c,mk('hero','hoodie'),{x:300,y:760,s:.55});
+drawChar(c,mk('hero','coletor'),{x:680,y:760,s:.5,gait:{dist:40,dir:1}});
+drawChar(c,mk('hero','coletor'),{x:1050,y:760,s:.5,gait:{dist:120,dir:1,run:1},expr:'determinado'});
+drawChar(c,mk('hero','medico'),{x:1400,y:760,s:.5,hR:[260,-800],expr:'riso'});
+drawChar(c,mk('hero','coletor'),{x:1760,y:760,s:.5,legs:'kneel',dir:1,expr:'preocupado',yaw:.5});
+const n=['mae','pai','medica','exec','prefeito','seg1','seg2','enf','p5','p6'],o=['mae','pai','medicaF','executiva','prefeito','seguranca','seguranca','enfermeira','vestido','casual2'];
+n.forEach((q,i)=>drawChar(c,mk(q,o[i]),{x:110+i*195,y:1130,s:.25,expr:Object.keys(EXPR)[i]}));
+bebe(c,{...mk('hero','coletor'),hair:'bebe',hat:'bone'},{x:250,y:1450,s:.45,modo:'engatinha',dist:30,h:{expr:'alegre'}});
+bebe(c,{...mk('hero','coletor'),hair:'bebe',hat:null},{x:650,y:1440,s:.45,h:{expr:'alegre'}});
+bebe(c,{...mk('hero','coletor'),hair:'bebe',hat:null},{x:900,y:1400,s:.4,manta:'#8fc7f0',h:{expr:'sereno'}});
+['chef','bombeiro','marinheiro','beca','pijama','banda','mineiro','artista'].forEach((q,i)=>drawChar(c,mk('hero',q),{x:1100+i*120,y:1450,s:.17,back:i==7}));
+fs.writeFileSync(S+'t.png',cv.toBuffer('image/png'));

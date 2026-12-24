@@ -1,0 +1,7 @@
+import * as B from './base2.mjs'; import * as V from './env.mjs'; import { drawChar, mk } from './char.mjs'; import fs from 'fs';
+const cv=B.createCanvas(3240,1920),c=cv.getContext('2d');
+const box=(i,f)=>{c.save();c.translate(i*1080,0);c.beginPath();c.rect(0,0,1080,1920);c.clip();f();c.restore();};
+box(0,()=>{V.ceu(c,'a','#1fb0ee','#8fdcf8','#d8f3fb');V.sol(c,880,240,80);V.nuvens(c,3,5);V.favela(c,'a',1290);V.calcada(c,1290,70);V.terra(c,1384);V.poste(c,900,1300,900,{caixa:1});V.carrinhoLixo(c,760,1480,.9,0,0,{livro:1});drawChar(c,mk('hero','coletor'),{x:400,y:1480,s:.55});V.cachorro(c,140,1500,.8,1);V.moldura(c)});
+box(1,()=>{V.ceu(c,'b','#7ac4e8','#d6eef9','#fff4d8');V.skyline(c,'b',1200,{h:700,vidro:.2});V.arvore(c,150,1300,1.2);V.palmeira(c,900,1310,1);V.calcada(c,1300,120);V.asfalto(c,1444);V.caminhaoLixo(c,430,1560,.8,30,1);V.ambulancia(c,800,1800,.8,0,1);V.carro(c,250,1820,.8,0,{luxo:1,col:'#2b2b38'});V.moldura(c)});
+box(2,()=>{V.ceu(c,'c','#0f1238','#2c2a66','#57407c');V.estrelas(c,1);V.lua(c,820,260,80);V.skyline(c,'c',1200,{h:600,luz:.4,cols:['#3b4478','#4a3f78','#35406a'],fcol:'#262b58'});V.calcada(c,1300,100,-300,1400,'#6b6a8c');V.asfalto(c,1424,-300,1400,'#34375a');V.lixeira(c,700,1450,1,.9);V.gato(c,300,1440,1,1);V.poste(c,150,1320,950,{lamp:1,on:1});V.cone(c,280,470,330,980);V.livroAberto(c,540,1700,1,.3);V.livro(c,850,1700);V.bicicleta(c,200,1700,1.2,0);V.moldura(c)});
+fs.writeFileSync('/tmp/claude-0/s/579082307066/scratchpad/t2.jpg',cv.toBuffer('image/jpeg',85));

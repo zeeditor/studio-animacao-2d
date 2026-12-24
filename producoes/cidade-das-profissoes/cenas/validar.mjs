@@ -1,0 +1,5 @@
+// Verifica: pé de apoio parado no mundo, joelho sempre para a frente, perna < 100 %
+import { createCanvas } from './base2.mjs'; import { drawChar, mk } from './char.mjs';
+const c = createCanvas(50, 50).getContext('2d'); let pior = 0, tras = 0, ext = 0, n = 0;
+for (const [v, s, run, D] of [[180, .5, 0, 330], [205, .56, 0, 340], [45, .52, 0, 320], [650, .58, 1, 560], [280, .56, 0, 380]]) for (const dir of [1, -1]) { let ant = {}; for (let f = 0; f < 240; f++) { const t = f / 120, x = dir * v * t; drawChar(c, mk('hero', 'coletor'), { x: 0, y: 0, s, gait: { dist: v * t / s, dir, run, D }, dbg: (i, ax, ay, q, k, hip) => { n++; const wx = x + ax * s; if (q.ap && ant[i]?.ap) pior = Math.max(pior, Math.abs(wx - ant[i].wx)); ant[i] = { wx, ap: q.ap }; const mx = hip[0] + (ax - hip[0]) * (k.joelho.y - hip[1]) / (ay - hip[1]); if ((k.joelho.x - mx) * dir < -1) tras++; ext = Math.max(ext, Math.hypot(ax - hip[0], ay - hip[1]) / 268); } }); } }
+console.log(`${n} amostras · deslize máx. ${pior.toFixed(4)} px · joelhos p/ trás ${tras} · extensão máx. ${(ext * 100).toFixed(1)} %`);

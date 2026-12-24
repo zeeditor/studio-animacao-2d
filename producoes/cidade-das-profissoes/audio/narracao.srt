@@ -1,0 +1,311 @@
+1
+00:00:00,000 --> 00:00:01,160
+Nessa cidade,
+
+2
+00:00:01,220 --> 00:00:02,040
+todos recebem
+
+3
+00:00:02,040 --> 00:00:02,820
+uma profissão
+
+4
+00:00:02,820 --> 00:00:04,200
+assim que nascem,
+
+5
+00:00:04,200 --> 00:00:05,580
+e ninguém pode escolher
+
+6
+00:00:05,580 --> 00:00:06,720
+um caminho diferente.
+
+7
+00:00:07,140 --> 00:00:08,160
+Os ricos se tornam
+
+8
+00:00:08,160 --> 00:00:09,140
+médicos,
+
+9
+00:00:09,140 --> 00:00:09,800
+empresários
+
+10
+00:00:09,800 --> 00:00:11,000
+e governantes,
+
+11
+00:00:11,080 --> 00:00:12,000
+enquanto os pobres
+
+12
+00:00:12,000 --> 00:00:13,660
+são destinados aos trabalhos
+
+13
+00:00:13,660 --> 00:00:15,100
+mais pesados.
+
+14
+00:00:15,300 --> 00:00:15,960
+Você nasceu
+
+15
+00:00:15,960 --> 00:00:17,100
+em uma família humilde
+
+16
+00:00:17,100 --> 00:00:18,160
+e foi escolhido
+
+17
+00:00:18,160 --> 00:00:19,780
+para trabalhar como coletor
+
+18
+00:00:19,780 --> 00:00:22,000
+de lixo pelo resto da vida.
+
+19
+00:00:22,120 --> 00:00:23,240
+Nem aprendeu a andar
+
+20
+00:00:23,240 --> 00:00:24,960
+e já tava empregado!
+
+21
+00:00:25,040 --> 00:00:25,820
+Porém,
+
+22
+00:00:25,900 --> 00:00:26,640
+desde criança
+
+23
+00:00:26,640 --> 00:00:29,040
+seu maior sonho era ser médico.
+
+24
+00:00:29,040 --> 00:00:30,820
+Todas as noites,
+
+25
+00:00:30,820 --> 00:00:31,920
+você recolhia livros
+
+26
+00:00:31,920 --> 00:00:33,260
+de medicina descartados
+
+27
+00:00:33,260 --> 00:00:34,080
+pelos hospitais
+
+28
+00:00:34,080 --> 00:00:35,700
+e estudava escondido
+
+29
+00:00:35,700 --> 00:00:36,720
+no seu quarto.
+
+30
+00:00:36,860 --> 00:00:37,880
+Os anos passaram
+
+31
+00:00:37,880 --> 00:00:39,100
+e você continuou
+
+32
+00:00:39,100 --> 00:00:40,200
+trabalhando nas ruas
+
+33
+00:00:40,200 --> 00:00:42,120
+sem abandonar seu sonho.
+
+34
+00:00:42,120 --> 00:00:43,580
+Até que certa manhã,
+
+35
+00:00:43,580 --> 00:00:44,760
+durante um desfile,
+
+36
+00:00:44,820 --> 00:00:46,360
+o prefeito da cidade caiu
+
+37
+00:00:46,360 --> 00:00:47,480
+inconsciente.
+
+38
+00:00:47,600 --> 00:00:48,700
+Os seguranças entraram
+
+39
+00:00:48,700 --> 00:00:49,600
+em desespero
+
+40
+00:00:49,600 --> 00:00:51,040
+e nenhum médico estava
+
+41
+00:00:51,040 --> 00:00:51,940
+por perto.
+
+42
+00:00:52,000 --> 00:00:52,880
+Você abandonou
+
+43
+00:00:52,880 --> 00:00:54,000
+seu carrinho de lixo,
+
+44
+00:00:54,000 --> 00:00:55,200
+atravessou a multidão
+
+45
+00:00:55,200 --> 00:00:56,060
+e iniciou
+
+46
+00:00:56,060 --> 00:00:57,440
+os primeiros socorros.
+
+47
+00:00:57,440 --> 00:00:59,440
+Para a surpresa de todos,
+
+48
+00:00:59,500 --> 00:01:00,680
+o prefeito recuperou
+
+49
+00:01:00,680 --> 00:01:01,720
+a consciência.
+
+50
+00:01:01,780 --> 00:01:02,300
+Ao descobrir
+
+51
+00:01:02,300 --> 00:01:03,220
+sua história,
+
+52
+00:01:03,220 --> 00:01:03,840
+ele percebeu
+
+53
+00:01:03,840 --> 00:01:05,560
+quantos talentos estavam sendo
+
+54
+00:01:05,560 --> 00:01:07,000
+desperdiçados por aquele
+
+55
+00:01:07,000 --> 00:01:07,800
+sistema.
+
+56
+00:01:08,000 --> 00:01:08,940
+Dias depois,
+
+57
+00:01:08,940 --> 00:01:10,420
+anunciou o fim da lei
+
+58
+00:01:10,420 --> 00:01:11,163
+que determinava
+
+59
+00:01:11,163 --> 00:01:12,180
+as profissões.
+
+60
+00:01:12,420 --> 00:01:13,540
+Anos mais tarde,
+
+61
+00:01:13,540 --> 00:01:15,120
+você finalmente se formou
+
+62
+00:01:15,120 --> 00:01:15,760
+em medicina
+
+63
+00:01:15,760 --> 00:01:17,100
+e inaugurou um hospital
+
+64
+00:01:17,100 --> 00:01:17,920
+gratuito
+
+65
+00:01:17,920 --> 00:01:19,160
+para os mais pobres.
+
+66
+00:01:19,280 --> 00:01:20,840
+A partir daquele dia,
+
+67
+00:01:20,960 --> 00:01:21,780
+todos passaram
+
+68
+00:01:21,780 --> 00:01:23,100
+a ter o direito de escolher
+
+69
+00:01:23,100 --> 00:01:24,220
+o próprio futuro.
+
+70
+00:01:24,220 --> 00:01:25,860
+Agora imagina nascer
+
+71
+00:01:25,860 --> 00:01:26,540
+nessa cidade
+
+72
+00:01:26,540 --> 00:01:27,840
+e receber a profissão
+
+73
+00:01:27,840 --> 00:01:29,640
+que você mais odeia.
+
+74
+00:01:29,640 --> 00:01:30,440
+Qual seria?
+
+75
+00:01:30,600 --> 00:01:31,040
+Comenta
+
+76
+00:01:31,040 --> 00:01:32,420
+aqui e segue o perfil
+
+77
+00:01:32,420 --> 00:01:34,120
+para conhecer outras cidades
+
+78
+00:01:34,120 --> 00:01:35,300
+bizarras!
