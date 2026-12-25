@@ -1,0 +1,337 @@
+1
+00:00:00,000 --> 00:00:01,290
+Nessa cidade,
+
+2
+00:00:01,290 --> 00:00:02,620
+todos possuem
+uma nota
+
+3
+00:00:02,620 --> 00:00:04,280
+de popularidade
+flutuando
+
+4
+00:00:04,280 --> 00:00:05,580
+acima da cabeça.
+
+5
+00:00:05,930 --> 00:00:07,440
+Quanto maior
+sua nota,
+
+6
+00:00:07,440 --> 00:00:09,000
+melhores são
+suas condições
+
+7
+00:00:09,000 --> 00:00:09,970
+de vida.
+
+8
+00:00:09,970 --> 00:00:11,240
+Pessoas com
+nota dez
+
+9
+00:00:11,240 --> 00:00:13,020
+vivem em mansões,
+
+10
+00:00:13,020 --> 00:00:14,500
+dirigem carros
+luxuosos
+
+11
+00:00:14,500 --> 00:00:16,200
+e frequentam
+os melhores
+
+12
+00:00:16,200 --> 00:00:17,270
+restaurantes.
+
+13
+00:00:17,270 --> 00:00:18,520
+Já aqueles
+com notas
+
+14
+00:00:18,520 --> 00:00:19,640
+inferiores a três
+
+15
+00:00:19,640 --> 00:00:21,420
+são tratados
+como lixo
+
+16
+00:00:21,420 --> 00:00:22,710
+pela sociedade.
+
+17
+00:00:22,710 --> 00:00:24,820
+E você,
+infelizmente,
+
+18
+00:00:24,820 --> 00:00:26,310
+tinha nota zero.
+
+19
+00:00:26,310 --> 00:00:28,020
+Até o cachorro
+da vizinha
+
+20
+00:00:28,020 --> 00:00:29,260
+tinha mais
+popularidade
+
+21
+00:00:29,260 --> 00:00:30,230
+que você!
+
+22
+00:00:30,230 --> 00:00:31,300
+Para sobreviver,
+
+23
+00:00:31,300 --> 00:00:33,150
+você trabalhava
+como entregador,
+
+24
+00:00:33,150 --> 00:00:35,300
+utilizando uma
+bicicleta velha.
+
+25
+00:00:35,300 --> 00:00:36,190
+Certo dia,
+
+26
+00:00:36,190 --> 00:00:37,140
+enquanto
+realizava
+
+27
+00:00:37,140 --> 00:00:37,970
+uma entrega,
+
+28
+00:00:37,970 --> 00:00:38,760
+você percebeu que
+
+29
+00:00:38,760 --> 00:00:39,800
+um ônibus escolar
+
+30
+00:00:39,800 --> 00:00:41,240
+havia perdido
+os freios
+
+31
+00:00:41,240 --> 00:00:42,280
+e estava descendo
+
+32
+00:00:42,280 --> 00:00:43,400
+uma avenida
+em direção
+
+33
+00:00:43,400 --> 00:00:45,280
+a um cruzamento
+movimentado.
+
+34
+00:00:45,280 --> 00:00:46,940
+Enquanto
+todos filmavam
+
+35
+00:00:46,940 --> 00:00:48,080
+a situação
+para ganhar
+
+36
+00:00:48,080 --> 00:00:49,210
+popularidade,
+
+37
+00:00:49,210 --> 00:00:50,720
+você decidiu
+agir.
+
+38
+00:00:50,720 --> 00:00:53,200
+Você pedalou
+desesperadamente,
+
+39
+00:00:53,200 --> 00:00:54,300
+alcançou o
+cruzamento
+
+40
+00:00:54,300 --> 00:00:55,600
+e conseguiu
+alertar
+
+41
+00:00:55,600 --> 00:00:56,740
+os motoristas,
+
+42
+00:00:56,740 --> 00:00:57,600
+liberando
+a passagem
+
+43
+00:00:57,600 --> 00:00:58,390
+do ônibus.
+
+44
+00:00:58,390 --> 00:01:00,080
+O veículo
+finalmente
+
+45
+00:01:00,080 --> 00:01:01,360
+parou em uma
+área de escape,
+
+46
+00:01:01,360 --> 00:01:02,800
+e todas as
+crianças
+
+47
+00:01:02,800 --> 00:01:04,040
+foram resgatadas.
+
+48
+00:01:04,040 --> 00:01:05,240
+Uma mulher gravou
+
+49
+00:01:05,240 --> 00:01:05,900
+sua atitude
+
+50
+00:01:05,900 --> 00:01:07,020
+e publicou
+o vídeo
+
+51
+00:01:07,020 --> 00:01:08,040
+na internet.
+
+52
+00:01:08,040 --> 00:01:09,480
+Em poucas horas,
+
+53
+00:01:09,480 --> 00:01:10,440
+sua nota
+ultrapassou
+
+54
+00:01:10,440 --> 00:01:12,160
+a de todos os
+moradores,
+
+55
+00:01:12,160 --> 00:01:13,780
+incluindo a
+do prefeito.
+
+56
+00:01:13,780 --> 00:01:15,660
+Durante uma
+homenagem pública,
+
+57
+00:01:15,660 --> 00:01:17,360
+você recusou
+os privilégios
+
+58
+00:01:17,360 --> 00:01:19,840
+e exigiu o fim
+daquele sistema.
+
+59
+00:01:19,840 --> 00:01:21,700
+Pressionadas
+pela população,
+
+60
+00:01:21,700 --> 00:01:23,160
+as autoridades
+finalmente
+
+61
+00:01:23,160 --> 00:01:24,730
+aboliram
+as notas.
+
+62
+00:01:24,730 --> 00:01:25,820
+Naquele dia,
+
+63
+00:01:25,820 --> 00:01:26,600
+a cidade aprendeu
+
+64
+00:01:26,600 --> 00:01:28,190
+que o valor
+de uma pessoa
+
+65
+00:01:28,190 --> 00:01:29,400
+não pode ser
+medido
+
+66
+00:01:29,400 --> 00:01:30,950
+pela sua
+popularidade.
+
+67
+00:01:30,950 --> 00:01:32,700
+Agora, sem
+mentir,
+
+68
+00:01:32,700 --> 00:01:33,970
+de zero a dez,
+
+69
+00:01:33,970 --> 00:01:35,040
+qual seria
+sua nota
+
+70
+00:01:35,040 --> 00:01:36,240
+de popularidade?
+
+71
+00:01:36,240 --> 00:01:37,600
+Comenta aqui
+e segue
+
+72
+00:01:37,600 --> 00:01:38,780
+o perfil
+para conhecer
+
+73
+00:01:38,780 --> 00:01:40,750
+outras cidades
+bizarras!

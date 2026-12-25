@@ -18,6 +18,9 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/baloo-2": "5.3.1",
+    "@napi-rs/canvas": "1.2.1",
     "@remotion/bundler": "4.0.549",
     "@remotion/cli": "4.0.549",
     "@remotion/google-fonts": "4.0.549",
