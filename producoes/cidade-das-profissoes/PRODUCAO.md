@@ -14,3 +14,6 @@
 ## Revisões
 - Placas encobertas, legendas, pombos sobre o carrinho, segurança pisando no prefeito, vassoura na frente do personagem, salto no início da corrida, borrão das transições.
 - Marcha: joelhos invertidos 0, deslize 0 px, extensão máx. 98,5 %.
+
+## Capa
+`node cenas/capa.mjs saida/capa.png` gera a capa 1080×1920; o texto cabe no recorte central 3:4 da grade do perfil.
