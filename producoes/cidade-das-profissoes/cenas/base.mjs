@@ -4,6 +4,8 @@ import path from 'node:path'; import { fileURLToPath } from 'node:url';
 export const AQUI = path.dirname(fileURLToPath(import.meta.url));
 GlobalFonts.registerFromPath(path.join(AQUI, '../../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2'), 'Anton');
 export { createCanvas, Path2D };
+// estado do quadro: t = tempo, p = profundidade da camada atual, luz = luz da cena
+export const EST = { t: 0, p: 1, luz: null, id: '', off: 0, acabar: null };
 export const W = 1080, H = 1920, FPS = 30, INK = '#1b1110', PI = Math.PI, TAU = PI * 2;
 export const { sin, cos, abs, min, max, floor, sqrt, atan2, hypot } = Math;
 export const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
@@ -39,19 +41,21 @@ export function glow(c, x, y, r, col, a = 1, mode = 'screen') { c.save(); c.glob
 export function tx(c, s, x, y, size, fill = '#fff', { ink = INK, lw = 0, align = 'center', rot = 0, maxW } = {}) {
   c.save(); c.translate(x, y); c.rotate(rot); c.font = `${size}px Anton`; c.textAlign = align; c.textBaseline = 'middle';
   if (maxW) { const w = c.measureText(s).width; if (w > maxW) c.scale(maxW / w, maxW / w); }
+  { const H = c.measureText('H'); c.translate(0, (H.actualBoundingBoxAscent - H.actualBoundingBoxDescent) / 2); } // centro óptico das maiúsculas
   if (lw) { c.lineWidth = lw; c.strokeStyle = ink; c.lineJoin = 'round'; c.strokeText(s, 0, 0); } c.fillStyle = fill; c.fillText(s, 0, 0); c.restore();
 }
 export const shadow = (c, x, y, a, b = a * .16, al = .28) => { c.fillStyle = `rgba(25,12,40,${al})`; c.fill(elp(x, y, a, b)); };
 // cache de camadas estáticas em resolução 1.25x (nítidas sob zoom)
 const C = new Map();
 export function layer(c, key, x, y, w, h, fn, q = 1.25) {
-  let k = C.get(key);
-  if (!k) { const cv = createCanvas(Math.ceil(w * q), Math.ceil(h * q)); const d = cv.getContext('2d'); d.scale(q, q); d.translate(-x, -y); fn(d); k = cv; C.set(key, k); if (C.size > 26) C.delete(C.keys().next().value); }
+  const K0 = key; key += '|' + EST.id + '|' + EST.p; let k = C.get(key);
+  if (!k) { const cv = createCanvas(Math.ceil(w * q), Math.ceil(h * q)); const d = cv.getContext('2d'); d.scale(q, q); d.translate(-x, -y); const sv = EST.off; EST.off = 1; fn(d); EST.off = sv; k = EST.acabar && !sv && K0 !== 'vinheta' ? EST.acabar(cv, q, EST.p, x, y, w, h) : cv; C.set(key, k); if (C.size > 30) C.delete(C.keys().next().value); }
   c.drawImage(k, x, y, w, h);
 }
 // câmera: centro (x,y) e zoom z; p = fator de paralaxe da camada
 export function cam(c, { x = 540, y = 960, z = 1, r = 0 }, p, fn) {
-  const zz = 1 + (z - 1) * (.35 + .65 * p); c.save(); c.translate(540, 960); if (r) c.rotate(r); c.scale(zz, zz); c.translate(-540 - (x - 540) * p, -960 - (y - 960) * p); fn(c); c.restore();
+  const T = EST.t; x += sin(T * .83) * 5 + sin(T * 1.9 + 1) * 1.6; y += cos(T * .67) * 4; r += sin(T * .51) * .0022; // câmera viva
+  const pa = EST.p; EST.p = p; const zz = 1 + (z - 1) * (.35 + .65 * p); c.save(); c.translate(540, 960); if (r) c.rotate(r); c.scale(zz, zz); c.translate(-540 - (x - 540) * p, -960 - (y - 960) * p); fn(c); c.restore(); EST.p = pa;
 }
 export function grade(c, col, a, mode = 'multiply') { c.save(); c.globalCompositeOperation = mode; c.globalAlpha = a; c.fillStyle = col; c.fillRect(-600, -600, W + 1200, H + 1200); c.restore(); }
 export const shake = (t, amp) => [sin(t * 71) * amp, cos(t * 57) * amp];

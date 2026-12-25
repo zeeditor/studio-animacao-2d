@@ -16,7 +16,7 @@ const EX = { // sobrancelhas [dy, ang] · olhos · boca {w,h,c(curva)}
   paixao: { b: [-6, 0], eye: 'heart', blush: 1, m: { w: 60, h: 56, c: 20, open: 1 } }, medo: { b: [-14, -.32], pup: .62, m: { w: 64, h: 58, c: -34, open: 1 } },
   surpresa: { b: [-24, 0], pup: .82, m: { w: 28, h: 74, c: 0, open: 1, o: 1 } }, preocupado: { b: [-6, -.42], m: { w: 34, h: 24, c: -14, open: 1 } },
   duvida: { b: [0, 0], bl: 16, br: -26, look: [.8, 0], lid: .28, m: { w: 34, h: 0, c: -18 } }, timido: { b: [-6, -.32], blush: 1, look: [0, .8], m: { w: 48, h: 0, c: 26 } },
-  sono: { b: [-10, -.1], lid: .5, m: { w: 48, h: 86, c: 0, open: 1, o: 1 } }, determinado: { b: [26, .4], m: { w: 58, h: 0, c: 24 } },
+  sono: { b: [-10, -.1], lid: .5, m: { w: 48, h: 86, c: 0, open: 1, o: 1 } }, determinado: { b: [26, .4], m: { w: 44, h: 0, c: -5 } },
   desmaiado: { b: [0, -.16], eye: 'closed', m: { w: 40, h: 20, c: -8, open: 1 } }, sereno: { b: [-8, 0], eye: 'closed', m: { w: 56, h: 0, c: 26 } },
 };
 export const EXPR = EX;
@@ -79,7 +79,7 @@ const HAT = {
 export function head(c, ch, p) { // origem no pescoço
   const sk = ch.skin, hair = ch.hair || 'oficial', hc = ch.hc || '#6d3a22', yaw = p.yaw || 0, f = yaw * 46;
   const ex = { ...(EX[p.expr] || EX.sorriso) }; const lk = p.look || ex.look || [-.6, -.05];
-  const e = { ...ex, lx: lk[0], ly: lk[1], blink: ex.eye || ex.pup || p.expr === 'bravo' ? 0 : p.blink || 0, lash: ch.lash, pup: p.pup ?? ex.pup };
+  const e = { ...ex, lx: cl(lk[0] + (p.sac ? p.sac[0] : 0), -1, 1), ly: cl(lk[1] + (p.sac ? p.sac[1] : 0), -1, 1), blink: ex.eye || ex.pup || p.expr === 'bravo' ? 0 : p.blink || 0, lash: ch.lash, pup: p.pup ?? ex.pup };
   HB[hair]?.(c, hc);
   if (p.back) { // vista de costas
     for (const s of [-1, 1]) O(c, s * 256, -190, 34, 50, sk, LW);
@@ -193,7 +193,7 @@ function ik(a, b, l1, l2, sgn) { let dx = b[0] - a[0], dy = b[1] - a[1], d = hyp
 
 function arm(c, ch, p, s) { // s=-1 tela-esq, +1 tela-dir
   const sh = [s * (p.gait ? 104 : 142), -622], raw = s < 0 ? p.hL : p.hR;
-  let tgt = raw || [s * 232, -345];
+  let tgt = raw || [s * 232 + (p.sw || 0) * 7, -345 - (p.breath || 0) * 1.4]; if (raw && !p.handsWorld && p.sw) tgt = [tgt[0] + p.sw * 3, tgt[1] - (p.breath || 0) * .8];
   if (raw && !p.handsWorld && tgt[1] < -690 && s * tgt[0] >= 200) tgt = [tgt[0] * 1.28, tgt[1] * 1.2];
   if (p.handsWorld && raw) { const a = -(p.lean || 0), y0 = -340 + (p.dy || 0), x = tgt[0], y = tgt[1] - y0; tgt = [x * cos(a) - y * sin(a), x * sin(a) + y * cos(a) - 340]; }
   const LA = p.la || min(215, max(148, hypot(tgt[0] - sh[0], tgt[1] - sh[1]) / 2 + 2)); let [e1, h] = ik(sh, tgt, LA, LA, 1), [e2] = ik(sh, tgt, LA, LA, -1); const el = (s < 0 ? p.eL : p.eR);
@@ -260,11 +260,13 @@ export function drawChar(c, ch, p) {
 }
 function shadow2(c, w) { c.fillStyle = 'rgba(28,14,44,.30)'; c.fill(elp(14, -4, 265 * w, 34)); }
 // vida: respiração, piscada irregular, micro-movimento
-export function vivo(t, seed = 0) { const a = t + seed * 1.7; const per = 2.7 + (seed * 37 % 10) / 7, q = ((a + seed) % per); const b = q < .16 ? sin(q / .16 * PI) : 0; return { blink: b > .55 ? 1 : b, breath: 3 + 3 * sin(a * 2.1), tilt: .022 * sin(a * 1.27) + .012 * sin(a * 2.3 + 1), hy: 3 * sin(a * 2.1 + .6), sw: sin(a * 1.9) }; }
+const alvo = (n, s) => { const q = Math.sin(n * 127.1 + s * 311.7) * 43758.5, u = q - floor(q), g = Math.sin(n * 269.5 + s * 183.3) * 43758.5, v = g - floor(g); return u < .45 ? [0, 0] : [(u - .72) * .75, (v - .5) * .3]; };
+const SAC = (a, s, d = .1) => { const n = floor(a / 1.15), k = min(1, (a / 1.15 - n) * 1.15 / d), e = k * k * (3 - 2 * k), A = alvo(n - 1, s), B = alvo(n, s); return [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e]; }; // microssacadas; a cabeça acompanha mais devagar
+export function vivo(t, seed = 0) { const a = t + seed * 1.7; const per = 2.7 + (seed * 37 % 10) / 7, q = ((a + seed) % per); const b = q < .16 ? sin(q / .16 * PI) : 0; return { giro: SAC(a, seed, .6)[0] * .55, brow: -9 * SAC(a + .4, seed + 7, .3)[1] * 3, blink: b > .55 ? 1 : b, breath: 3 + 3 * sin(a * 2.1), sac: SAC(a, seed), balanco: .011 * sin(a * .93) + .005 * sin(a * 2.2), tilt: .022 * sin(a * 1.27) + .012 * sin(a * 2.3 + 1), hy: 3 * sin(a * 2.1 + .6), sw: sin(a * 1.9) }; }
 export function bebe(c, ch, p) { // bebê: origem = base do corpo
   c.save(); c.translate(p.x, p.y); c.rotate(p.rot || 0); const s = p.s || .4; c.scale(s, s); const t = p.t || 0;
   if (p.modo === 'engatinha') { // perfil para a direita
-    shadow2(c, 1.35); const k = p.dist / 170 * PI; const a = sin(k), b = cos(k);
+    if (!p.semSombra) shadow2(c, 1.35); const k = p.dist / 170 * PI; const a = sin(k), b = cos(k);
     limb(c, [[150, -190], [175 + a * 26, -100], [185 + a * 55, -32 - max(0, b) * 26]], 66, ch.top); O(c, 190 + a * 55, -28 - max(0, b) * 26, 38, 32, ch.skin, 11);
     limb(c, [[-150, -160], [-110 - a * 22, -62], [-230 - a * 40, -46]], 82, ch.pants); O(c, -250 - a * 40, -46, 40, 36, ch.skin, 11);
     const bp = p2('M-240 -200C-250 -320-60 -350 60 -340C190 -335 230 -260 200 -190C150 -120-60 -110-150 -110C-215 -115-240 -150-240 -200Z'); S(c, bp, ch.top, 0); clip(c, bp, () => { c.fillStyle = ch.vest || ch.top; c.fillRect(-110, -360, 290, 270); c.fillStyle = '#ffe37a'; c.fillRect(-40, -360, 44, 270); c.fillRect(80, -360, 40, 270); c.fillStyle = '#fff'; c.fillRect(-30, -360, 20, 270); c.fillStyle = 'rgba(30,10,60,.16)'; c.fillRect(-260, -160, 500, 80); c.fillStyle = ch.pants; c.fillRect(-270, -360, 150, 280); }); S(c, bp, null, LW);
