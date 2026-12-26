@@ -4,6 +4,20 @@ import * as Z from './core.js'; import * as P from './props.js'; import * as O f
 const { W, H, G, lg, rect, poly, line, at, glow, ell, text, AMB, ch } = Z;
 const cv = createCanvas(W, H), c = cv.getContext('2d'); Z.setCtx(c); G.T = 14.62; Z.setCam();
 Object.assign(AMB, { key: '#ffd890', ka: .26, sh: '#3a2a80', sa: .3, rim: '#fff0c8', ra: 1, lado: 1, so: 0, sc: '#1a1040', sk: .8, sl: .25, dof: 1, ha: 0 });
+// cuia de porongo (boca larga, gargalo, bojo) com a mão envolvendo pelo lado do braço
+const cuiaNaMao = () => at(9, -4, .78, () => {
+  const c = Z.c, F = Z.fs, sk = '#fbcfa8', L = Z.limb;
+  L([[2, -64], [14, -122]], 7, '#d5d8e2', 4.5); ell(15, -124, 11, 6.5, '#e8c45a', 4.5, Z.OUT, -.3);
+  c.beginPath(); c.moveTo(-42, -62); c.bezierCurveTo(-36, -40, -26, -34, -30, -18); c.bezierCurveTo(-62, 0, -56, 62, 0, 64); c.bezierCurveTo(56, 62, 62, 0, 30, -18); c.bezierCurveTo(26, -34, 36, -40, 42, -62); c.closePath();
+  F(Z.lg(-56, 0, 56, 0, ['#b06a35', '#8a4a26', '#5e2d1a']), 6); c.save(); c.clip(); Z.tex('pintura', .35); c.restore();
+  Z.curve([32, -6, 48, 20, 28, 46], 6, 'rgba(255,220,170,.45)');
+  ell(0, -62, 44, 13, '#dfe3ec', 5.5); ell(0, -63, 35, 9, '#4f8a35', 3); ell(-8, -67, 24, 8, '#7fb84f', 0);
+  Z.rr(-37, -56, 74, 13, 5, '#cfd4e0', 5);
+  ell(-50, 20, 20, 34, sk, 5.5);
+  // dedos: saem da palma (à esquerda) e cruzam a frente do bojo
+  for (const [y, x] of [[44, 8], [29, 17], [13, 20], [-3, 14]]) L([[-50, y - 3], [-18, y + 2], [x, y]], 13, sk, 4.5);
+  ell(-49, 20, 18, 31, sk, 0);
+});
 const lado = (pts, fn) => { c.save(); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.clip(); fn(); c.restore(); };
 const A = 640, B = 440; // diagonal da divisão
 lado([[-10, -10], [A, -10], [B, H + 10], [-10, H + 10]], () => {
@@ -19,7 +33,7 @@ lado([[A, -10], [W + 10, -10], [W + 10, H + 10], [B, H + 10]], () => {
 });
 line([[A, -20], [B, H + 20]], 30); line([[A, -20], [B, H + 20]], 15, '#fff2c8');
 glow(540, 1300, 760, '#fff0c0', .42);
-ch('guri', { x: 540, y: 2225, s: 2.85, shadow: 0, big: 1.08, browY: 1.1, smile: .7, open: .95, lx: 0, ly: -.15, tilt: -.04, blush: 1.3, aR: { a: .95, b: 2.65, open: 1 }, aL: { to: [-66, -40], bend: -1 }, hold: { L: Object.assign(() => at(-6, -14, .8, () => { P.cuia(1, -.42); for (let i = 0; i < 4; i++) ell(40 - Math.abs(i - 1.2) * 3, -12 + i * 15, 17, 8.5, '#efbb92', 5); }), { front: 1 }) } });
+ch('guri', { x: 540, y: 2225, s: 2.85, shadow: 0, big: 1.08, browY: 1.1, smile: .7, open: .95, lx: 0, ly: -.15, tilt: -.04, blush: 1.3, aR: { a: .95, b: 2.65, open: 1 }, aL: { to: [-101, -92], bend: 1 }, hold: { L: Object.assign(() => cuiaNaMao(), { front: 1 }) } });
 c.filter = 'blur(6px)'; O.moita(-30, 2060, .95, '#c3d6ea', null, 1); O.moita(1120, 2070, .95, '#7a6a2c', '#ffd23f', 5); c.filter = 'none';
 rect(0, 0, W, 900, lg(0, 0, 0, 900, ['rgba(16,6,34,.62)', 'rgba(16,6,34,.34)', 'rgba(16,6,34,0)']));
 const tit = (s, y, z, col) => at(540, y, 1, () => { c.miterLimit = 2; text(s, 5, 13, z, 'rgba(10,4,20,.6)', 36, 'rgba(10,4,20,.6)'); text(s, 0, 0, z, col, 34, '#120a16'); });
