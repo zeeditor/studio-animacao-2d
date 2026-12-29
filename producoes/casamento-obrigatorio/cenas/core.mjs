@@ -46,6 +46,8 @@ export function drawSprite(g, n) { for (const [p, c] of sprite(n).P) { g.fillSty
 // camada estática em cache
 export const M = 220;
 export function layer(fn, sc = 1.15) { const c = createCanvas(Math.round((W + 2 * M) * sc), Math.round((H + 2 * M) * sc)), g = c.getContext('2d'); g.scale(sc, sc); g.translate(M, M); fn(g); const r = createCanvas(c.width, c.height); r.getContext('2d').putImageData(g.getImageData(0, 0, c.width, c.height), 0, 0); r.data(); return r; } // achatado: evita reexecutar o desenho a cada quadro
-export const put = (g, l) => { g.imageSmoothingQuality = 'high'; g.drawImage(l, -M, -M, W + 2 * M, H + 2 * M); };
+// ambiente da cena em curso: tempo, sombra projetada, reflexo do piso
+export const AMB = { t: 0, sombra: null, reflexo: 0 };
+export const put = (g, l) => { g.imageSmoothingQuality = 'high'; g.drawImage(l, -M, -M, W + 2 * M, H + 2 * M); if (l.vivo) { g.save(); l.vivo(g, AMB.t); g.restore(); } };
 // câmera com parallax: p=1 plano da ação, p<1 fundo, p>1 primeiro plano
-export function cam(g, c, p, fn) { const z = 1 + (c.z - 1) * (p < 1 ? .35 + .65 * p : p); g.save(); g.translate(W / 2, H / 2); if (c.r) g.rotate(c.r); g.scale(z, z); g.translate(-c.x * p, -c.y * p); g.translate(-W / 2, -H / 2 + 70); fn(g); g.restore(); }
+export function cam(g, c, p, fn) { const z = 1 + (c.z - 1) * (p < 1 ? .35 + .65 * p : p); g.save(); g.translate(W / 2, H / 2); g.rotate((c.r || 0) + .0022 * wob(AMB.t * .42, 3)); g.scale(z, z); g.translate(-(c.x + 7 * wob(AMB.t * .5, 1)) * p, -(c.y + 5 * wob(AMB.t * .46, 2)) * p); g.translate(-W / 2, -H / 2 + 70); fn(g); g.restore(); }

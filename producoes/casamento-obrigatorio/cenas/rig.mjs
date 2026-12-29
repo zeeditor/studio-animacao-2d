@@ -1,6 +1,6 @@
-import { INK, lerp, clamp, sm, S, C, TAU, rng, mix, rgba, dk, lt, shp, ln, el, rr, vg, hg, at, clip, blob, createCanvas, drawSprite, W, H, sh, Path2D } from './core.mjs';
+import { INK, lerp, clamp, sm, S, C, TAU, rng, mix, rgba, dk, lt, shp, ln, el, rr, vg, hg, at, clip, blob, createCanvas, drawSprite, W, H, sh, Path2D, AMB } from './core.mjs';
 import { ik2Lado, ikPerna } from '../../../lib/web/locomocao.js';
-import { visema } from './fala.mjs';
+import { visema, energia } from './fala.mjs';
 // ───────── expressões oficiais (16) + extras, como vetores numéricos interpoláveis
 const B = { o: 1, a: 0, h: 0, w: 1, op: 0, c: .8, r: 0, ps: 1, arc: 0, bl: 0, te: 0, he: 0, as: 0, lo: 0 };
 export const EXPR = {
@@ -31,7 +31,7 @@ function boca(g, e, t, say, x, y) {
   g.strokeStyle = INK; g.lineWidth = 11; g.lineJoin = 'round'; g.stroke(P);
 }
 function rosto(g, o, ch, t) {
-  const e = expr(o.expr || 'sorriso'), lk = o.look || [0, 0], fx = (o.turn ?? lk[0] * .5) * 26, seed = ch.seed || 1;
+  const e = expr(o.expr || 'sorriso'), en = o.say ? energia(t) : 0, sac = k => { const q = t * .9 + (ch.seed || 1) * 1.7 + k * .31, i = Math.floor(q), f = sm(clamp((q - i) * 9)), h = n => { const v = S(n * 127.1 + k * 311.7) * 43758.5; return (v - Math.floor(v) - .5) * .22; }; return lerp(h(i - 1), h(i), f); }, lk = [(o.look || [0, 0])[0] + sac(1), (o.look || [0, 0])[1] + sac(2) * .7], fx = (o.turn ?? lk[0] * .5) * 26, seed = ch.seed || 1;
   // piscada irregular
   const bt = (t + seed * 1.37) % (2.7 + (seed * .61) % 1.6), bl = bt < .16 ? 1 - Math.abs(bt / .16 * 2 - 1) : 0;
   const sk = ch.skin, open = e.o * (1 - bl);
@@ -44,7 +44,7 @@ function rosto(g, o, ch, t) {
       el(g, x, y, rx, ry, '#fff');
       g.save(); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.clip();
       g.fillStyle = 'rgba(120,130,170,.22)'; g.beginPath(); g.ellipse(x, y - ry * .95, rx * 1.1, ry * .5, 0, 0, TAU); g.fill();
-      const px = x + clamp(lk[0], -1, 1) * 27 - (lk[0] ? 0 : 6), py = y + clamp(lk[1], -1, 1) * 27 + 1, ps = e.ps;
+      const px = x + clamp(lk[0], -1, 1) * 27 - 6 * clamp(1 - Math.abs(lk[0]) * 3), py = y + clamp(lk[1], -1, 1) * 27 + 1, ps = e.ps;
       if (e.he > .5) { at(g, px, py + 6, 1.05 + .08 * S(t * 7), 0, g => shp(g, 'M0,44 C-70,-6 -44,-50 -8,-34 Q0,-28 0,-20 Q0,-28 8,-34 C44,-50 70,-6 0,44Z', '#ff4f6d', 7)); el(g, px - 14, py - 12, 8, 7, '#fff'); }
       else {
         el(g, px, py, 41 * ps, 46 * ps, '#160b08'); g.fillStyle = 'rgba(120,66,40,.55)'; g.beginPath(); g.ellipse(px, py + 14 * ps, 27 * ps, 24 * ps, 0, 0, TAU); g.fill(); el(g, px, py + 2, 22 * ps, 26 * ps, '#160b08');
@@ -57,7 +57,7 @@ function rosto(g, o, ch, t) {
     if (ch.fem && (e.arc > .5 || open < .14)) { const X = x + s * 62, Y = y + (e.arc > .5 ? 16 : 4); ln(g, `M${X},${Y} l${s * 22},${e.arc > .5 ? 8 : 12} M${X - s * 10},${Y + (e.arc > .5 ? -12 : 14)} l${s * 22},${e.arc > .5 ? -6 : 15}`, INK, 9); }
     else if (ch.fem) for (const q of [0, 1, 2]) { const an = (s < 0 ? Math.PI + .28 + q * .24 : -.28 - q * .24), a = [x + C(an) * (rx + 3), y + S(an) * (ry + 3)]; ln(g, `M${a[0]},${a[1]} L${a[0] + C(an) * 22},${a[1] + S(an) * 24 - 5}`, INK, 9); }
     // sobrancelha
-    const by = y - 113 - e.h * .7 + e.a * 6 - as * 18 + (e.arc > .5 ? 26 : 0), an = -s * e.a * .36;
+    const by = y - 113 - en * 13 - e.h * .7 + e.a * 6 - as * 18 + (e.arc > .5 ? 26 : 0), an = -s * e.a * .36;
     at(g, x + s * 2, by, 1, an * (s < 0 ? 1 : 1), g => ln(g, `M-44,${10} Q0,${-20 + Math.abs(e.a) * 16} 44,${10}`, ch.brow || INK, ch.browW || 11));
     if (e.bl > .1) { g.globalAlpha = e.bl * .8; for (const q of [-1, 0, 1]) ln(g, `M${x + s * 34 + q * 19 + 6},${y + 92} l-11,24`, '#f0525c', 8); g.globalAlpha = 1; }
     if (e.te > .3) { const f = (t * 1.4 + (s > 0 ? .5 : 0)) % 1; shp(g, `M${x + s * 46},${y + 10} c${-22},30 -24,${70} 0,${92} c24,-22 22,-62 0,-92Z`, '#7fd0ff', 6, '#2b78c0'); el(g, x + s * 46 - 6, y + 45 + f * 40, 5, 8, '#fff'); }
@@ -110,7 +110,7 @@ const GOLA = { camisa: 1, avental: 1, farda: 1, pijama: 1 };
 
 function braco(g, o, ch, of, sd) {
   const X = 126 * (ch.w || 1), sx = sd * X, sy = -640;
-  const tg = (sd < 0 ? o.hl : o.hr) || [sd * (226 + (ch.w > 1 ? 24 : 0)), -362 + 3 * S((o.t || 0) * 2 + sd)];
+  const tg = (sd < 0 ? o.hl : o.hr) || [sd * (226 + (ch.w > 1 ? 24 : 0)) + 5 * wobb(o.t || 0, sd + 2), -362 + 5 * S((o.t || 0) * 1.7 + sd) - (o.say ? 26 * energia((o.t || 0) - .05) : 0)];
   const lado = (sd < 0 ? o.el : o.er) ?? sd;
   const k = ik2Lado({ x: sx, y: sy }, { x: tg[0], y: tg[1] }, 154, 154, lado), e = k.meio, h = k.fim;
   const Wd = 90, path = new Path2D(), cut = of.sl === 'curta' ? .5 : .9;
@@ -177,7 +177,7 @@ function pernas(g, o, ch, of, low) {
   if (of.saia) { const sw = (o.sway || 0) * 14, y1 = of.longa ? -90 : -190; shp(g, `M-150,${-390 + low} L-206,${y1} Q${-100 + sw},${y1 + 30} ${sw},${y1 + 18} Q${110 + sw},${y1 + 30} 206,${y1} L150,${-390 + low}Z`, of.saia, 13); ln(g, `M-70,${-340 + low} L${-96 + sw},${y1 + 10} M70,${-340 + low} L${96 + sw},${y1 + 10}`, dk(of.saia, .25), 8); if (of.barra) ln(g, `M-196,${y1 - 34} Q${sw},${y1 - 6} 196,${y1 - 34}`, of.barra, 14); if (of.bolas) for (const p of [[-110, -290], [0, -270], [110, -290], [-60, -230], [60, -225], [-140, -220], [140, -220]]) el(g, p[0], p[1], 13, 13, '#fff'); }
 }
 const walkw = L => L.mode === 'walk' ? -96 : -128;
-let pool = null;
+let pool = null, rimC = null, somC = null, refC = null;
 /** Desenha um personagem. x,y = ponto dos pés; s = escala (1 = 1330 px de altura). */
 export function person(g, o) {
   const ch = o.ch, of = o.of || ch.of, t = o.t || 0, L = o.legs || {};
@@ -190,17 +190,19 @@ export function person(g, o) {
     if (o.jump) g.translate(0, -o.jump);
     const top = () => { g.translate(0, low); g.translate(0, -340); g.rotate(lean); g.translate(0, 340); };
     const wd = ch.w || 1;
-    const HX = 18, HY = -950, tilt = (o.tilt || 0) + (walk ? -.02 * C(ph) : .012 * wobb(t + 3, ch.seed + 2)), hb = walk ? 3 * C(ph - .7) : 1.6 * S(t * 2.1 + .8 + (ch.seed || 0));
+    const en = o.say ? energia(t) : 0, HX = 18, HY = -950, tilt = (o.tilt || 0) + en * .045 * S(t * 4.3 + 1) + (walk ? -.02 * C(ph) : .012 * wobb(t + 3, ch.seed + 2)), hb = walk ? 3 * C(ph - .7) : 1.6 * S(t * 2.1 + .8 + (ch.seed || 0)) - en * 11;
     const head = fn => { g.save(); g.translate(HX * (ch.id === 'prot' ? 1 : 0), HY + 240 + hb); g.rotate(tilt); g.translate(0, -240); if (ch.hs) g.scale(ch.hs, ch.hs); fn(g); g.restore(); };
     const hair = HAIR[ch.hair || 'prot'];
-    g.save(); top(); if (hair[0]) head(g => hair[0](g, ch.hc)); if (o.back) o.back(g); g.restore();
+    g.save(); top(); if (hair[0]) head(g => { g.rotate(-.35 * tilt + .012 * S(t * 1.9 + (ch.seed || 0)) + (walk ? .03 * S(ph - .8) : 0)); hair[0](g, ch.hc); }); if (o.back) o.back(g); g.restore();
     pernas(g, o, ch, of, low);
     g.save(); top();
     // tronco
     shp(g, 'M-44,-760 H70 V-660 H-44Z', darkSkin(ch.skin), 11);
-    g.save(); g.scale(wd, 1);
+    g.save(); g.scale(wd * (1 + .011 * S(t * 2.1 + (ch.seed || 0))), 1);
     g.fillStyle = hg(g, -170, 170, lt(of.c, .14), of.c, of.c, dk(of.c, .2)); g.fill(new Path2D(T));
-    g.save(); g.clip(new Path2D(T)); if (TOP[of.top]) TOP[of.top](g, of.c, { ...of, pele: ch.skin }); g.fillStyle = vg(g, -700, -610, 'rgba(30,8,30,.34)', 'rgba(30,8,30,0)'); g.fillRect(-190, -710, 380, 100); g.restore();
+    g.save(); g.clip(new Path2D(T)); if (TOP[of.top]) TOP[of.top](g, of.c, { ...of, pele: ch.skin }); // dobras e volume do tecido
+    { const q = dk(of.c, .3); g.globalAlpha = .42; ln(g, 'M-158,-520 q34,26 44,76 M-166,-470 q24,14 34,44 M164,-540 q-40,30 -48,86 M170,-480 q-26,16 -34,50', q, 7); g.globalAlpha = .3; ln(g, 'M-120,-362 q40,-18 74,-2 M60,-360 q34,-20 78,-4', q, 6); g.globalAlpha = 1; g.fillStyle = hg(g, -172, 172, 'rgba(255,246,223,.13)', 'rgba(255,246,223,0)', 'rgba(26,12,42,0)', 'rgba(26,12,42,.2)'); g.fillRect(-190, -700, 380, 380); }
+    g.fillStyle = vg(g, -700, -610, 'rgba(30,8,30,.34)', 'rgba(30,8,30,0)'); g.fillRect(-190, -710, 380, 100); g.restore();
     ln(g, T, INK, 13);
     if (of.top === 'moletom') TOP.moletomGola(g, of.c);
     if (GOLA[of.top]) { const cc = lt(of.c, .12); shp(g, 'M-76,-716 L6,-660 L-52,-612 L-112,-684Z', cc, 9); shp(g, 'M92,-716 L6,-660 L66,-612 L126,-684Z', cc, 9); }
@@ -234,6 +236,20 @@ export function person(g, o) {
   q.globalCompositeOperation = 'source-atop'; const l = o.light, sd = l.side || -1, X0 = o.x + sd * 260 * o.s, X1 = o.x - sd * 260 * o.s, G = q.createLinearGradient(X0, o.y - 1200 * o.s, X1, o.y - 500 * o.s);
   G.addColorStop(0, rgba(l.c, l.a ?? .3)); G.addColorStop(.42, rgba(l.c, 0)); G.addColorStop(.55, rgba(l.sh || '#1a1548', 0)); G.addColorStop(1, rgba(l.sh || '#1a1548', l.sa ?? .3));
   q.fillStyle = G; q.fillRect(o.x - 900, o.y - 2200, 1800, 2600);
+  // recorte de luz (rim): faixa interna da silhueta no lado iluminado
+  const z = Math.hypot(m.a, m.b) * o.s;
+  if (z > .3) {
+    rimC ||= createCanvas(W, H); const r = rimC.getContext('2d'); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = 'copy'; r.drawImage(pool, 0, 0); r.globalCompositeOperation = 'destination-out'; r.drawImage(pool, -sd * 30 * z, 17 * z);
+    r.globalCompositeOperation = 'source-in'; r.fillStyle = l.c; r.fillRect(0, 0, W, H); r.globalCompositeOperation = 'source-over';
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'overlay'; q.globalAlpha = AMB.rim ?? .75; q.drawImage(rimC, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
+  }
+  // sombra projetada e reflexo no piso
+  if (L.mode !== 'none' && !o.nosh && z > .2 && (AMB.sombra || AMB.reflexo)) {
+    const I = m.inverse(), proj = (cv, k, kx, ky, a) => { g.save(); g.globalAlpha = a; g.transform(1, 0, 0, 1, o.x, o.y - 6 * o.s); g.transform(1, 0, -kx, -ky, 0, 0); g.transform(1, 0, 0, 1, -o.x, -o.y + 6 * o.s); g.transform(I.a, I.b, I.c, I.d, I.e, I.f); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, W, H); g.restore(); };
+    const p0 = [m.b * o.x + m.d * o.y + m.f, 1230 * z];
+    if (AMB.reflexo) { refC ||= createCanvas(W / 2, H / 2); const r = refC.getContext('2d'); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = 'copy'; r.drawImage(pool, 0, 0, W / 2, H / 2); r.globalCompositeOperation = 'destination-in'; r.fillStyle = vg(r, (p0[0] - p0[1] * .75) / 2, p0[0] / 2, 'rgba(0,0,0,0)', 'rgba(0,0,0,1)'); r.fillRect(0, 0, W, H); r.globalCompositeOperation = 'source-over'; proj(refC, 2, 0, .92, AMB.reflexo); }
+    if (AMB.sombra) { const [kx, ky, a, cor] = AMB.sombra; somC ||= createCanvas(W / 6, H / 6); const r = somC.getContext('2d'); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = 'copy'; r.imageSmoothingQuality = 'high'; r.drawImage(pool, 0, 0, W / 6, H / 6); r.globalCompositeOperation = 'source-in'; r.fillStyle = vg(r, (p0[0] - p0[1]) / 6, p0[0] / 6, rgba(cor || '#1c0a34', .25), rgba(cor || '#1c0a34', 1)); r.fillRect(0, 0, W, H); r.globalCompositeOperation = 'source-over'; proj(somC, 6, kx, ky, a); }
+  }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(pool, 0, 0); g.restore();
 }
 const wobb = (t, s = 0) => (S(t * 1.3 + s * 5.1) + S(t * 2.1 + s * 2.3) * .6) / 1.6;

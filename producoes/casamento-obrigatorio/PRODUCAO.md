@@ -18,3 +18,10 @@
 ## Refazer
 Dependem de arquivos fora do repositório: narração e transcrição (`audio/*.mp3|*.json`) e os desenhos
 vetorizados da skill (`assets/*.json`, gerados por `assets/vetorizar.py`).
+
+## Versão 2 — refinamento visual
+- `adornos.mjs`: biblioteca de objetos e arquitetura (tetos, sancas, lareira, luminárias, tapetes, animais, vegetação).
+- `decor.mjs`: por cena, camadas extras (fundo, meio, chão), elementos vivos, primeiro plano, sombra, reflexo, cor e brilho.
+- `rig.mjs`: energia da voz move cabeça, sobrancelhas e mãos; luz de recorte, dobras de roupa, sombra projetada.
+- `render.mjs`: acabamento de luz e cor antes das legendas; borrão contínuo nas transições laterais.
+- Partículas não passam na frente dos rostos (`livre` em `props.mjs`). Narração, trilha, efeitos e tempos inalterados.

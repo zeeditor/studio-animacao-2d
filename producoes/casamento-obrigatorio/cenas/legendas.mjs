@@ -1,5 +1,5 @@
 import { words } from './fala.mjs'; import { clamp, back, INK } from './core.mjs';
-const RUIM = /^(solteiro|obrigatórios|desistir|fraude|anular|revolta|cegas|arranjado|escapar|prazo|manipulado|ninguém|Pressionado)/i, BOM = /^(25|governo|automaticamente|tudo|aplicativos?|namoro|amigos|aniversário|notificação|esposa|rico|mansão|piscina|carros|esportivos|empregados|milhões|reais|5|fingisse|apaixonando|verdade|internet|lei|livres|juntos|sim|não|segue|perfil|bizarras|casar)/i;
+const RUIM = /^(solteiro|obrigatórios|desistir|fraude|anular|revolta|cegas|arranjado|escapar|prazo|manipulado|ninguém|Pressionado)/i, BOM = /^(25|governo|automaticamente|tudo|aplicativos?|namoro|amigos|aniversário|notificação|esposa|rico|mansão|piscina|carros|esportivos|empregados|milhões|reais|5|cinco|fingisse|apaixonando|verdade|internet|lei|livres|juntos|sim|não|segue|perfil|bizarras|casar)/i;
 const FIX = { 5: '5' };
 const G = []; let cur = [];
 const fecha = () => { if (cur.length) G.push(cur); cur = []; };

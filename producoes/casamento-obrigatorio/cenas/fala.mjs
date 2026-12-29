@@ -22,3 +22,6 @@ export function visema(t) {
   if (env) { const e = env[Math.min(env.length - 1, Math.max(0, Math.round(t * 100)))]; v = [v[0] * clamp(.25 + e * 1.35, 0, 1.08) * (e < .05 ? 0 : 1), v[1], v[2]]; }
   return v;
 }
+
+/** energia suavizada da voz (0–1): move cabeça, sobrancelhas e tronco junto com a ênfase */
+export function energia(t) { if (!env) return 0; let s = 0, n = 0; for (let k = -9; k <= 4; k += 1) { const e = env[Math.round(t * 100) + k * 2]; if (e !== undefined) { s += e; n++; } } return n ? Math.min(1, s / n * 1.3) : 0; }
