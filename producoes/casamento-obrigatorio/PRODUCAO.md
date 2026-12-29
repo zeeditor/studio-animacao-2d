@@ -7,7 +7,7 @@
 ## Estrutura
 - `cenas/core.mjs` base gráfica e câmera com paralaxe · `rig.mjs` personagens (IK, expressões, visemas, figurinos)
 - `props.mjs` cenários, objetos, clima e veículos · `cenas.mjs` 32 planos e transições · `legendas.mjs`
-- `capa.mjs` capa do vídeo (PNG 1080x1920, título dentro do recorte 3:4)
+- `capa2.mjs` capa atual (PNG 1080x1920, título e algemas dentro do recorte 3:4) · `capa.mjs` primeira versão
 - `render.mjs` modos `quadros`, `folha` e `video` · `audio/trilha.py` música, efeitos, ambiências e mix
 
 ## Decisões
