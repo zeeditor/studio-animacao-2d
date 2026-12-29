@@ -9,7 +9,7 @@ const cache = new Map(), FC = new Map();
 const N = createCanvas(W, H); { const g = N.getContext('2d'), d = g.createImageData(W, H), r = rng(42); for (let i = 0; i < d.data.length; i += 4) { const v = r() < .5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = r() * 7; } g.putImageData(d, 0, 0); }
 const BL = createCanvas(W / 4, H / 4), BM = createCanvas(W / 4, H / 4);
 /** brilho das áreas claras + gradação de cor da cena */
-function acabamento(g, D, t) {
+export function acabamento(g, D, t) {
   const b = BL.getContext('2d'), m = BM.getContext('2d'); b.globalCompositeOperation = 'copy'; b.filter = 'none'; b.drawImage(g.canvas, 0, 0, W / 4, H / 4); b.globalCompositeOperation = 'multiply'; b.drawImage(BL, 0, 0); b.drawImage(BL, 0, 0); b.globalCompositeOperation = 'source-over';
   m.globalCompositeOperation = 'copy'; m.filter = 'blur(9px)'; m.drawImage(BL, 0, 0); m.filter = 'none';
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.globalCompositeOperation = 'screen'; g.globalAlpha = D.brilho ?? .3; g.drawImage(BM, 0, 0, W, H); g.globalAlpha = 1;

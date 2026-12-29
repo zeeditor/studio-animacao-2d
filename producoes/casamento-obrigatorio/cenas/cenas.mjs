@@ -251,3 +251,4 @@ function aniversario(g, t, L) {
   if (b) { const y = lerp(-240, 330, out((t - 31.62) / .4)); at(g, 540, y + vi, 1, 0, g => { g.fillStyle = 'rgba(20,8,30,.28)'; g.beginPath(); g.roundRect(-450, -130, 900, 300, 44); g.fill(); rr(g, -450, -150, 900, 300, 44, '#fffaf0', 11); rr(g, -418, -116, 170, 170, 34, '#c9244a', 9); P.coracao(g, -333, -28, 1.05, '#fff'); txt(g, 'MINISTÉRIO DO CASAMENTO', -220, -84, 47, '#c9244a', { al: 'left' }); const s1 = 'Sua futura esposa', s2 = 'já foi escolhida!', n = Math.floor(clamp((t - 32.2) / 1.1) * 36); txt(g, s1.slice(0, n), -220, -16, 58, INK, { al: 'left' }); txt(g, s2.slice(0, Math.max(0, n - 17)), -220, 48, 58, INK, { al: 'left' }); if (t > 33.4) at(g, 0, 112, 1, 0, g => { txt(g, 'TOQUE PARA CONHECER', 0, 0, 36, S(t * 10) > 0 ? '#c9244a' : '#e88a9c'); }); }); }
   P.confete(g, t, 29.4, 40, 3, { d: .8 }); P.poeira(g, t, 20); P.vinheta(g, .32);
 }
+export { cidade };
